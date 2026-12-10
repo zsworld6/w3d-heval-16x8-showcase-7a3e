@@ -1,0 +1,12 @@
+{
+  "name": "web3dbench-rollout",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "three": "0.160.1"
+  }
+}

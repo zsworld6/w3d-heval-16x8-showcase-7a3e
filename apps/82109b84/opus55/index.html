@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Truth — Orbit Timeline</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "../../../vendor/three/build/three.module.js",
+      "three/addons/": "../../../vendor/three/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="panel" role="region" aria-label="Orbit timeline controls">
+    <div class="row buttons">
+      <button id="btnBack" type="button" aria-label="Step back" title="Step back">&#9198; Back</button>
+      <button id="btnPlay" type="button" aria-label="Play" aria-pressed="false">&#9654; Play</button>
+      <button id="btnFwd" type="button" aria-label="Step forward" title="Step forward">Fwd &#9197;</button>
+      <button id="btnReset" type="button" aria-label="Reset">&#8634; Reset</button>
+    </div>
+    <div class="row">
+      <input id="slider" type="range" min="0" max="120" step="0.01" value="0" aria-label="Timeline">
+    </div>
+    <div class="row fields">
+      <label for="timeInput">Time</label>
+      <input id="timeInput" type="text" inputmode="decimal" autocomplete="off" value="0.00" aria-describedby="timeError" aria-invalid="false">
+      <span class="unit">/ <span id="duration">120.00</span> d</span>
+      <label for="speed">Speed</label>
+      <select id="speed" aria-label="Playback speed">
+        <option value="0.25">0.25×</option>
+        <option value="0.5">0.5×</option>
+        <option value="1" selected>1×</option>
+        <option value="2">2×</option>
+        <option value="4">4×</option>
+        <option value="8">8×</option>
+      </select>
+    </div>
+    <div id="timeError" class="error" role="alert" aria-live="assertive"></div>
+  </div>
+  <script type="module" src="main.js"></script>
+</body>
+</html>

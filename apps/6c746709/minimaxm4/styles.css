@@ -1,0 +1,863 @@
+/* Seabed Survey — workbench shell, parameter dock, probe readout and viewport HUD. */
+
+:root {
+  color-scheme: dark;
+  --bg: #050e15;
+  --ink: #e7f4f7;
+  --ink-2: #9dbcc8;
+  --ink-3: #6c8c98;
+  --line: rgba(130, 205, 225, 0.16);
+  --line-2: rgba(130, 205, 225, 0.3);
+  --accent: #2fd3c4;
+  --accent-ink: #032226;
+  --amber: #ffb23e;
+  --danger: #ff7a6b;
+  --radius: 14px;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', 'Roboto Mono', monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  background:
+    radial-gradient(70rem 40rem at 100% 0%, rgba(26, 84, 104, 0.5), transparent 62%),
+    radial-gradient(50rem 36rem at 0% 100%, rgba(14, 54, 68, 0.45), transparent 60%),
+    var(--bg);
+}
+
+h1,
+h2,
+p,
+ul,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+}
+
+ul {
+  list-style: none;
+}
+
+/* ---------- Shell ---------- */
+
+/* Stacked layout first (phones, portrait tablets); the docked layout is a query away. */
+.workbench {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(180px, 1fr) auto;
+  grid-template-areas:
+    'brand'
+    'view'
+    'panel';
+  gap: 10px;
+  padding: 10px;
+  padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom))
+    max(10px, env(safe-area-inset-left));
+  height: 100vh;
+  height: 100dvh;
+}
+
+.card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, rgba(13, 33, 45, 0.94), rgba(7, 20, 29, 0.96));
+  box-shadow:
+    0 18px 40px -22px rgba(0, 0, 0, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.brand {
+  grid-area: brand;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 12px;
+}
+
+.brand-mark {
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+
+.brand h1 {
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  line-height: 1.15;
+}
+
+.brand p {
+  margin-top: 1px;
+  font-size: 11.5px;
+  color: var(--ink-2);
+}
+
+/* ---------- Parameter dock ---------- */
+
+/* A fixed dock height keeps the viewport from resizing when the readout or an alert changes. */
+.panel {
+  grid-area: panel;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  height: min(410px, calc(100vh - 270px));
+  height: min(410px, calc(100dvh - 270px));
+  padding: 12px 14px 14px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(130, 205, 225, 0.28) transparent;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+}
+
+.field {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.field-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.field label {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ink-2);
+}
+
+.field .range {
+  flex: none;
+  font: 11px/1 var(--font-mono);
+  white-space: nowrap;
+  color: var(--ink-3);
+}
+
+.input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-wrap input {
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid rgba(130, 205, 225, 0.22);
+  border-radius: 10px;
+  outline: none;
+  background: rgba(2, 10, 15, 0.72);
+  color: var(--ink);
+  font: 500 15px/1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.input-wrap--unit input {
+  padding-right: 36px;
+}
+
+.input-wrap input:hover {
+  border-color: var(--line-2);
+}
+
+.input-wrap input:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(47, 211, 196, 0.2);
+}
+
+.input-wrap input[aria-invalid='true'] {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px rgba(255, 122, 107, 0.16);
+}
+
+.input-wrap .unit {
+  position: absolute;
+  right: 12px;
+  font: 12px/1 var(--font-mono);
+  color: var(--ink-3);
+  pointer-events: none;
+}
+
+.note {
+  display: none;
+  margin-top: 14px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font: 600 14px/1 var(--font-sans);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    transform 0.08s,
+    background 0.15s,
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: linear-gradient(180deg, #43e2d3, #22bfae);
+  color: var(--accent-ink);
+  box-shadow:
+    0 10px 24px -14px rgba(47, 211, 196, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #5ae9db, #2bcab9);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn-ghost {
+  border-color: rgba(130, 205, 225, 0.26);
+  background: rgba(130, 205, 225, 0.06);
+  color: var(--ink);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: rgba(130, 205, 225, 0.13);
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--ink-2);
+}
+
+.status::before {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px rgba(47, 211, 196, 0.16);
+}
+
+.status[data-state='stale'],
+.status[data-state='warn'] {
+  color: #ffdca6;
+}
+
+.status[data-state='stale']::before,
+.status[data-state='warn']::before {
+  background: var(--amber);
+  box-shadow: 0 0 0 3px rgba(255, 178, 62, 0.18);
+}
+
+.alert {
+  display: flex;
+  gap: 9px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 122, 107, 0.42);
+  border-radius: 10px;
+  background: rgba(255, 122, 107, 0.1);
+  color: #ffd5cf;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.alert svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--danger);
+}
+
+.alert-foot {
+  margin-top: 3px;
+  color: #ffb9b0;
+}
+
+/* ---------- Probe readout ---------- */
+
+/* Sized for the taller of its two states so placing a probe never shifts the layout. */
+.probe-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 136px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(2, 10, 15, 0.45);
+}
+
+.probe-card .section-title {
+  margin-bottom: 8px;
+}
+
+.chip {
+  padding: 4px 7px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  font: 600 10px/1 var(--font-mono);
+  letter-spacing: 0.12em;
+  color: var(--ink-3);
+}
+
+.chip[data-active='true'] {
+  border-color: transparent;
+  background: var(--amber);
+  color: #1c1203;
+}
+
+.probe-empty {
+  display: grid;
+  flex: 1;
+  place-content: center;
+  gap: 3px;
+  padding: 10px;
+  border: 1px dashed rgba(130, 205, 225, 0.26);
+  border-radius: 10px;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  text-align: center;
+}
+
+.probe-empty strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.coords {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.coord {
+  min-width: 0;
+  padding: 8px 9px;
+  border: 1px solid rgba(130, 205, 225, 0.12);
+  border-radius: 9px;
+  background: rgba(130, 205, 225, 0.06);
+}
+
+.coord dt {
+  font: 600 9.5px/1 var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ink-3);
+}
+
+.coord dd {
+  margin-top: 6px;
+  overflow: hidden;
+  font: 500 15px/1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.coord small {
+  margin-left: 3px;
+  font-size: 10px;
+  color: var(--ink-3);
+}
+
+.probe-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin-top: 9px;
+  font: 12px/1.35 var(--font-mono);
+  color: var(--ink-2);
+}
+
+.probe-meta span {
+  white-space: nowrap;
+}
+
+.probe-meta b {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* ---------- Viewport ---------- */
+
+.viewport {
+  grid-area: view;
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #041019;
+  box-shadow:
+    0 24px 60px -28px rgba(0, 0, 0, 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.viewport canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.viewport canvas[data-cursor='grabbing'] {
+  cursor: grabbing;
+}
+
+.viewport canvas[data-cursor='crosshair'] {
+  cursor: crosshair;
+}
+
+.viewport::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 95% at 50% 42%, transparent 58%, rgba(1, 6, 10, 0.5) 100%);
+  pointer-events: none;
+}
+
+.hud {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  font: 500 11px/1.2 var(--font-mono);
+  color: var(--ink-2);
+}
+
+.hud--tl {
+  top: 12px;
+  left: 12px;
+}
+
+.hud--tr {
+  top: 12px;
+  right: 12px;
+}
+
+.hud--bl {
+  bottom: 12px;
+  left: 12px;
+}
+
+.hud--br {
+  right: 12px;
+  bottom: 12px;
+}
+
+.pill {
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(4, 15, 22, 0.68);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.compass {
+  display: block;
+  width: 56px;
+  height: 56px;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
+}
+
+.legend {
+  display: grid;
+  gap: 6px;
+  width: 172px;
+  padding: 8px 10px 9px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(4, 15, 22, 0.68);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.legend-title {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.legend-bar {
+  height: 8px;
+  border-radius: 4px;
+  background: #3a8a8a;
+}
+
+.legend-scale {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10.5px;
+  white-space: nowrap;
+}
+
+.tag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  padding: 5px 8px;
+  border-radius: 7px;
+  font: 600 10.5px/1 var(--font-mono);
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.tag--sea {
+  border: 1px solid rgba(159, 232, 255, 0.38);
+  background: rgba(4, 15, 22, 0.72);
+  color: #c6f0ff;
+  text-transform: uppercase;
+}
+
+.tag--probe {
+  background: var(--amber);
+  color: #1c1203;
+  font-size: 11px;
+  letter-spacing: 0;
+  box-shadow: 0 8px 18px -8px rgba(255, 178, 62, 0.9);
+}
+
+.fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-content: center;
+  gap: 6px;
+  padding: 24px;
+  text-align: center;
+  background: #041019;
+  color: var(--ink-2);
+}
+
+.fallback strong {
+  font-size: 16px;
+  color: var(--ink);
+}
+
+/* ---------- Docked layout: parameter column beside the viewport ---------- */
+
+@media (min-width: 900px), (min-width: 620px) and (max-height: 560px) {
+  .workbench {
+    grid-template-columns: 352px minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      'brand view'
+      'panel view';
+    gap: 14px;
+    padding: 14px;
+  }
+
+  .brand {
+    padding: 14px 18px;
+  }
+
+  .brand-mark {
+    width: 38px;
+    height: 38px;
+  }
+
+  .brand h1 {
+    font-size: 19px;
+  }
+
+  .brand p {
+    font-size: 12px;
+  }
+
+  .panel {
+    gap: 16px;
+    height: auto;
+    padding: 18px;
+  }
+
+  .fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .field {
+    gap: 6px;
+  }
+
+  .field label {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+  }
+
+  .input-wrap input {
+    height: 40px;
+  }
+
+  .note {
+    display: block;
+  }
+
+  .actions {
+    margin-top: 16px;
+  }
+
+  .status {
+    margin-top: 10px;
+  }
+
+  .probe-card {
+    min-height: 140px;
+    margin-top: auto;
+    padding: 14px;
+  }
+}
+
+/* Shorter desktop windows: tighten the dock so everything fits without scrolling. */
+@media (min-width: 900px) and (max-height: 800px) {
+  .brand {
+    padding: 12px 18px;
+  }
+
+  .panel {
+    gap: 14px;
+    padding: 16px 18px;
+  }
+
+  .fields {
+    gap: 12px;
+  }
+
+  .note {
+    display: none;
+  }
+}
+
+/* Short windows and phones held sideways: two columns of fields keep Rebuild above the fold. */
+@media (min-width: 900px) and (max-height: 715px), (min-width: 620px) and (max-height: 560px) {
+  .workbench {
+    grid-template-columns: 380px minmax(0, 1fr);
+  }
+
+  .panel {
+    gap: 12px;
+    padding: 12px 16px 14px;
+  }
+
+  .fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 12px;
+  }
+
+  .field {
+    gap: 5px;
+  }
+
+  .field label {
+    font-size: 10.5px;
+    letter-spacing: 0.04em;
+  }
+
+  .input-wrap input {
+    height: 38px;
+  }
+
+  .note {
+    display: none;
+  }
+
+  .actions {
+    margin-top: 12px;
+  }
+
+  .probe-card {
+    min-height: 136px;
+    padding: 12px;
+  }
+}
+
+/* Stacked layout: validation errors float over the viewport instead of growing the dock. */
+@media (max-width: 899px) and (min-height: 561px) {
+  .alert {
+    position: fixed;
+    right: 10px;
+    bottom: calc(min(410px, calc(100vh - 270px)) + 26px);
+    bottom: calc(min(410px, calc(100dvh - 270px)) + 26px);
+    left: 10px;
+    z-index: 5;
+    margin-top: 0;
+    background: rgba(44, 15, 13, 0.95);
+    box-shadow: 0 16px 34px -14px rgba(0, 0, 0, 0.9);
+  }
+}
+
+/* Narrow windows: the hint would collide with the depth legend. */
+@media (max-width: 1000px) {
+  .hud--bl {
+    display: none;
+  }
+}
+
+/* Sideways phones leave a very narrow viewport: drop the mesh statistics chip. */
+@media (min-width: 620px) and (max-width: 800px) and (max-height: 560px) {
+  .hud--tl {
+    display: none;
+  }
+}
+
+/* Phones: 16px inputs stop iOS from zooming the page on focus. */
+@media (pointer: coarse) {
+  .input-wrap input {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .hud {
+    font-size: 10px;
+  }
+
+  .hud--tl,
+  .hud--tr {
+    top: 8px;
+  }
+
+  .hud--tl,
+  .hud--bl {
+    left: 8px;
+  }
+
+  .hud--tr,
+  .hud--br {
+    right: 8px;
+  }
+
+  .hud--bl,
+  .hud--br {
+    bottom: 8px;
+  }
+
+  .compass {
+    width: 44px;
+    height: 44px;
+  }
+
+  .legend {
+    width: 150px;
+  }
+}
+
+/* Narrow phones: drop the per-tile unit so coordinates never truncate. */
+@media (max-width: 360px) {
+  .coord small {
+    display: none;
+  }
+
+  .coord dd {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 340px) {
+  .coord dd {
+    font-size: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="color-scheme" content="dark light" />
+        <title>Web Render Engine — Route Player</title>
+        <link
+            rel="icon"
+            href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1020'/%3E%3Cpath d='M32 9 53 21v22L32 55 11 43V21z' fill='none' stroke='%2377e0ff' stroke-width='4'/%3E%3Cpath d='M11 21 32 33l21-12M32 33v22' fill='none' stroke='%23a78bfa' stroke-width='4'/%3E%3C/svg%3E"
+        />
+        <link rel="stylesheet" href="./styles.css" />
+        <script type="importmap">
+            {
+                "imports": {
+                    "three": "../../../vendor/three/build/three.module.js",
+                    "three/addons/": "../../../vendor/three/examples/jsm/"
+                }
+            }
+        </script>
+    </head>
+    <body data-theme="dark">
+        <div id="app">
+            <canvas id="viewer-canvas" aria-label="Interactive 3D viewport"></canvas>
+            <div class="canvas-vignette" aria-hidden="true"></div>
+
+            <header class="topbar">
+                <div class="brand">
+                    <span class="brand-mark" aria-hidden="true">◈</span>
+                    <div class="brand-copy">
+                        <span class="eyebrow">THREE.JS · OFFLINE VIEWER</span>
+                        <h1>Web Render Engine</h1>
+                    </div>
+                </div>
+                <div class="top-actions">
+                    <div class="render-pill" id="render-status">
+                        <span class="render-dot" aria-hidden="true"></span>
+                        <span id="render-status-text">Initializing</span>
+                    </div>
+                    <button
+                        class="icon-button"
+                        id="theme-switch"
+                        type="button"
+                        aria-label="Switch theme"
+                        title="Switch light / dark theme"
+                    >
+                        <span class="theme-symbol" aria-hidden="true">☾</span>
+                        <span id="theme-label">Dark</span>
+                    </button>
+                    <button class="icon-button" id="screenshot-button" type="button" aria-label="Screenshot">
+                        <span aria-hidden="true">▣</span>
+                        Screenshot
+                    </button>
+                </div>
+            </header>
+
+            <aside class="control-deck" aria-label="Scene controls">
+                <section class="panel panel-intro">
+                    <div class="section-heading">
+                        <span class="section-kicker">01 / ROUTES</span>
+                        <h2>Keyframe Route Player</h2>
+                    </div>
+                    <p class="panel-copy">
+                        Deterministic, translation-only playback for every loaded model. Each model owns an
+                        independent timeline.
+                    </p>
+                    <button class="primary-action" id="load-route-demo" name="load-route-demo" data-testid="load-route-demo" type="button">Load route demo</button>
+                    <p class="microcopy">
+                        Adds <code>demo-cube</code> and <code>demo-pyramid</code> with default routes. IDs
+                        are never duplicated.
+                    </p>
+                </section>
+
+                <section class="panel">
+                    <div class="section-heading compact">
+                        <span class="section-kicker">02 / SELECTION</span>
+                        <h2>Model selector</h2>
+                    </div>
+                    <label class="field-label" for="model-selector">Active model</label>
+                    <select id="model-selector" name="model" data-testid="model-selector">
+                        <option value="">No models loaded</option>
+                    </select>
+                    <div class="selection-meta" id="selected-meta">
+                        <span id="selected-name">No model selected</span>
+                        <span class="selection-badge" id="model-count">0 models</span>
+                    </div>
+                </section>
+
+                <section class="panel">
+                    <div class="section-heading compact">
+                        <span class="section-kicker">03 / IMPORT</span>
+                        <h2>Local model</h2>
+                    </div>
+                    <label class="file-drop" for="model-file">
+                        <span class="file-icon" aria-hidden="true">↥</span>
+                        <span>
+                            <strong>Choose a local file</strong>
+                            <small>GLB, glTF, OBJ, FBX, STL or PLY</small>
+                        </span>
+                        <input
+                            id="model-file"
+                            type="file"
+                            accept=".glb,.gltf,.obj,.fbx,.stl,.ply"
+                        />
+                    </label>
+                    <button class="secondary-action" id="load-sample-duck" type="button">Load sample GLB</button>
+                    <div class="inline-status" id="load-status" aria-live="polite">Offline loading enabled</div>
+                </section>
+
+                <section class="panel">
+                    <div class="section-heading compact">
+                        <span class="section-kicker">04 / TRANSFORM</span>
+                        <h2>Translation controls</h2>
+                    </div>
+                    <button class="toggle-action is-on" id="translate-toggle" type="button" aria-pressed="true">
+                        Translate gizmo: On
+                    </button>
+                    <div class="xyz-row">
+                        <label for="translate-x">X<input id="translate-x" type="number" step="0.1" value="0" /></label>
+                        <label for="translate-y">Y<input id="translate-y" type="number" step="0.1" value="0" /></label>
+                        <label for="translate-z">Z<input id="translate-z" type="number" step="0.1" value="0" /></label>
+                    </div>
+                    <p class="microcopy">Routes and manual translation change position only; rotation and scale stay locked.</p>
+                </section>
+
+                <section class="panel">
+                    <div class="section-heading compact">
+                        <span class="section-kicker">05 / CAMERA</span>
+                        <h2>Orbit &amp; pan</h2>
+                    </div>
+                    <div class="segmented" role="group" aria-label="Navigation mode">
+                        <button class="is-active" id="orbit-mode" type="button" aria-pressed="true">Orbit</button>
+                        <button id="pan-mode" type="button" aria-pressed="false">Pan</button>
+                    </div>
+                    <button class="secondary-action" id="reset-view" type="button">Reset view</button>
+                </section>
+
+                <section class="panel">
+                    <div class="section-heading compact">
+                        <span class="section-kicker">06 / ENVIRONMENT</span>
+                        <h2>Grid &amp; skybox</h2>
+                    </div>
+                    <button class="toggle-action is-on" id="grid-toggle" type="button" aria-pressed="true">Grid: On</button>
+                    <label class="field-label spaced" for="skybox-selector">Skybox</label>
+                    <select id="skybox-selector" name="skybox">
+                        <option value="studio">Studio gradient</option>
+                        <option value="day">Day HDRI</option>
+                        <option value="night">Night HDRI</option>
+                    </select>
+                </section>
+            </aside>
+
+            <section class="route-console" aria-label="Keyframe route player controls">
+                <div class="console-header">
+                    <div>
+                        <span class="section-kicker">TIMELINE / TRANSLATION ONLY</span>
+                        <h2>Route console</h2>
+                    </div>
+                    <div class="console-target">
+                        <span class="target-dot" aria-hidden="true"></span>
+                        <span id="console-model">No model selected</span>
+                        <span class="play-state" id="play-state">Paused</span>
+                    </div>
+                </div>
+
+                <div class="timeline-row">
+                    <div class="transport">
+                        <button id="play-button" name="play" data-testid="play" class="transport-button primary" type="button">Play</button>
+                        <button id="pause-button" name="pause" data-testid="pause" class="transport-button" type="button">Pause</button>
+                        <button id="restart-button" name="restart" data-testid="restart" class="transport-button" type="button">Restart</button>
+                    </div>
+                    <div class="timeline-slider">
+                        <input
+                            id="time-slider"
+                            name="time"
+                            data-testid="time-slider"
+                            type="range"
+                            min="0"
+                            max="8"
+                            step="0.01"
+                            value="0"
+                            aria-label="Timeline time"
+                        />
+                        <div class="timeline-scale">
+                            <span>0.00 s</span>
+                            <output id="time-readout" name="time-readout" data-testid="time-readout" for="time-slider" data-time="0" data-duration="8">
+                                0.00 s / 8.00 s
+                            </output>
+                            <span id="route-duration">8.00 s</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="editor-grid">
+                    <div class="editor-heading">
+                        <label for="route-json">Route JSON</label>
+                        <span>Use <code>t</code> and <code>position: [x, y, z]</code> per keyframe.</span>
+                    </div>
+                    <textarea
+                        id="route-json"
+                        name="routeJson"
+                        data-testid="route-json"
+                        spellcheck="false"
+                        aria-label="Route JSON"
+                        aria-describedby="route-error"
+                    >[
+  { "t": 0, "position": [-2.5, 0.8, 0] },
+  { "t": 4, "position": [2.5, 0.8, 0] }
+]</textarea>
+                    <div class="editor-actions">
+                        <button id="apply-route" name="apply-route" data-testid="apply-route" class="primary-action" type="button">Apply route</button>
+                        <span class="editor-hint">Invalid input leaves the active model untouched.</span>
+                    </div>
+                    <div id="route-error" name="route-error" data-testid="route-error" class="route-error" role="alert" aria-live="assertive" hidden></div>
+                </div>
+            </section>
+
+            <footer class="hud">
+                <span id="status-message">Ready. Load the route demo or a local model to begin.</span>
+                <span class="hud-legend">DRAG · ORBIT &nbsp; RIGHT-DRAG · PAN &nbsp; SCROLL · ZOOM</span>
+            </footer>
+        </div>
+        <script type="module" src="./app.js"></script>
+    </body>
+</html>

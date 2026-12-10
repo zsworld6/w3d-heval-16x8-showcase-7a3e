@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Web Render Engine</title>
+<link rel="stylesheet" href="./style.css" />
+<script type="importmap">
+{ "imports": {
+  "three": "../../../vendor/three/build/three.module.js",
+  "three/addons/": "../../../vendor/three/examples/jsm/"
+} }
+</script>
+</head>
+<body class="light">
+<canvas id="scene" aria-label="3D viewport"></canvas>
+<div id="ui">
+  <h1>Web Render Engine</h1>
+  <div class="row">
+    <label class="btn" for="file-input">Load model</label>
+    <input id="file-input" type="file" accept=".glb,.gltf,.obj,.fbx,.stl,.ply" hidden />
+    <button id="sample-btn" class="btn" type="button">Sample duck</button>
+    <button id="demo-btn" class="btn" type="button">Load route demo</button>
+  </div>
+  <div class="row">
+    <button id="theme-btn" class="btn" type="button">Dark theme</button>
+    <button id="grid-btn" class="btn" type="button" aria-pressed="true">Grid: on</button>
+    <button id="screenshot-btn" class="btn" type="button">Screenshot</button>
+  </div>
+  <section id="route-panel" aria-label="Route player">
+    <label for="model-select">Model</label>
+    <select id="model-select"><option value="">No models loaded</option></select>
+    <div class="row">
+      <button id="play-btn" class="btn" type="button">Play</button>
+      <button id="pause-btn" class="btn" type="button">Pause</button>
+      <button id="restart-btn" class="btn" type="button">Restart</button>
+    </div>
+    <label for="time-slider">Time</label>
+    <input id="time-slider" type="range" min="0" max="0" step="0.01" value="0" />
+    <output id="time-readout" for="time-slider">0.00s / 0.00s</output>
+    <details id="route-editor">
+      <summary>Route JSON</summary>
+      <textarea id="route-json" rows="7" spellcheck="false" aria-label="Route JSON"></textarea>
+      <button id="apply-btn" class="btn" type="button">Apply route</button>
+    </details>
+    <p id="route-error" role="alert" hidden></p>
+    <p id="status" aria-live="polite"></p>
+  </section>
+</div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

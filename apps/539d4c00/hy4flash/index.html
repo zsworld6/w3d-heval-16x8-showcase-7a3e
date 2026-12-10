@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="A local-first 3D render engine with a deterministic keyframe route player." />
+    <meta name="theme-color" content="#09111d" />
+    <title>Web Render Engine · Keyframe Routes</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23091221'/%3E%3Cpath d='M32 8 54 20v24L32 56 10 44V20Z' fill='none' stroke='%2367e8ff' stroke-width='4'/%3E%3Cpath d='M32 8v48M10 20l44 24M54 20 10 44' fill='none' stroke='%238c7cff' stroke-width='2' opacity='.7'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="viewport" tabindex="0" aria-label="Interactive 3D viewport"></canvas>
+      <div class="scene-vignette" aria-hidden="true"></div>
+
+      <div class="top-actions">
+        <button id="theme-toggle" class="icon-button" type="button" aria-label="Switch theme" title="Switch theme">
+          <span id="theme-icon" aria-hidden="true">☾</span>
+        </button>
+        <button id="screenshot" class="text-button top-screenshot" type="button" title="Save a PNG screenshot">
+          <span aria-hidden="true">◉</span> Screenshot
+        </button>
+      </div>
+
+      <aside class="panel" aria-label="Model and route controls">
+        <div class="panel-scroll">
+          <header class="brand">
+            <div class="brand-mark" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </div>
+            <div>
+              <h1>Web Render Engine</h1>
+              <p>Keyframe route player</p>
+            </div>
+          </header>
+
+          <section class="section" aria-labelledby="model-heading">
+            <div class="section-heading">
+              <h2 id="model-heading">Model</h2>
+              <span id="model-count" class="pill">0 models</span>
+            </div>
+
+            <label class="field-label" for="model-select">Active model</label>
+            <div class="select-wrap">
+              <select id="model-select" aria-label="Active model">
+                <option value="">No models loaded</option>
+              </select>
+            </div>
+
+            <button id="load-demo" class="primary-button" type="button">
+              <span aria-hidden="true">◆</span> Load route demo
+            </button>
+
+            <label class="field-label file-label" for="model-file">Load local model</label>
+            <input
+              id="model-file"
+              class="file-input"
+              type="file"
+              accept=".glb,.gltf,.obj,.fbx,.splat"
+            />
+
+            <details class="url-loader">
+              <summary>Load from URL</summary>
+              <div class="url-row">
+                <input id="model-url" type="url" placeholder="https://…/model.glb" spellcheck="false" />
+                <button id="load-url" class="small-button" type="button">Load</button>
+              </div>
+            </details>
+
+            <button id="load-sample" class="link-button" type="button">Load sample GLB (offline)</button>
+            <p class="hint">Local files stay in your browser. Nothing is uploaded.</p>
+          </section>
+
+          <section class="section" aria-labelledby="timeline-heading">
+            <div class="section-heading">
+              <h2 id="timeline-heading">Timeline</h2>
+              <output id="time-readout" for="time-slider">0.00 / 0.00 s</output>
+            </div>
+
+            <input
+              id="time-slider"
+              class="time-slider"
+              type="range"
+              min="0"
+              max="1"
+              step="0.01"
+              value="0"
+              aria-label="Timeline position"
+            />
+
+            <div class="transport">
+              <button id="play" class="transport-button play" type="button"><span aria-hidden="true">▶</span> Play</button>
+              <button id="pause" class="transport-button" type="button"><span aria-hidden="true">Ⅱ</span> Pause</button>
+              <button id="restart" class="transport-button" type="button"><span aria-hidden="true">↺</span> Restart</button>
+            </div>
+            <p id="keyframe-readout" class="hint">Route keyframes: 0</p>
+          </section>
+
+          <section class="section" aria-labelledby="route-heading">
+            <div class="section-heading">
+              <h2 id="route-heading">Route JSON</h2>
+              <span class="pill subtle">linear XYZ</span>
+            </div>
+
+            <textarea
+              id="route-json"
+              class="route-json"
+              spellcheck="false"
+              aria-label="Route JSON"
+              placeholder='{ "keyframes": [ { "time": 0, "position": [0, 0, 0] } ] }'
+            ></textarea>
+            <div class="route-actions">
+              <button id="apply-route" class="primary-button compact" type="button">Apply route</button>
+              <button id="restore-route" class="small-button" type="button">Restore default</button>
+            </div>
+            <p id="route-error" class="route-error" role="alert" aria-live="assertive" hidden></p>
+          </section>
+
+          <p id="status" class="status" role="status" aria-live="polite">Ready.</p>
+        </div>
+      </aside>
+
+      <div class="view-help" aria-hidden="true">
+        <span><b>Drag</b> orbit</span>
+        <span><b>Right-drag</b> pan</span>
+        <span><b>Scroll</b> zoom</span>
+        <span><b>Gizmo</b> translate</span>
+      </div>
+
+      <canvas id="axis-gizmo" class="axis-gizmo" width="96" height="96" aria-hidden="true"></canvas>
+    </div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

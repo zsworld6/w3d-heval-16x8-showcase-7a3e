@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#171717">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23191817'/%3E%3Ccircle cx='32' cy='32' r='18' fill='%23ffd76a'/%3E%3C/svg%3E">
+    <title>SketchSphere · Pose Review</title>
+
+    <style>
+        :root {
+            --ink: #191817;
+            --paper: #fff8e8;
+            --panel: rgba(24, 23, 21, 0.94);
+            --panel-soft: rgba(255, 255, 255, 0.06);
+            --panel-line: rgba(255, 255, 255, 0.14);
+            --text: #fff8e8;
+            --muted: #bdb5a4;
+            --yellow: #ffd76a;
+            --yellow-deep: #e9b83d;
+            --red: #ff7c72;
+            --green: #8de2a2;
+            --blue: #82b9ff;
+            --danger: #ff746b;
+            --radius: 18px;
+            --shadow: 0 18px 50px rgba(0, 0, 0, 0.34), 0 0 0 2px var(--ink);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: #f5efe2;
+        }
+
+        body {
+            color: var(--text);
+            font-family: "Trebuchet MS", "Avenir Next", "Segoe UI", sans-serif;
+        }
+
+        button,
+        input,
+        select,
+        textarea {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        button:disabled {
+            cursor: not-allowed;
+            opacity: 0.42;
+        }
+
+        button:focus-visible,
+        input:focus-visible,
+        select:focus-visible,
+        textarea:focus-visible,
+        summary:focus-visible {
+            outline: 3px solid var(--yellow);
+            outline-offset: 2px;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        #canvas-holder {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            background: #ddd6c8;
+        }
+
+        #canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+
+        .topbar {
+            position: fixed;
+            top: 22px;
+            left: 24px;
+            z-index: 4;
+            max-width: calc(100vw - 456px);
+            pointer-events: none;
+        }
+
+        .brand-card {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px 10px 12px;
+            color: var(--text);
+            background: rgba(24, 23, 21, 0.9);
+            border: 2px solid var(--ink);
+            border-radius: 14px;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(12px);
+        }
+
+        .brand-mark {
+            display: grid;
+            width: 34px;
+            height: 34px;
+            place-items: center;
+            color: var(--ink);
+            font-size: 20px;
+            font-weight: 900;
+            line-height: 1;
+            background: var(--yellow);
+            border: 2px solid var(--ink);
+            border-radius: 50%;
+            transform: rotate(-8deg);
+        }
+
+        .brand-copy {
+            min-width: 0;
+        }
+
+        .brand-title {
+            display: block;
+            font-size: 16px;
+            font-weight: 900;
+            letter-spacing: 0.02em;
+        }
+
+        .brand-subtitle {
+            display: block;
+            margin-top: 1px;
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .canvas-hint {
+            display: inline-block;
+            margin-top: 10px;
+            margin-left: 4px;
+            padding: 7px 11px;
+            color: var(--ink);
+            font-size: 12px;
+            font-weight: 800;
+            background: var(--paper);
+            border: 2px solid var(--ink);
+            border-radius: 999px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+        }
+
+        .pose-panel {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 5;
+            display: flex;
+            width: 396px;
+            max-height: calc(100vh - 40px);
+            flex-direction: column;
+            overflow: hidden;
+            color: var(--text);
+            background: var(--panel);
+            border: 2px solid var(--ink);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(16px);
+        }
+
+        .panel-header {
+            display: flex;
+            flex: 0 0 auto;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 15px 16px;
+            background: linear-gradient(120deg, rgba(255, 215, 106, 0.2), rgba(255, 255, 255, 0.03));
+            border-bottom: 1px solid var(--panel-line);
+        }
+
+        .panel-heading {
+            min-width: 0;
+        }
+
+        .panel-eyebrow {
+            display: block;
+            margin-bottom: 2px;
+            color: var(--yellow);
+            font-size: 10px;
+            font-weight: 900;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+        }
+
+        .panel-title {
+            margin: 0;
+            font-size: 21px;
+            font-weight: 900;
+            letter-spacing: -0.02em;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 5px;
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .status-pill::before {
+            width: 7px;
+            height: 7px;
+            content: "";
+            background: var(--yellow);
+            border-radius: 50%;
+            box-shadow: 0 0 0 3px rgba(255, 215, 106, 0.14);
+        }
+
+        .status-pill.is-ready {
+            color: var(--green);
+        }
+
+        .status-pill.is-ready::before {
+            background: var(--green);
+            box-shadow: 0 0 0 3px rgba(141, 226, 162, 0.14);
+        }
+
+        .status-pill.is-error {
+            color: var(--red);
+        }
+
+        .status-pill.is-error::before {
+            background: var(--red);
+        }
+
+        .panel-toggle {
+            flex: 0 0 auto;
+            padding: 7px 10px;
+            color: var(--text);
+            font-size: 12px;
+            font-weight: 800;
+            background: var(--panel-soft);
+            border: 1px solid var(--panel-line);
+            border-radius: 9px;
+        }
+
+        .panel-toggle:hover {
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .panel-body {
+            min-height: 0;
+            padding: 15px 16px 18px;
+            overflow-x: hidden;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            scrollbar-color: rgba(255, 215, 106, 0.48) transparent;
+            scrollbar-width: thin;
+        }
+
+        .feedback {
+            margin: 0 0 13px;
+            padding: 10px 11px;
+            font-size: 12px;
+            font-weight: 700;
+            line-height: 1.42;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--panel-line);
+            border-radius: 10px;
+            overflow-wrap: anywhere;
+        }
+
+        .feedback.is-success {
+            color: var(--green);
+            background: rgba(94, 202, 119, 0.1);
+            border-color: rgba(141, 226, 162, 0.35);
+        }
+
+        .feedback.is-error {
+            color: #ffd5d1;
+            background: rgba(255, 96, 86, 0.16);
+            border-color: rgba(255, 124, 114, 0.48);
+        }
+
+        .control-section {
+            padding: 13px;
+            background: rgba(255, 255, 255, 0.035);
+            border: 1px solid var(--panel-line);
+            border-radius: 13px;
+        }
+
+        .control-section + .control-section {
+            margin-top: 12px;
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .section-title {
+            margin: 0;
+            font-size: 13px;
+            font-weight: 900;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        .section-note {
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 700;
+            text-align: right;
+        }
+
+        .group-label {
+            display: block;
+            margin: 9px 0 5px;
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .axis-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 7px;
+        }
+
+        .axis-field {
+            display: flex;
+            min-width: 0;
+            align-items: center;
+            overflow: hidden;
+            background: #f7f0df;
+            border: 1.5px solid var(--ink);
+            border-radius: 9px;
+            box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.08);
+        }
+
+        .axis-letter {
+            display: grid;
+            width: 27px;
+            height: 35px;
+            flex: 0 0 auto;
+            place-items: center;
+            color: var(--ink);
+            font-size: 12px;
+            font-weight: 900;
+            border-right: 1px solid rgba(25, 24, 23, 0.22);
+        }
+
+        .axis-letter.is-x {
+            background: #ffaaa2;
+        }
+
+        .axis-letter.is-y {
+            background: #a9e7b6;
+        }
+
+        .axis-letter.is-z {
+            background: #a8cfff;
+        }
+
+        .axis-field input {
+            width: 100%;
+            min-width: 0;
+            padding: 8px 7px;
+            color: var(--ink);
+            font-size: 12px;
+            font-weight: 800;
+            background: transparent;
+            border: 0;
+            outline: 0;
+            appearance: textfield;
+        }
+
+        .axis-field input::-webkit-inner-spin-button,
+        .axis-field input::-webkit-outer-spin-button {
+            margin: 0;
+            appearance: none;
+        }
+
+        .axis-field:focus-within {
+            box-shadow: 0 0 0 3px rgba(255, 215, 106, 0.72);
+        }
+
+        .axis-field input.is-invalid {
+            color: #a60000;
+            background: #ffe2df;
+        }
+
+        .scale-field {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            align-items: center;
+            gap: 10px;
+            margin-top: 5px;
+            padding: 8px 10px;
+            background: #f7f0df;
+            border: 1.5px solid var(--ink);
+            border-radius: 9px;
+        }
+
+        .scale-copy {
+            color: var(--ink);
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .scale-copy small {
+            display: block;
+            margin-top: 1px;
+            color: #665f54;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .scale-field input {
+            width: 92px;
+            padding: 7px 8px;
+            color: var(--ink);
+            font-size: 12px;
+            font-weight: 900;
+            text-align: right;
+            background: #fffdf5;
+            border: 1px solid #b7ac99;
+            border-radius: 7px;
+        }
+
+        .scale-field input.is-invalid {
+            color: #a60000;
+            background: #ffe2df;
+            border-color: #d33;
+        }
+
+        .button-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+        }
+
+        .button {
+            display: inline-flex;
+            min-height: 35px;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 12px;
+            color: var(--text);
+            font-size: 12px;
+            font-weight: 900;
+            line-height: 1;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1.5px solid rgba(255, 255, 255, 0.2);
+            border-radius: 9px;
+            transition: background 120ms ease, border-color 120ms ease, transform 120ms ease;
+        }
+
+        .button:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.14);
+            border-color: rgba(255, 255, 255, 0.34);
+            transform: translateY(-1px);
+        }
+
+        .button.primary {
+            color: var(--ink);
+            background: var(--yellow);
+            border-color: var(--ink);
+        }
+
+        .button.primary:hover:not(:disabled) {
+            background: #ffe38f;
+        }
+
+        .button.danger {
+            color: #ffd8d4;
+            border-color: rgba(255, 116, 107, 0.5);
+        }
+
+        .button.danger:hover:not(:disabled) {
+            background: rgba(255, 116, 107, 0.16);
+        }
+
+        .button.solid {
+            border-color: var(--ink);
+            box-shadow: 0 3px 0 var(--ink);
+        }
+
+        .button.solid.danger {
+            color: #fff;
+            background: #cf3d35;
+        }
+
+        .button.solid.danger:hover:not(:disabled) {
+            background: #df4c44;
+        }
+
+        .pose-reset {
+            width: 100%;
+            margin-top: 12px;
+        }
+
+        .bookmark-name-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 7px;
+        }
+
+        .text-input,
+        .bookmark-select,
+        .json-input {
+            width: 100%;
+            color: var(--text);
+            background: rgba(255, 255, 255, 0.065);
+            border: 1.5px solid var(--panel-line);
+            border-radius: 9px;
+        }
+
+        .text-input {
+            min-width: 0;
+            padding: 9px 10px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .text-input::placeholder,
+        .json-input::placeholder {
+            color: #8f887c;
+        }
+
+        .bookmark-select {
+            margin-top: 8px;
+            padding: 9px 10px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .bookmark-select option {
+            color: var(--ink);
+            background: var(--paper);
+        }
+
+        .bookmark-actions {
+            margin-top: 8px;
+        }
+
+        .import-details {
+            margin-top: 10px;
+            padding-top: 9px;
+            border-top: 1px dashed var(--panel-line);
+        }
+
+        .import-details summary {
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 900;
+            letter-spacing: 0.05em;
+            list-style: none;
+            text-transform: uppercase;
+            cursor: pointer;
+        }
+
+        .import-details summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .import-details summary::before {
+            display: inline-block;
+            margin-right: 6px;
+            content: "▸";
+            transition: transform 120ms ease;
+        }
+
+        .import-details[open] summary::before {
+            transform: rotate(90deg);
+        }
+
+        .json-input {
+            min-height: 118px;
+            margin-top: 8px;
+            padding: 9px 10px;
+            resize: vertical;
+            font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+            font-size: 10.5px;
+            line-height: 1.45;
+        }
+
+        .import-actions {
+            margin-top: 8px;
+        }
+
+        .confirm-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            display: grid;
+            padding: 18px;
+            place-items: center;
+            background: rgba(14, 13, 12, 0.58);
+            backdrop-filter: blur(4px);
+        }
+
+        .confirm-card {
+            width: min(390px, 92vw);
+            padding: 20px;
+            color: var(--text);
+            background: #201f1c;
+            border: 2px solid var(--ink);
+            border-radius: 16px;
+            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5), 0 0 0 3px var(--yellow);
+        }
+
+        .confirm-card h2 {
+            margin: 0 0 8px;
+            font-size: 20px;
+            font-weight: 900;
+        }
+
+        .confirm-card p {
+            margin: 0;
+            color: #d5ccba;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .confirm-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 18px;
+        }
+
+        .fatal-error {
+            margin: 0;
+            padding: 28px;
+            color: #5c1914;
+            font-family: monospace;
+            font-size: 15px;
+            line-height: 1.6;
+            background: #fff1e4;
+        }
+
+        @media (max-width: 700px) {
+            .topbar {
+                top: max(12px, env(safe-area-inset-top));
+                left: 12px;
+                right: 12px;
+                max-width: none;
+            }
+
+            .brand-card {
+                gap: 9px;
+                padding: 8px 11px 8px 9px;
+            }
+
+            .brand-mark {
+                width: 29px;
+                height: 29px;
+                font-size: 17px;
+            }
+
+            .brand-title {
+                font-size: 14px;
+            }
+
+            .brand-subtitle {
+                font-size: 9px;
+            }
+
+            .canvas-hint {
+                display: none;
+            }
+
+            .pose-panel {
+                top: auto;
+                right: 10px;
+                bottom: max(10px, env(safe-area-inset-bottom));
+                left: 10px;
+                width: auto;
+                max-height: 68vh;
+                border-radius: 16px;
+            }
+
+            .panel-header {
+                padding: 11px 13px;
+            }
+
+            .panel-title {
+                font-size: 18px;
+            }
+
+            .panel-body {
+                padding: 12px 13px 14px;
+            }
+
+            .control-section {
+                padding: 11px;
+            }
+
+            .axis-grid {
+                gap: 5px;
+            }
+
+            .axis-letter {
+                width: 24px;
+                height: 33px;
+            }
+
+            .axis-field input {
+                padding: 7px 5px;
+                font-size: 11px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "../../../vendor/three/build/three.module.js",
+                "three/addons/": "../../../vendor/three/examples/jsm/"
+            }
+        }
+    </script>
+    <script type="module" src="universe.js"></script>
+</head>
+
+<body>
+    <div id="canvas-holder">
+        <canvas id="canvas" aria-label="Interactive 3D SketchSphere model"></canvas>
+    </div>
+
+    <header class="topbar" aria-label="SketchSphere viewer">
+        <div class="brand-card">
+            <span class="brand-mark" aria-hidden="true">S</span>
+            <span class="brand-copy">
+                <span class="brand-title">SketchSphere</span>
+                <span class="brand-subtitle">Pose review studio</span>
+            </span>
+        </div>
+        <span class="canvas-hint">Drag to orbit · Scroll to zoom</span>
+    </header>
+
+    <aside id="pose-panel" class="pose-panel" aria-label="Pose review controls">
+        <div class="panel-header">
+            <div class="panel-heading">
+                <span class="panel-eyebrow">Review tools</span>
+                <h1 class="panel-title">Pose &amp; Camera</h1>
+                <span id="model-status" class="status-pill" role="status">Loading model…</span>
+            </div>
+            <button id="panel-toggle" class="panel-toggle" type="button" aria-expanded="true" aria-controls="panel-body">Collapse</button>
+        </div>
+
+        <div id="panel-body" class="panel-body">
+            <div id="feedback" class="feedback" role="status" aria-live="polite" hidden></div>
+
+            <section class="control-section" aria-labelledby="model-pose-title">
+                <div class="section-heading">
+                    <h2 id="model-pose-title" class="section-title">Model pose</h2>
+                    <span class="section-note">absolute transform</span>
+                </div>
+
+                <span class="group-label">Position · world units</span>
+                <div class="axis-grid">
+                    <label class="axis-field">
+                        <span class="axis-letter is-x" aria-hidden="true">X</span>
+                        <input id="pose-position-x" type="number" step="any" min="-1000" max="1000" value="0" data-pose-group="position" data-pose-axis="x" aria-label="Model position X">
+                    </label>
+                    <label class="axis-field">
+                        <span class="axis-letter is-y" aria-hidden="true">Y</span>
+                        <input id="pose-position-y" type="number" step="any" min="-1000" max="1000" value="-1" data-pose-group="position" data-pose-axis="y" aria-label="Model position Y">
+                    </label>
+                    <label class="axis-field">
+                        <span class="axis-letter is-z" aria-hidden="true">Z</span>
+                        <input id="pose-position-z" type="number" step="any" min="-1000" max="1000" value="0" data-pose-group="position" data-pose-axis="z" aria-label="Model position Z">
+                    </label>
+                </div>
+
+                <span class="group-label">Euler rotation · degrees</span>
+                <div class="axis-grid">
+                    <label class="axis-field">
+                        <span class="axis-letter is-x" aria-hidden="true">X</span>
+                        <input id="pose-rotation-x" type="number" step="any" min="-3600" max="3600" value="-90" data-pose-group="rotationDeg" data-pose-axis="x" aria-label="Model Euler rotation X in degrees">
+                    </label>
+                    <label class="axis-field">
+                        <span class="axis-letter is-y" aria-hidden="true">Y</span>
+                        <input id="pose-rotation-y" type="number" step="any" min="-3600" max="3600" value="0" data-pose-group="rotationDeg" data-pose-axis="y" aria-label="Model Euler rotation Y in degrees">
+                    </label>
+                    <label class="axis-field">
+                        <span class="axis-letter is-z" aria-hidden="true">Z</span>
+                        <input id="pose-rotation-z" type="number" step="any" min="-3600" max="3600" value="0" data-pose-group="rotationDeg" data-pose-axis="z" aria-label="Model Euler rotation Z in degrees">
+                    </label>
+                </div>
+
+                <span class="group-label">Uniform scale</span>
+                <label class="scale-field">
+                    <span class="scale-copy">
+                        Scale
+                        <small>0.001–1000 · same on all axes</small>
+                    </span>
+                    <input id="pose-scale" type="number" step="any" min="0.001" max="1000" value="0.04" data-pose-group="scale" aria-label="Uniform model scale">
+                </label>
+
+                <button id="reset-pose" class="button pose-reset" type="button">Reset Pose</button>
+            </section>
+
+            <section class="control-section" aria-labelledby="bookmark-title">
+                <div class="section-heading">
+                    <h2 id="bookmark-title" class="section-title">Bookmarks</h2>
+                    <span class="section-note">local to this browser</span>
+                </div>
+
+                <div class="bookmark-name-row">
+                    <input id="bookmark-name" class="text-input" type="text" maxlength="80" autocomplete="off" placeholder="Name this pose" aria-label="Bookmark name">
+                    <button id="save-bookmark" class="button primary" type="button">Save</button>
+                </div>
+
+                <select id="bookmark-select" class="bookmark-select" aria-label="Saved bookmarks">
+                    <option value="">No bookmarks saved</option>
+                </select>
+
+                <div class="button-row bookmark-actions">
+                    <button id="apply-bookmark" class="button" type="button" disabled>Apply selected</button>
+                    <button id="delete-bookmark" class="button danger" type="button" disabled>Delete</button>
+                    <button id="export-bookmark" class="button" type="button" disabled>Export JSON</button>
+                </div>
+
+                <details class="import-details">
+                    <summary>Import JSON</summary>
+                    <textarea id="bookmark-json" class="json-input" spellcheck="false" placeholder='{"version":1,"name":"Hero pose","model":{"position":{"x":0,"y":-1,"z":0},"rotationDeg":{"x":-90,"y":0,"z":0},"scale":0.04},"camera":{"position":{"x":0,"y":0,"z":5},"target":{"x":0,"y":0,"z":0}}}' aria-label="Bookmark JSON to import"></textarea>
+                    <div class="button-row import-actions">
+                        <button id="import-bookmark" class="button primary" type="button">Import pasted JSON</button>
+                        <button id="clear-json" class="button" type="button">Clear</button>
+                    </div>
+                </details>
+            </section>
+        </div>
+    </aside>
+
+    <div id="confirm-backdrop" class="confirm-backdrop" hidden>
+        <div class="confirm-card" role="dialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+            <h2 id="confirm-title">Confirm action</h2>
+            <p id="confirm-message"></p>
+            <div class="confirm-actions">
+                <button id="confirm-cancel" class="button" type="button">Cancel</button>
+                <button id="confirm-accept" class="button primary solid" type="button">Confirm</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

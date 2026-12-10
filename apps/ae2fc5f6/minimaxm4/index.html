@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Robot Queue Studio</title>
+    <meta name="description" content="Program a procedural robot with a queue of move, turn and jump instructions on a gridded, walled arena." />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="app" data-status="idle" data-steps="0" data-pose="0|0|0">
+      <main class="viewport" id="viewport">
+        <canvas
+          id="scene"
+          aria-label="A procedural robot on a gridded, walled arena. Drag to orbit, scroll or pinch to zoom."
+        ></canvas>
+
+        <div class="hud hud-tl">
+          <span class="chip"><strong>Arena</strong> 11 × 11 cells · x, z ∈ [−5, 5]</span>
+          <span class="chip" id="pose-readout">x 0 · z 0 · heading 0°</span>
+        </div>
+
+        <div class="hud hud-bl">
+          <span class="chip">
+            <span class="hint-pointer">Drag to orbit · scroll to zoom · right-drag to pan</span>
+            <span class="hint-touch">Drag to orbit · pinch to zoom</span>
+          </span>
+        </div>
+
+        <div class="hud hud-br" aria-hidden="true">
+          <span class="chip legend">
+            <span><i class="swatch move"></i>move</span>
+            <span><i class="swatch jump"></i>jump</span>
+            <span><i class="swatch turn"></i>turn</span>
+            <span><i class="swatch reject"></i>rejected</span>
+          </span>
+        </div>
+
+        <p class="webgl-fallback" id="webgl-fallback" hidden></p>
+        <noscript><p class="webgl-fallback">Robot Queue Studio needs JavaScript and WebGL to run.</p></noscript>
+      </main>
+
+      <aside class="panel" id="panel" aria-label="Program editor">
+        <div class="panel-top">
+          <header class="panel-header">
+            <h1>Robot Queue Studio</h1>
+            <p class="tagline">Queue up moves, turns and jumps, then press Play.</p>
+          </header>
+
+          <section class="toolbar" aria-label="Program controls">
+            <div class="row transport">
+              <button type="button" class="btn primary" id="btn-play" title="Run the queue from the start pose">
+                Play
+              </button>
+              <button
+                type="button"
+                class="btn"
+                id="btn-reset"
+                title="Stop playback and return the robot to the start pose"
+              >
+                Reset
+              </button>
+            </div>
+            <div class="row program">
+              <button type="button" class="btn" id="btn-sample" title="Load ./fixtures/iq-sample.json">
+                Load Sample
+              </button>
+              <button type="button" class="btn" id="btn-save" title="Store in localStorage and download JSON">
+                Save
+              </button>
+              <button type="button" class="btn" id="btn-load" title="Load a JSON snapshot file">Load JSON</button>
+            </div>
+            <input type="file" id="file-input" accept="application/json,.json" hidden />
+          </section>
+        </div>
+
+        <section class="status" aria-label="Run status">
+          <p id="run-status" role="status" aria-live="polite"></p>
+          <div class="progress" aria-hidden="true"><i id="progress-bar"></i></div>
+          <p id="run-error" class="alert error" role="alert" hidden></p>
+        </section>
+
+        <section class="queue" aria-labelledby="queue-heading">
+          <div class="queue-head">
+            <h2 id="queue-heading">Queue</h2>
+            <span id="queue-count">0 steps</span>
+            <button type="button" class="btn ghost" id="btn-clear" disabled>Clear</button>
+          </div>
+          <ol id="queue-list" class="queue-list" hidden></ol>
+          <p id="queue-empty" class="empty">No steps yet - append one below or load the sample program.</p>
+
+          <form id="append-form" class="append" novalidate>
+            <label>
+              Instruction
+              <select id="append-type">
+                <option value="move">move</option>
+                <option value="turn">turn</option>
+                <option value="jump">jump</option>
+              </select>
+            </label>
+            <label>
+              <span id="append-value-label">Distance (cells)</span>
+              <input id="append-value" type="number" step="1" min="1" max="99" value="1" inputmode="numeric" />
+            </label>
+            <button type="submit" class="btn" id="btn-append">Append Step</button>
+          </form>
+          <p id="form-error" class="alert error" role="alert" hidden></p>
+        </section>
+
+        <section class="start-pose" aria-labelledby="pose-heading">
+          <h2 id="pose-heading">Start pose</h2>
+          <div class="pose-grid">
+            <label>
+              x
+              <input id="start-x" type="number" step="1" min="-5" max="5" value="0" inputmode="numeric" />
+            </label>
+            <label>
+              z
+              <input id="start-z" type="number" step="1" min="-5" max="5" value="0" inputmode="numeric" />
+            </label>
+            <label>
+              heading (°)
+              <input id="start-heading" type="number" step="1" min="0" max="360" value="0" inputmode="numeric" />
+            </label>
+          </div>
+          <p id="pose-error" class="alert error" role="alert" hidden></p>
+        </section>
+
+        <section class="snapshot" aria-labelledby="snapshot-heading">
+          <h2 id="snapshot-heading">Snapshot</h2>
+          <div class="row">
+            <button type="button" class="btn ghost" id="btn-restore" title="Load the snapshot saved by Save">
+              Restore saved
+            </button>
+            <button
+              type="button"
+              class="btn ghost"
+              id="btn-paste-toggle"
+              aria-expanded="false"
+              aria-controls="paste-panel"
+            >
+              Paste JSON
+            </button>
+          </div>
+          <div id="paste-panel" class="paste" hidden>
+            <label class="sr-only" for="paste-json">Snapshot JSON</label>
+            <textarea
+              id="paste-json"
+              spellcheck="false"
+              placeholder='{"version":1,"queue":[{"type":"move","distance":2}],"robot":{"x":0,"z":0,"heading":0}}'
+            ></textarea>
+            <button type="button" class="btn" id="btn-apply-json">Apply JSON</button>
+          </div>
+          <p id="load-message" class="alert" role="alert" hidden></p>
+        </section>
+
+        <p class="help">
+          <strong>Conventions.</strong> Heading 0° faces +X and 90° faces +Z; positive turns are clockwise seen from
+          above. <code>move</code> and <code>jump</code> take a whole-cell distance (1 to 99), <code>turn</code> takes
+          whole degrees (−360 to 360). The robot centre must stay within x −5 to 5 and z −5 to 5: a step that would
+          leave the arena is rejected when it is about to start, and the robot stops at the last valid pose.
+          Snapshots are
+          <code>{"version":1,"queue":[{"type":"move","distance":2}],"robot":{"x":0,"z":0,"heading":0}}</code>.
+        </p>
+      </aside>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

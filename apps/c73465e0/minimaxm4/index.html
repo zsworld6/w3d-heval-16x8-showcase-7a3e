@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b1220" />
+    <meta
+      name="description"
+      content="Vibe Draw - sketch, build and save 3D worlds entirely in your browser, with no backend and no network access."
+    />
+    <title>Vibe Draw - Offline 3D World</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="app" data-tab="world">
+      <div class="tabbar" role="tablist" aria-label="Workspace views">
+        <button
+          type="button"
+          class="tab"
+          id="tab-sketch"
+          role="tab"
+          aria-selected="false"
+          aria-controls="view-sketch"
+          data-tab="sketch"
+        >
+          2D Canvas
+        </button>
+        <button
+          type="button"
+          class="tab"
+          id="tab-world"
+          role="tab"
+          aria-selected="true"
+          aria-controls="view-world"
+          data-tab="world"
+        >
+          3D World
+        </button>
+      </div>
+
+      <section class="view" id="view-sketch" role="tabpanel" aria-labelledby="tab-sketch" hidden>
+        <div class="sketch-toolbar">
+          <div class="group" role="group" aria-label="Brush colour" id="sketch-colors"></div>
+          <div class="group" role="group" aria-label="Brush size" id="sketch-sizes"></div>
+          <div class="group">
+            <button type="button" class="btn" id="btn-sketch-improve">Improve Drawing</button>
+            <button type="button" class="btn" id="btn-sketch-auto">Auto Draw</button>
+            <button type="button" class="btn" id="btn-sketch-clear">Clear</button>
+            <button type="button" class="btn btn-primary" id="btn-sketch-make3d">Make 3D</button>
+          </div>
+        </div>
+        <div class="sketch-stage">
+          <canvas id="sketch-canvas" aria-label="2D sketch canvas"></canvas>
+        </div>
+        <p class="sketch-status" id="sketch-status" role="status" aria-live="polite">
+          Sketch a shape, then press Make 3D to drop it into the world. Everything runs locally.
+        </p>
+      </section>
+
+      <section class="view" id="view-world" role="tabpanel" aria-labelledby="tab-world">
+        <div class="stage" id="world-stage">
+          <canvas id="world-canvas" aria-label="3D world viewport"></canvas>
+          <p class="stage-hint" id="stage-hint">Empty world - add an object from the panel to begin.</p>
+          <div class="webgl-fallback" id="webgl-fallback" hidden>
+            <strong>3D preview unavailable</strong>
+            <span>WebGL could not be started in this browser. You can still build, save, load and export a world.</span>
+          </div>
+        </div>
+
+        <aside class="panel" id="world-panel" aria-label="World tools">
+          <section class="card" id="storage-card" data-storage-key="vibe-draw-world">
+            <header class="card-head">
+              <h2>World storage</h2>
+              <span class="badge">Local only</span>
+            </header>
+            <div class="button-row">
+              <button type="button" class="btn btn-primary" id="btn-save-world">Save World</button>
+              <button type="button" class="btn" id="btn-load-world">Load World</button>
+              <button type="button" class="btn btn-danger" id="btn-clear-world">Clear Saved World</button>
+            </div>
+            <p class="status" id="world-status" role="status" aria-live="polite" data-state="info">
+              <span id="world-status-text">Checking browser storage for a saved world...</span>
+            </p>
+            <p class="meta" id="storage-meta"></p>
+          </section>
+
+          <section class="card" id="add-card">
+            <header class="card-head">
+              <h2>Add objects</h2>
+            </header>
+            <div class="palette" id="palette"></div>
+            <label class="import-row" for="input-import-gltf">
+              <span>Import .glb / .gltf</span>
+              <input
+                type="file"
+                id="input-import-gltf"
+                accept=".glb,.gltf,model/gltf-binary,model/gltf+json"
+              />
+            </label>
+          </section>
+
+          <section class="card" id="objects-card">
+            <header class="card-head">
+              <h2>Objects</h2>
+              <span class="count" id="object-count">0</span>
+            </header>
+            <ul class="object-list" id="object-list"></ul>
+            <p class="empty" id="object-empty">No objects yet. Add a primitive to start building.</p>
+          </section>
+
+          <section class="card" id="inspector-card">
+            <header class="card-head">
+              <h2>Selection</h2>
+            </header>
+            <div class="inspector" id="inspector-body"></div>
+          </section>
+
+          <section class="card" id="tools-card">
+            <div class="segmented" role="group" aria-label="Transform mode" id="transform-modes">
+              <button type="button" class="seg" data-mode="translate">Move</button>
+              <button type="button" class="seg" data-mode="rotate">Rotate</button>
+              <button type="button" class="seg" data-mode="scale">Scale</button>
+            </div>
+            <div class="button-row">
+              <button type="button" class="btn btn-danger" id="btn-delete-object">Delete selected</button>
+              <button type="button" class="btn" id="btn-export-scene">Export Scene</button>
+            </div>
+            <p class="hint">
+              Click an object to select it. Shift+click picks a part, double-click focuses it, Q cycles the
+              gizmo, Del removes it.
+            </p>
+          </section>
+        </aside>
+      </section>
+    </div>
+
+    <noscript>
+      <p class="noscript">Vibe Draw needs JavaScript to build and save 3D worlds.</p>
+    </noscript>
+
+    <script type="module" src="./js/main.js"></script>
+    <script>
+      window.addEventListener('load', function () {
+        window.setTimeout(function () {
+          if (window.__vibeDrawBooted) return;
+          var status = document.getElementById('world-status');
+          var text = document.getElementById('world-status-text');
+          if (!status || !text) return;
+          status.dataset.state = 'error';
+          text.textContent =
+            'The 3D engine could not be loaded. Check that ./node_modules/three is being served next to index.html.';
+        }, 4000);
+      });
+    </script>
+  </body>
+</html>

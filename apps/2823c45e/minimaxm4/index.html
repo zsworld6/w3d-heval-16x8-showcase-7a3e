@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <title>Machine-Room Network Flow Player</title>
+    <link rel="icon" href="./public/favicon.ico" />
+    <link rel="preload" href="./public/fontFamily/simhei.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="modulepreload" href="../../../vendor/three/build/three.module.js" />
+    <link rel="modulepreload" href="../../../vendor/three/examples/jsm/libs/opentype.module.js" />
+    <link rel="modulepreload" href="./src/main.js" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div
+      id="app"
+      data-state="loading"
+      data-playback="playing"
+      data-direction="forward"
+      data-speed="1.00"
+      data-elapsed="0.000"
+      data-frames="0"
+      data-data-status="loading"
+    >
+      <header class="topbar">
+        <div class="brand">
+          <h1>Machine-Room Network Flow Player</h1>
+          <p class="brand-sub">机房网络流量播放器 · deterministic, data-driven tube flow · three.js 0.160.1</p>
+        </div>
+        <div class="readouts" aria-label="Playback read-outs">
+          <span class="chip chip-state" id="hud-state">Playing</span>
+          <span class="chip mono" id="hud-time">t = 0.000 s</span>
+          <span class="chip mono" id="hud-frame">frame 0</span>
+          <span class="chip mono" id="hud-fps">-- fps</span>
+        </div>
+        <p class="data-status" id="data-status" role="status" aria-live="polite" data-state="loading">
+          Loading flow data...
+        </p>
+      </header>
+
+      <main class="stage" id="stage">
+        <div
+          class="canvas-frame"
+          id="canvas-frame"
+          role="img"
+          aria-label="3D machine room: two network zones connected by flowing tubes, floating labels and a red alert beam"
+        ></div>
+        <p class="stage-note" id="stage-note">Loading scene...</p>
+        <p class="stage-error" id="stage-error" hidden></p>
+      </main>
+
+      <footer class="deck">
+        <div class="deck-main">
+          <div class="controls" aria-label="Playback controls">
+            <div class="control-group" role="group" aria-label="Transport">
+              <button
+                type="button"
+                class="btn btn-primary"
+                id="btn-play-pause"
+                data-action="play-pause"
+                data-state="playing"
+                title="Play / Pause (Space)"
+              >
+                <span id="icon-play" hidden>
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" /></svg>
+                </span>
+                <span id="icon-pause">
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" /></svg>
+                </span>
+                <span id="play-pause-label">Pause</span>
+              </button>
+              <button type="button" class="btn" id="btn-step" data-action="step" title="Advance one frame (S)">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.5h2v11H3zM13 2.5v11L6 8z" /></svg>
+                <span>Step</span>
+              </button>
+              <button
+                type="button"
+                class="btn"
+                id="btn-reset"
+                data-action="reset"
+                title="Restore initial offsets and pause (R)"
+              >
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2.5h2v11H2zM14 2.5v11L5.5 8z" /></svg>
+                <span>Reset</span>
+              </button>
+            </div>
+
+            <div class="control-group" role="group" aria-label="Direction">
+              <span class="group-label">Direction</span>
+              <div class="segmented">
+                <button
+                  type="button"
+                  class="btn"
+                  id="btn-forward"
+                  data-action="forward"
+                  aria-pressed="true"
+                  title="Flow forward (D)"
+                >
+                  Forward
+                </button>
+                <button
+                  type="button"
+                  class="btn"
+                  id="btn-reverse"
+                  data-action="reverse"
+                  aria-pressed="false"
+                  title="Flow in reverse (D)"
+                >
+                  Reverse
+                </button>
+              </div>
+            </div>
+
+            <div class="control-group speed-group">
+              <label class="group-label" for="speed">Speed</label>
+              <input type="range" id="speed" min="0.1" max="4" step="0.05" value="1" />
+              <output class="speed-value" id="speed-value" for="speed">1.00×</output>
+            </div>
+
+            <div class="control-group">
+              <button
+                type="button"
+                class="btn"
+                id="btn-reload"
+                data-action="reload"
+                title="Re-read public/data/flow-rates.json (L)"
+              >
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M8 2a6 6 0 1 0 5.66 8h-1.7A4.4 4.4 0 1 1 8 3.6c1.1 0 2.1.4 2.9 1.1L9 7h5V2l-1.8 1.8A6 6 0 0 0 8 2z" />
+                </svg>
+                <span>Reload Data</span>
+              </button>
+            </div>
+
+            <p class="shortcuts">Space play/pause · S step · R reset · D direction · [ ] speed · L reload</p>
+          </div>
+
+          <div class="legend" aria-label="Scene legend">
+            <span class="legend-item"><span class="swatch swatch-zone1"></span>专线网络接入区 · dedicated-line zone</span>
+            <span class="legend-item"><span class="swatch swatch-zone2"></span>移动网络接入区 · mobile zone</span>
+            <span class="legend-item"><span class="swatch swatch-beam"></span>Alert beam</span>
+            <span class="legend-item"><span class="swatch swatch-bloom"></span>Selective bloom</span>
+            <span class="legend-hint">Drag to orbit, scroll or pinch to zoom, right-drag to pan.</span>
+          </div>
+        </div>
+      </footer>
+
+      <aside class="side" aria-label="Flow data">
+            <details id="data-details" open>
+              <summary>
+                <span>Flow data</span>
+                <span class="summary-meta" id="data-summary">7 tubes</span>
+              </summary>
+              <div class="table-wrap">
+                <table class="tube-table">
+                  <caption>Tube rates (texture periods per second) and texture offsets</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Tube</th>
+                      <th scope="col" class="num">Rate</th>
+                      <th scope="col" class="num">Initial</th>
+                      <th scope="col" class="num">Live</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tube-rows"></tbody>
+                </table>
+            </div>
+            <p class="formula">offset = initial - rate × travel</p>
+          </details>
+      </aside>
+    </div>
+
+    <div id="label1" class="label-template">
+      <div class="panel-heading">专线网络接入区</div>
+      <div class="panel-body">
+        <p>区域机器总数：100</p>
+        <p>高风险漏洞机器总数：10</p>
+        <p>高风险漏洞机器占比：10%</p>
+      </div>
+    </div>
+    <div id="label2" class="label-template">
+      <div class="panel-heading">移动网络接入区</div>
+      <div class="panel-body">
+        <p>区域机器总数：59</p>
+        <p>低风险漏洞机器总数：5</p>
+        <p>低风险漏洞机器占比：8%</p>
+      </div>
+    </div>
+
+    <script type="x-shader/x-vertex" id="vertexshader">
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+      }
+    </script>
+    <script type="x-shader/x-fragment" id="fragmentshader">
+      uniform sampler2D baseTexture;
+      uniform sampler2D bloomTexture;
+      varying vec2 vUv;
+      void main() {
+        gl_FragColor = ( texture2D( baseTexture, vUv ) + vec4( 1.0 ) * texture2D( bloomTexture, vUv ) );
+      }
+    </script>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

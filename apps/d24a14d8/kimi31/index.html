@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0f0d" />
+    <meta name="description" content="An interactive Three.js laboratory for exploring dynamic implicit surfaces with marching cubes." />
+    <title>Isosurface Laboratory</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body data-playback="running">
+    <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="icon-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" /></symbol>
+      <symbol id="icon-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7Z" /></symbol>
+      <symbol id="icon-step" viewBox="0 0 24 24"><path d="m6 5 10 7-10 7ZM18 5v14" /></symbol>
+      <symbol id="icon-reset" viewBox="0 0 24 24"><path d="M4 4v6h6M5.5 16a8 8 0 1 0 .5-9l-2 3" /></symbol>
+      <symbol id="icon-grid" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16M15 4v16" /></symbol>
+      <symbol id="icon-expand" viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5" /></symbol>
+      <symbol id="icon-loop" viewBox="0 0 24 24"><path d="M19 8a8 8 0 0 0-14-1L2 10m0-5v5h5M5 16a8 8 0 0 0 14 1l3-3m0 5v-5h-5" /></symbol>
+      <symbol id="icon-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 11v6M12 7h.01" /></symbol>
+      <symbol id="icon-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h3M11 17h9M14 4v6M7 14v6" /></symbol>
+      <symbol id="icon-cube" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9ZM4 7.5l8 4.5 8-4.5M12 12v9" /></symbol>
+      <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></symbol>
+      <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M5 12h14M14 7l5 5-5 5" /></symbol>
+    </svg>
+
+    <header class="site-header">
+      <a class="brand" href="./" aria-label="Isosurface Laboratory home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36"><path d="M18 5c4.2 0 5.2 4.1 8 6.2 3 2.2 5 3.4 5 6.8s-3.1 5-5.5 7.2C23 27.7 22.2 31 18 31s-5.1-3.3-7.5-5.8C8.1 22.8 5 21.2 5 18s3.2-4.5 5-6.8C12.8 8.3 13.8 5 18 5Z" /><circle cx="18" cy="18" r="4" /></svg>
+        </span>
+        <span>ISO<span>/</span>LAB</span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <span class="nav-item active">Laboratory</span>
+        <button class="nav-item" id="method-button">Method <span class="nav-arrow">↗</span></button>
+      </nav>
+      <div class="connection-status"><span class="status-dot"></span><span id="connection-label">Initializing WebGL</span></div>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <div>
+          <div class="eyebrow"><span>COMPUTATIONAL GEOMETRY</span><span class="eyebrow-line"></span><span>EXPERIMENT 001</span></div>
+          <h1 id="page-title">Isosurface Laboratory<span class="title-dot">.</span></h1>
+          <p>Shape an invisible field. Watch its surface emerge.</p>
+        </div>
+        <div class="intro-badge"><svg class="icon"><use href="#icon-cube" /></svg><span>Marching cubes<br /><strong>Interactive study</strong></span></div>
+      </section>
+
+      <div class="workspace">
+        <section class="viewer-card" id="viewer-card" aria-label="Interactive isosurface viewport">
+          <div class="viewport" id="viewport">
+            <div class="viewport-toolbar">
+              <div class="scene-name"><span class="scene-index">01</span><span>ORBITAL METABALLS</span></div>
+              <div class="viewport-actions">
+                <button class="toolbar-button" id="guides-button" aria-pressed="true" title="Toggle field guides"><svg class="icon"><use href="#icon-grid" /></svg><span>Guides</span></button>
+                <button class="icon-button" id="fullscreen-button" aria-label="Enter fullscreen" title="Fullscreen"><svg class="icon"><use href="#icon-expand" /></svg></button>
+              </div>
+            </div>
+            <div class="field-readout"><span class="live-indicator"><span></span><span id="field-status">LIVE FIELD</span></span><span class="field-equation">f(x, y, z) = <strong id="iso-readout">1.00</strong></span></div>
+            <div id="canvas-host"></div>
+            <div class="viewport-empty" id="viewport-empty" hidden><svg class="icon"><use href="#icon-cube" /></svg><h2>WebGL is unavailable</h2><p>Enable hardware acceleration to explore this field.</p></div>
+            <div class="view-label"><span class="view-dot"></span>Perspective <span class="view-separator">/</span> Bounded volume</div>
+            <svg class="axis-gizmo" viewBox="0 0 76 76" aria-label="3D axis orientation">
+              <path d="M37 42V12" class="axis-y" /><path d="m37 42 25 13" class="axis-x" /><path d="M37 42 14 55" class="axis-z" /><circle cx="37" cy="42" r="3" />
+              <text x="34" y="9" class="label-y">Y</text><text x="65" y="60" class="label-x">X</text><text x="5" y="61" class="label-z">Z</text>
+            </svg>
+            <div class="canvas-corner corner-tl"></div><div class="canvas-corner corner-br"></div>
+          </div>
+          <div class="stats-strip" aria-label="Live simulation statistics">
+            <div class="stat"><span class="stat-label">TRIANGLES</span><strong id="triangle-count" data-value="0">—</strong></div>
+            <div class="stat"><span class="stat-label">SIMULATION TIME</span><strong id="time-stat">0.00 <small>s</small></strong></div>
+            <div class="stat"><span class="stat-label">EXTRACTION</span><strong id="build-time">— <small>ms</small></strong></div>
+            <div class="stat"><span class="stat-label">FIELD RESOLUTION</span><strong>48<sup>3</sup></strong></div>
+          </div>
+        </section>
+
+        <aside class="control-panel" aria-label="Simulation controls">
+          <div class="panel-heading"><div><span class="section-kicker">CONTROL ROOM</span><h2>Simulation</h2></div><svg class="icon"><use href="#icon-sliders" /></svg></div>
+
+          <section class="control-section playback-section" aria-labelledby="playback-label">
+            <div class="section-label-row"><h3 id="playback-label">PLAYBACK</h3><span class="playback-state" id="playback-state">Running</span></div>
+            <div class="transport-controls">
+              <button class="primary-button" id="play-button" aria-label="Pause simulation"><svg class="icon"><use id="play-icon" href="#icon-pause" /></svg><span id="play-label">Pause</span></button>
+              <button class="secondary-button" id="step-button" title="Pause and advance 0.1 seconds"><svg class="icon"><use href="#icon-step" /></svg>Step</button>
+            </div>
+            <div class="speed-control">
+              <span class="control-label">Playback speed</span>
+              <div class="segmented-control" role="group" aria-label="Playback speed">
+                <button data-speed="0.5" aria-pressed="false">0.5×</button><button data-speed="1" class="selected" aria-pressed="true">1×</button><button data-speed="2" aria-pressed="false">2×</button><button data-speed="4" aria-pressed="false">4×</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="control-section timeline-section" aria-labelledby="timeline-label">
+            <div class="section-label-row"><h3 id="timeline-label">TIMELINE</h3><output id="timeline-output" for="timeline">0.00 <span>/ 12.00 s</span></output></div>
+            <input class="range-input" id="timeline" type="range" min="0" max="12" step="0.01" value="0" aria-label="Simulation time in seconds" />
+            <div class="range-labels"><span>0 s</span><span>6 s</span><span>12 s</span></div>
+            <div class="loop-note"><svg class="icon"><use href="#icon-loop" /></svg>Continuous loop · wraps at 12 seconds</div>
+          </section>
+
+          <section class="control-section field-section" aria-labelledby="field-label">
+            <div class="section-label-row"><h3 id="field-label">DENSITY FIELD</h3><span class="tiny-badge">6 CENTERS</span></div>
+            <form id="isolevel-form" novalidate>
+              <label class="control-label" for="isolevel">Isolevel <span class="math-symbol">τ</span></label>
+              <div class="input-row"><div class="number-input-wrap"><input id="isolevel" name="isolevel" type="number" min="0.4" max="2.4" step="0.05" value="1.00" inputmode="decimal" aria-describedby="iso-help iso-error" /><span>τ</span></div><button class="apply-button" type="submit">Apply<svg class="icon"><use href="#icon-arrow" /></svg></button></div>
+              <p class="field-help" id="iso-help">Valid range 0.40 – 2.40</p>
+              <p class="field-error" id="iso-error" role="alert" hidden></p>
+            </form>
+            <label class="toggle-row" for="guides-toggle"><span>Field guides<small>Orbits &amp; bounding volume</small></span><input id="guides-toggle" type="checkbox" checked /><span class="toggle-track" aria-hidden="true"></span></label>
+          </section>
+
+          <div class="method-note"><svg class="icon"><use href="#icon-info" /></svg><p>The surface exists wherever the density equals your isolevel. Fewer, larger shapes appear at lower values.</p></div>
+          <button class="reset-button" id="reset-button"><svg class="icon"><use href="#icon-reset" /></svg>Reset experiment<span>Default settings</span></button>
+        </aside>
+      </div>
+
+      <footer class="workspace-footer"><div><span class="status-dot"></span>Marching cubes<span class="footer-separator">·</span>Linear edge interpolation</div><div class="orbit-hint"><span>Drag to orbit</span><span>Scroll to zoom</span><span>Shift + drag to pan</span></div></footer>
+    </main>
+
+    <dialog id="method-dialog">
+      <button class="dialog-close icon-button" id="close-method" aria-label="Close method"><svg class="icon"><use href="#icon-close" /></svg></button>
+      <span class="section-kicker">UNDER THE SURFACE</span><h2>From field to geometry.</h2>
+      <p>Six centers follow periodic three-dimensional orbits. Each contributes a reciprocal-square density to a bounded 48³ sampling grid.</p>
+      <div class="method-equation">f(p) = Σ sᵢ / ‖p − cᵢ(t)‖²</div>
+      <p>Marching cubes finds where that field crosses the selected isolevel. Vertices are placed along cube edges with linear interpolation, then lit with a double-sided physical material.</p>
+      <div class="method-details"><span>48³ samples</span><span>6 orbital centers</span><span>Fresh geometry per rebuild</span></div>
+      <p class="keyboard-note"><strong>Keyboard</strong> Space: play / pause · →: step · R: reset</p>
+    </dialog>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

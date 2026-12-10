@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Norb Studio — Immersive 3D Art &amp; Motion</title>
+<meta name="description" content="Norb Studio is an independent 3D art and motion practice sculpting impossible worlds, kinetic identities and interactive art." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="./css/style.css" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%237c5cff'/%3E%3Ctext x='16' y='23' font-size='19' font-family='Arial' font-weight='bold' text-anchor='middle' fill='%2307070b'%3EN%3C/text%3E%3C/svg%3E" />
+<script type="importmap">
+{
+  "imports": {
+    "three": "../../../vendor/three/build/three.module.js",
+    "three/addons/": "../../../vendor/three/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+
+<!-- ============ 3D LOADER ============ -->
+<div id="loader" aria-hidden="true">
+  <div class="loader-stage">
+    <div class="cube" id="loaderCube">
+      <div class="cube-face face-front"><span>N</span></div>
+      <div class="cube-face face-right"><span>O</span></div>
+      <div class="cube-face face-back"><span>R</span></div>
+      <div class="cube-face face-left"><span>B</span></div>
+      <div class="cube-face face-top"><span>S</span></div>
+      <div class="cube-face face-bottom"><span>T</span></div>
+    </div>
+    <div class="loader-shadow"></div>
+  </div>
+  <div class="loader-word" id="loaderWord">
+    <span>N</span><span>O</span><span>R</span><span>B</span><span class="gap">&nbsp;</span><span>S</span><span>T</span><span>U</span><span>D</span><span>I</span><span>O</span>
+  </div>
+  <div class="loader-bar"><i id="loaderBar"></i></div>
+  <p class="loader-caption">rendering impossible worlds…</p>
+</div>
+
+<!-- ============ FIXED WEBGL STAGE ============ -->
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+<div class="cursor-dot" aria-hidden="true"></div>
+<div class="cursor-ring" aria-hidden="true"></div>
+
+<!-- ============ NAV ============ -->
+<header class="nav">
+  <a class="brand" href="#hero">NORB<span class="brand-reg">®</span><em>STUDIO</em></a>
+  <nav class="nav-links">
+    <a href="#story">Story</a>
+    <a href="#gallery">Works</a>
+    <a href="#contact" class="nav-cta">Start a project</a>
+  </nav>
+</header>
+
+<main>
+  <!-- ============ HERO ============ -->
+  <section id="hero" class="hero">
+    <p class="hero-eyebrow reveal">Independent 3D art &amp; motion practice</p>
+    <h1 class="hero-title" aria-label="Norb Studio">
+      <span class="line line-a"><span class="word">NORB</span></span>
+      <span class="line line-b"><span class="word">STUDIO<sup>®</sup></span></span>
+    </h1>
+    <p class="hero-sub reveal">We sculpt <strong>impossible objects</strong>, kinetic identities and worlds you can touch — one polygon at a time.</p>
+    <div class="hero-actions reveal">
+      <a href="#gallery" class="btn btn-solid" data-magnetic>Enter the gallery</a>
+      <a href="#contact" class="btn btn-ghost" data-magnetic>Commission us</a>
+    </div>
+    <div class="hero-hint" aria-hidden="true">
+      <span class="hint-pill">drag the shapes · click to spin</span>
+      <span class="scroll-cue"><i></i>scroll</span>
+    </div>
+  </section>
+
+  <!-- ============ MARQUEE ============ -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      <span>3D ART ✦ MOTION DESIGN ✦ CREATIVE CODE ✦ WORLD BUILDING ✦ KINETIC TYPE ✦ CGI ✦&nbsp;</span>
+      <span>3D ART ✦ MOTION DESIGN ✦ CREATIVE CODE ✦ WORLD BUILDING ✦ KINETIC TYPE ✦ CGI ✦&nbsp;</span>
+    </div>
+  </div>
+
+  <!-- ============ STORY ============ -->
+  <section id="story" class="story">
+    <p class="section-tag reveal">01 — The story</p>
+    <h2 class="story-lede">
+      <span class="reveal">Norb began in a dark room</span>
+      <span class="reveal">with one question: <em class="grad-a">what if</em></span>
+      <span class="reveal"><em class="grad-a">pixels had weight?</em></span>
+    </h2>
+    <div class="story-grid">
+      <article class="story-block reveal">
+        <span class="block-num">A</span>
+        <h3>Objects with gravity</h3>
+        <p>We treat every render like sculpture. Light bends around it, surfaces remember touch, and motion carries mass. Nothing in a Norb frame is decoration — everything has intent.</p>
+      </article>
+      <article class="story-block reveal">
+        <span class="block-num">B</span>
+        <h3>Motion as language</h3>
+        <p>A rotation can whisper. A collision can shout. We choreograph geometry the way composers choreograph strings — timing, tension, release — until the screen feels alive.</p>
+      </article>
+      <article class="story-block reveal">
+        <span class="block-num">C</span>
+        <h3>The goal</h3>
+        <p>To dissolve the glass. We build art you don't watch but <strong>inhabit</strong> — immersive scenes, playable identities and spaces where brands become physics.</p>
+      </article>
+    </div>
+    <p class="story-manifesto reveal">Every project is an experiment.<br /><em class="grad-b">Every experiment ships.</em></p>
+  </section>
+
+  <!-- ============ GALLERY (3D HELIX) ============ -->
+  <section id="gallery" class="gallery">
+    <div class="gallery-sticky">
+      <div class="gallery-head">
+        <p class="section-tag">02 — Selected works</p>
+        <h2>The <em class="grad-a">Helix</em> Archive</h2>
+        <p class="gallery-note">Ten pieces wound around a vertical spiral. Keep scrolling — the archive rotates with you.</p>
+      </div>
+      <div class="gallery-meta">
+        <span class="piece-index" id="pieceIndex">01 / 10</span>
+        <span class="piece-title" id="pieceTitle">Chromatic Drift</span>
+        <span class="piece-year" id="pieceYear">2026</span>
+        <div class="piece-progress"><i id="pieceProgress"></i></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CONTACT ============ -->
+  <section id="contact" class="contact">
+    <p class="section-tag reveal">03 — Say hello</p>
+    <h2 class="contact-title reveal">Let's bend<br /><em class="grad-b">reality together.</em></h2>
+    <div class="contact-grid">
+      <form id="contactForm" class="form3d reveal" novalidate>
+        <div class="field" style="--accent:#7c5cff">
+          <label for="f-name">Your name</label>
+          <input id="f-name" name="name" type="text" placeholder="Ada Lovelace" autocomplete="name" required />
+        </div>
+        <div class="field" style="--accent:#4de3ff">
+          <label for="f-email">Email</label>
+          <input id="f-email" name="email" type="email" placeholder="ada@future.co" autocomplete="email" required />
+        </div>
+        <div class="field" style="--accent:#ff5c7a">
+          <label for="f-type">Project type</label>
+          <select id="f-type" name="type">
+            <option>Immersive website</option>
+            <option>3D brand identity</option>
+            <option>Motion / film</option>
+            <option>Interactive installation</option>
+            <option>Something unnameable</option>
+          </select>
+        </div>
+        <div class="field" style="--accent:#d4ff4f">
+          <label for="f-msg">The idea</label>
+          <textarea id="f-msg" name="message" rows="4" placeholder="Tell us about the world you want to build…" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-solid btn-submit" id="submitBtn" data-magnetic>Transmit idea →</button>
+        <p class="form-status" id="formStatus" role="status"></p>
+      </form>
+      <aside class="contact-aside reveal">
+        <div class="aside-card">
+          <h3>Studio</h3>
+          <p>Dubai Design District<br />Building 7, Orbit Floor</p>
+        </div>
+        <div class="aside-card">
+          <h3>Direct</h3>
+          <p><a href="mailto:hello@norb.studio">hello@norb.studio</a><br /><a href="tel:+97140000000">+971 4 000 0000</a></p>
+        </div>
+        <div class="aside-card">
+          <h3>Elsewhere</h3>
+          <p class="socials"><a href="#contact">Instagram</a> · <a href="#contact">Behance</a> · <a href="#contact">Vimeo</a></p>
+        </div>
+        <p class="aside-note">Hover the fields — they're made of the same matter as our renders.</p>
+      </aside>
+    </div>
+    <footer class="footer">
+      <span>© 2026 Norb Studio. All polygons reserved.</span>
+      <a href="#hero" class="to-top">Back to orbit ↑</a>
+    </footer>
+  </section>
+</main>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "tubes": [
+    { "id": "dedicated-link-1", "rate": 1.32, "initialOffset": 0.0 },
+    { "id": "dedicated-link-2", "rate": 1.2, "initialOffset": 0.15 },
+    { "id": "dedicated-link-3", "rate": 1.14, "initialOffset": 0.3 },
+    { "id": "dedicated-route-4", "rate": 1.32, "initialOffset": 0.45 },
+    { "id": "dedicated-route-5", "rate": 1.2, "initialOffset": 0.6 },
+    { "id": "mobile-link-1", "rate": 1.32, "initialOffset": 0.1 },
+    { "id": "mobile-link-2", "rate": 1.2, "initialOffset": 0.5 }
+  ]
+}

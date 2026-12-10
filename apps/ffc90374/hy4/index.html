@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070d17">
+  <title>Periodic Centroid Cell Workbench</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "../../../vendor/three/build/three.module.js",
+      "three/addons/": "../../../vendor/three/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"><span></span></div>
+        <div class="brand-text">
+          <h1>Periodic Centroid Cell Workbench</h1>
+          <p>Fixed tetrahedral topology in a unit cube <span class="mono">[0,1]³</span></p>
+        </div>
+      </div>
+      <div class="header-stats" aria-label="Scene summary">
+        <span class="pill mode-pill" id="mode-pill">PERIODIC</span>
+        <span class="pill"><strong id="stat-points">9</strong> points</span>
+        <span class="pill"><strong id="stat-tets">12</strong> tetrahedra</span>
+        <span class="pill"><strong id="stat-links">18</strong> dual links</span>
+      </div>
+    </header>
+
+    <div class="workbench">
+      <aside class="panel" id="control-panel" aria-label="Workbench controls">
+        <section class="section">
+          <div class="section-head"><h2>Cell mode</h2><span class="section-index">01</span></div>
+          <label class="switch-row" for="periodic-toggle">
+            <span class="switch-copy">
+              <strong>Periodic</strong>
+              <small>Minimum-image barycenters &amp; unwrapped dual links</small>
+            </span>
+            <input type="checkbox" id="periodic-toggle" role="switch" aria-label="Periodic mode" checked>
+            <span class="switch" aria-hidden="true"></span>
+          </label>
+          <p class="note" id="mode-note">Barycenters are wrapped to each tetrahedron's first vertex; shared-face links unwrap across cell boundaries.</p>
+        </section>
+
+        <section class="section">
+          <div class="section-head"><h2>Visibility</h2><span class="section-index">02</span></div>
+          <label class="check-row" for="layer-points">
+            <input type="checkbox" id="layer-points" data-layer="points" checked>
+            <span class="swatch swatch-point"></span><span>Points</span><span class="row-tail">spheres</span>
+          </label>
+          <label class="check-row" for="layer-tetrahedra">
+            <input type="checkbox" id="layer-tetrahedra" data-layer="tetrahedra" checked>
+            <span class="swatch swatch-tet"></span><span>Tetrahedra</span><span class="row-tail">faces + edges</span>
+          </label>
+          <label class="check-row" for="layer-links">
+            <input type="checkbox" id="layer-links" data-layer="links" checked>
+            <span class="swatch swatch-link"></span><span>Dual links</span><span class="row-tail">+ barycenters</span>
+          </label>
+        </section>
+
+        <section class="section">
+          <div class="section-head"><h2>Point editor</h2><span class="section-index">03</span></div>
+          <form id="point-form" novalidate>
+            <div class="field">
+              <label for="point-select">Select point</label>
+              <select id="point-select" aria-label="Point selector"></select>
+            </div>
+            <div class="coord-row">
+              <div class="field">
+                <label for="coord-x">X</label>
+                <input type="text" id="coord-x" data-axis="x" inputmode="decimal" autocomplete="off" spellcheck="false" value="0.16">
+              </div>
+              <div class="field">
+                <label for="coord-y">Y</label>
+                <input type="text" id="coord-y" data-axis="y" inputmode="decimal" autocomplete="off" spellcheck="false" value="0.16">
+              </div>
+              <div class="field">
+                <label for="coord-z">Z</label>
+                <input type="text" id="coord-z" data-axis="z" inputmode="decimal" autocomplete="off" spellcheck="false" value="0.16">
+              </div>
+            </div>
+            <button class="btn btn-primary" type="submit" id="apply-btn">Apply coordinates</button>
+            <p class="error-message" id="editor-error" role="alert" aria-live="assertive"></p>
+            <p class="note">Coordinates must be numbers inside the unit cube, <span class="mono">0 ≤ x, y, z ≤ 1</span>.</p>
+          </form>
+        </section>
+
+        <section class="section">
+          <div class="section-head"><h2>Data &amp; state</h2><span class="section-index">04</span></div>
+          <div class="button-row">
+            <button class="btn" type="button" id="export-btn">JSON Export</button>
+            <button class="btn btn-ghost" type="button" id="reset-btn">Reset</button>
+          </div>
+          <p class="note">Export includes mode, points, tetrahedra, barycenters and centroid-dual links.</p>
+        </section>
+
+        <section class="section section-legend">
+          <div class="section-head"><h2>Reading the cell</h2><span class="section-index">05</span></div>
+          <div class="legend-grid">
+            <div><span class="swatch swatch-x"></span>X axis</div>
+            <div><span class="swatch swatch-y"></span>Y axis</div>
+            <div><span class="swatch swatch-z"></span>Z axis</div>
+            <div><span class="swatch swatch-bary"></span>Barycenter</div>
+          </div>
+          <p class="note">Amber diamonds are tetrahedron centroids. Cyan segments join centroids of tetrahedra sharing a triangular face; dim segments are periodic images.</p>
+        </section>
+      </aside>
+
+      <main class="viewport" id="viewport" aria-label="Three.js unit cell view">
+        <canvas id="scene-canvas"></canvas>
+        <div class="viewport-label" aria-hidden="true">
+          <span class="viewport-kicker">UNIT CELL / 3D</span>
+          <strong id="viewport-mode">PERIODIC WRAPPING</strong>
+          <span class="viewport-sub" id="viewport-sub">minimum-image barycenters · unwrapped dual links</span>
+        </div>
+        <div class="viewport-badge" aria-hidden="true">
+          <span id="stat-images">0</span> periodic images
+        </div>
+        <div class="viewport-foot" aria-hidden="true">
+          <span class="foot-item"><span class="swatch swatch-point"></span>Points</span>
+          <span class="foot-item"><span class="swatch swatch-tet"></span>Tetrahedra</span>
+          <span class="foot-item"><span class="swatch swatch-bary"></span>Centroids</span>
+          <span class="foot-item"><span class="swatch swatch-link"></span>Dual links</span>
+        </div>
+        <div class="viewport-hint" aria-hidden="true">Drag to orbit · Scroll to zoom</div>
+      </main>
+    </div>
+  </div>
+
+  <div class="modal" id="export-modal" hidden role="dialog" aria-modal="true" aria-labelledby="export-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span class="viewport-kicker">CURRENT WORKSPACE</span>
+          <h2 id="export-title">JSON Export</h2>
+        </div>
+        <button class="icon-btn" id="close-export" type="button" aria-label="Close export">×</button>
+      </div>
+      <pre id="export-output" tabindex="0"></pre>
+      <div class="modal-actions">
+        <button class="btn" id="download-btn" type="button">Download .json</button>
+        <button class="btn btn-ghost" id="copy-btn" type="button">Copy</button>
+        <span class="export-status" id="export-status"></span>
+      </div>
+    </div>
+  </div>
+
+  <script type="application/json" id="export-data">{}</script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Isosurface Laboratory</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "../../../vendor/three/build/three.module.js",
+  "three/addons/": "../../../vendor/three/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="viewport" aria-label="Isosurface view"></div>
+<aside id="panel">
+  <h1>Isosurface Laboratory</h1>
+  <p class="sub">Marching-cubes metaballs · linear edge interpolation</p>
+  <div class="stats">
+    <div><span>Triangles</span><output id="triCount">0</output></div>
+    <div><span>Sim time</span><output id="simTime">0.00 s</output></div>
+    <div><span>Isolevel</span><output id="isoCurrent">1.00</output></div>
+    <div><span>State</span><output id="stateLabel">Playing</output></div>
+  </div>
+  <div class="row">
+    <button id="playBtn" type="button">Pause</button>
+    <button id="stepBtn" type="button">Step</button>
+    <button id="resetBtn" type="button">Reset</button>
+  </div>
+  <label class="field">Speed
+    <select id="speedSel">
+      <option value="0.25">0.25×</option>
+      <option value="0.5">0.5×</option>
+      <option value="1" selected>1×</option>
+      <option value="2">2×</option>
+      <option value="4">4×</option>
+    </select>
+  </label>
+  <label class="field">Timeline <small id="timelineLabel">0.00 / 20.00 s</small>
+    <input id="timeline" type="range" min="0" max="20" step="0.01" value="0">
+  </label>
+  <form id="isoForm" class="field" novalidate>
+    <label for="isoInput">Isolevel <small>(0.2 – 4.0)</small></label>
+    <div class="row">
+      <input id="isoInput" type="text" inputmode="decimal" value="1.00" autocomplete="off">
+      <button type="submit">Apply</button>
+    </div>
+    <p id="isoMsg" class="msg" role="status" aria-live="polite"></p>
+  </form>
+</aside>
+<script type="module" src="main.js"></script>
+</body>
+</html>

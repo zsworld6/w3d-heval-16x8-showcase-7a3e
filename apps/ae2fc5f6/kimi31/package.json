@@ -1,0 +1,9 @@
+{
+  "name": "robot-queue-studio",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "three": "0.160.1"
+  }
+}

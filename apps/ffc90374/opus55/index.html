@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Periodic Centroid Cell Workbench</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "../../../vendor/three/build/three.module.js",
+  "three/addons/": "../../../vendor/three/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="viewport" aria-label="3D view"></div>
+<aside id="panel">
+  <h1>Periodic Centroid Cell Workbench</h1>
+  <p id="status" class="status">Loading…</p>
+  <fieldset>
+    <legend>Mode &amp; layers</legend>
+    <label><input type="checkbox" id="periodic" checked> Periodic</label>
+    <label><input type="checkbox" id="showPoints" checked> Points</label>
+    <label><input type="checkbox" id="showTets" checked> Tetrahedra</label>
+    <label><input type="checkbox" id="showLinks" checked> Dual links</label>
+  </fieldset>
+  <fieldset>
+    <legend>Edit point</legend>
+    <label class="row">Point <select id="pointSelect"></select></label>
+    <div class="xyz">
+      <label>X <input id="inX" type="text" inputmode="decimal"></label>
+      <label>Y <input id="inY" type="text" inputmode="decimal"></label>
+      <label>Z <input id="inZ" type="text" inputmode="decimal"></label>
+    </div>
+    <button id="applyBtn" type="button">Apply</button>
+    <p id="error" class="error" role="alert" aria-live="polite"></p>
+  </fieldset>
+  <div class="buttons">
+    <button id="exportBtn" type="button">Export JSON</button>
+    <button id="resetBtn" type="button">Reset</button>
+  </div>
+  <textarea id="exportOut" readonly placeholder="Exported JSON appears here" aria-label="Exported JSON"></textarea>
+</aside>
+<script type="module" src="main.js"></script>
+</body>
+</html>

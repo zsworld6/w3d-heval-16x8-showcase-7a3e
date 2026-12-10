@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Seabed Survey</title>
+    <meta
+      name="description"
+      content="Seabed Survey is a Three.js workbench for generating and probing a procedural 3D seabed terrain beneath a translucent sea-level plane."
+    />
+    <meta name="theme-color" content="#050e15" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%2307131c'/%3E%3Cpath d='M6 15c3.4-3 6.6-3 10 0s6.6 3 10 0 5-2.2 8-1.2' fill='none' stroke='%232fd3c4' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M6 27c2.7 0 3.9-5 6.7-5s4 6.6 6.8 6.6 4-8.2 6.8-8.2 3.9 6.6 6.7 6.6' fill='none' stroke='%23e7f4f7' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div class="workbench">
+      <header class="brand card">
+        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+          <rect x="1" y="1" width="38" height="38" rx="11" fill="rgba(47, 211, 196, 0.08)" stroke="rgba(130, 205, 225, 0.35)" />
+          <path d="M7 15c3.2-3 6.3-3 9.5 0s6.3 3 9.5 0 4.7-2.2 7-1.2" fill="none" stroke="#2fd3c4" stroke-width="1.6" stroke-linecap="round" />
+          <path d="M7 25.5c2.5 0 3.6-4.5 6.2-4.5s3.7 6 6.3 6 3.7-7.5 6.3-7.5 3.6 6 6.2 6" fill="none" stroke="#e7f4f7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="25.8" cy="19.5" r="2.1" fill="#ffb23e" />
+        </svg>
+        <div>
+          <h1>Seabed Survey</h1>
+          <p>Procedural bathymetry workbench</p>
+        </div>
+      </header>
+
+      <main class="viewport" id="viewport">
+        <canvas
+          id="scene"
+          role="img"
+          aria-label="3D seabed terrain beneath a translucent sea-level plane. Drag to orbit, scroll to zoom, click the terrain to place a probe."
+        ></canvas>
+
+        <p class="hud hud--tl pill" id="stats" aria-live="polite">Building terrain…</p>
+
+        <div class="hud hud--tr">
+          <svg class="compass" id="compass-rose" viewBox="0 0 56 56" aria-hidden="true">
+            <circle cx="28" cy="28" r="26" fill="rgba(4, 15, 22, 0.66)" stroke="rgba(130, 205, 225, 0.3)" />
+            <path d="M28 4.5v3M28 48.5v3M4.5 28h3M48.5 28h3" stroke="rgba(159, 232, 255, 0.6)" stroke-width="1.2" stroke-linecap="round" />
+            <path d="M28 19l4 9h-8z" fill="#ffb23e" />
+            <path d="M28 37l4-9h-8z" fill="rgba(159, 232, 255, 0.32)" />
+            <text x="28" y="16.5" text-anchor="middle" font-size="8" font-weight="700" fill="#e7f4f7" font-family="system-ui, sans-serif">N</text>
+          </svg>
+        </div>
+
+        <p class="hud hud--bl pill" id="hint">Drag to orbit · Scroll to zoom · Click terrain to probe</p>
+
+        <div class="hud hud--br legend" aria-hidden="true">
+          <span class="legend-title">Depth below sea level</span>
+          <span class="legend-bar" id="legend-bar"></span>
+          <span class="legend-scale"><span id="legend-min">–</span><span id="legend-max">–</span></span>
+        </div>
+
+        <span class="tag tag--sea" id="sea-tag">Sea level · 0 m</span>
+        <span class="tag tag--probe" id="probe-tag" hidden></span>
+
+        <div class="fallback" id="fallback" role="alert" hidden>
+          <strong>WebGL is unavailable</strong>
+          <span>Seabed Survey needs a browser with WebGL enabled to draw the terrain.</span>
+        </div>
+      </main>
+
+      <aside class="panel card" aria-label="Survey controls">
+        <form id="params-form" novalidate>
+          <h2 class="section-title">Terrain parameters</h2>
+
+          <div class="fields">
+            <div class="field">
+              <div class="field-head">
+                <label for="amplitude">Amplitude</label>
+                <span class="range" id="amplitude-range">0 – 40 m</span>
+              </div>
+              <div class="input-wrap input-wrap--unit">
+                <input id="amplitude" name="amplitude" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="12" aria-describedby="amplitude-range" />
+                <span class="unit" aria-hidden="true">m</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field-head">
+                <label for="wavelength">Wavelength</label>
+                <span class="range" id="wavelength-range">10 – 400 m</span>
+              </div>
+              <div class="input-wrap input-wrap--unit">
+                <input id="wavelength" name="wavelength" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="100" aria-describedby="wavelength-range" />
+                <span class="unit" aria-hidden="true">m</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field-head">
+                <label for="phase">Phase</label>
+                <span class="range" id="phase-range">0 – 360°</span>
+              </div>
+              <div class="input-wrap input-wrap--unit">
+                <input id="phase" name="phase" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="30" aria-describedby="phase-range" />
+                <span class="unit" aria-hidden="true">°</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field-head">
+                <label for="resolution">Grid resolution</label>
+                <span class="range" id="resolution-range">8 – 256</span>
+              </div>
+              <div class="input-wrap">
+                <input id="resolution" name="resolution" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="128" aria-describedby="resolution-range" />
+              </div>
+            </div>
+          </div>
+
+          <p class="note">Three swells are summed; fine ripples fade out when the grid is too coarse to resolve them.</p>
+
+          <div class="actions">
+            <button class="btn btn-primary" type="submit" id="rebuild">
+              <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+                <path d="M13.5 8a5.5 5.5 0 1 1-1.7-3.8M11.8 1.5v2.9h2.9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              Rebuild
+            </button>
+            <button class="btn btn-ghost" type="button" id="reset">
+              <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+                <path d="M2.5 8a5.5 5.5 0 1 0 1.7-3.8M4.2 1.5v2.9h2.9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              Reset
+            </button>
+          </div>
+
+          <p class="status" id="build-status" data-state="synced"><span id="build-status-text">Terrain matches inputs</span></p>
+
+          <div class="alert" id="validation" role="alert" hidden>
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+              <circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4" />
+              <path d="M8 4.6v3.9M8 11.1v.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+            <div>
+              <ul id="validation-list"></ul>
+              <p class="alert-foot">Terrain unchanged.</p>
+            </div>
+          </div>
+        </form>
+
+        <section class="probe-card" aria-labelledby="probe-heading">
+          <h2 class="section-title" id="probe-heading">
+            Probe
+            <span class="chip" id="probe-chip" data-active="false">Idle</span>
+          </h2>
+          <p class="probe-empty" id="probe-empty">
+            <strong>No probe placed</strong>
+            <span id="probe-empty-hint">Click the terrain to sample its nearest vertex.</span>
+          </p>
+          <div class="probe-readout" id="probe-readout" aria-live="polite" hidden>
+            <dl class="coords">
+              <div class="coord">
+                <dt>X · East</dt>
+                <dd><span id="probe-x">0.00</span><small>m</small></dd>
+              </div>
+              <div class="coord">
+                <dt title="Elevation relative to sea level">Y · Elev</dt>
+                <dd><span id="probe-y">0.00</span><small>m</small></dd>
+              </div>
+              <div class="coord">
+                <dt>Z · South</dt>
+                <dd><span id="probe-z">0.00</span><small>m</small></dd>
+              </div>
+            </dl>
+            <p class="probe-meta">
+              <span>Depth <b id="probe-depth">0.00 m</b></span>
+              <span>Slope <b id="probe-slope">0.0°</b></span>
+              <span>Row <b id="probe-row">0</b> · Col <b id="probe-col">0</b></span>
+            </p>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

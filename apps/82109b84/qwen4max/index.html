@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The Truth — Solar Timeline</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body data-playing="false" data-speed="1" data-time="0">
+    <div id="scene-container" aria-label="Solar system scene"></div>
+
+    <header class="hud-header">
+      <p class="eyebrow">Deterministic orbit timeline</p>
+      <h1>The Truth</h1>
+      <p class="status-line"><span id="status-badge" class="status-badge">Paused</span><span id="status-detail">t = 0.00 s</span></p>
+    </header>
+
+    <section class="timeline-panel" aria-label="Simulation timeline controls">
+      <div class="panel-top">
+        <div class="field time-field">
+          <label for="time-input">Simulation time</label>
+          <div class="input-wrap">
+            <input id="time-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="0.00" aria-describedby="time-error" />
+            <span class="unit">s</span>
+          </div>
+        </div>
+        <div class="field speed-field">
+          <label for="speed-select">Speed</label>
+          <select id="speed-select">
+            <option value="0.5">0.5×</option>
+            <option value="1" selected>1×</option>
+            <option value="2">2×</option>
+            <option value="4">4×</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="slider-row">
+        <span class="bound">0</span>
+        <input id="timeline-slider" type="range" min="0" max="100" step="any" value="0" aria-label="Timeline position" />
+        <span class="bound">100</span>
+      </div>
+
+      <div class="button-row">
+        <button id="step-back" type="button" aria-label="Step back one second">Step Back</button>
+        <button id="play-pause" type="button" class="primary" aria-label="Play simulation" aria-pressed="false">Play</button>
+        <button id="step-forward" type="button" aria-label="Step forward one second">Step Forward</button>
+        <button id="reset" type="button" aria-label="Reset simulation">Reset</button>
+      </div>
+
+      <p id="time-error" class="time-error" role="alert" hidden></p>
+    </section>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

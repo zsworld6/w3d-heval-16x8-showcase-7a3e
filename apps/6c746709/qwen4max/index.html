@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b2534" />
+    <meta name="description" content="Generate and probe a procedural 3D seabed beneath a translucent sea-level plane." />
+    <title>Seabed Survey — Procedural Bathymetry Workbench</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <header class="app-header">
+      <a class="brand" href="./index.html" aria-label="Seabed Survey home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M5 12c3.7-4 7.3-4 11 0s7.3 4 11 0" />
+            <path d="M5 18c3.7-4 7.3-4 11 0s7.3 4 11 0" />
+            <path d="M5 24c3.7-4 7.3-4 11 0s7.3 4 11 0" />
+          </svg>
+        </span>
+        <span class="brand-copy">
+          <strong>Seabed Survey</strong>
+          <small>Procedural bathymetry workbench</small>
+        </span>
+      </a>
+      <div class="header-meta">
+        <span class="status-pill"><span class="live-dot" aria-hidden="true"></span>Local workspace</span>
+        <span class="engine-label">Three.js r160</span>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="control-panel" aria-labelledby="controls-title">
+        <div class="panel-heading">
+          <span class="eyebrow">Terrain generator</span>
+          <h1 id="controls-title">Shape the seafloor</h1>
+          <p>Tune a layered wave field, then inspect the mesh beneath the surface.</p>
+        </div>
+
+        <form id="terrain-form" novalidate>
+          <div class="field-grid">
+            <div class="field">
+              <label for="amplitude">Amplitude <span class="field-symbol">A</span></label>
+              <div class="input-wrap">
+                <input id="amplitude" name="amplitude" type="text" inputmode="decimal" value="3.5" autocomplete="off" spellcheck="false" aria-describedby="amplitude-hint" />
+                <span class="input-unit">m</span>
+              </div>
+              <span class="field-hint" id="amplitude-hint">0–10 m · wave height</span>
+            </div>
+            <div class="field">
+              <label for="wavelength">Wavelength <span class="field-symbol">λ</span></label>
+              <div class="input-wrap">
+                <input id="wavelength" name="wavelength" type="text" inputmode="decimal" value="24" autocomplete="off" spellcheck="false" aria-describedby="wavelength-hint" />
+                <span class="input-unit">m</span>
+              </div>
+              <span class="field-hint" id="wavelength-hint">4–80 m · crest spacing</span>
+            </div>
+            <div class="field">
+              <label for="phase">Phase <span class="field-symbol">φ</span></label>
+              <div class="input-wrap">
+                <input id="phase" name="phase" type="text" inputmode="decimal" value="0" autocomplete="off" spellcheck="false" aria-describedby="phase-hint" />
+                <span class="input-unit">°</span>
+              </div>
+              <span class="field-hint" id="phase-hint">0–360° · wave offset</span>
+            </div>
+            <div class="field">
+              <label for="resolution">Grid resolution <span class="field-symbol">N</span></label>
+              <div class="input-wrap">
+                <input id="resolution" name="resolution" type="text" inputmode="numeric" value="64" autocomplete="off" spellcheck="false" aria-describedby="resolution-hint" />
+                <span class="input-unit">seg</span>
+              </div>
+              <span class="field-hint" id="resolution-hint">16–128 · whole number</span>
+            </div>
+          </div>
+
+          <p id="validation-message" class="validation-message" role="alert" hidden></p>
+
+          <div class="form-actions">
+            <button id="rebuild-button" class="primary-button" type="submit">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6.1 8a7 7 0 0 1 11.6-2.6L20 8M4 16l2.3 2.6A7 7 0 0 0 17.9 16"/></svg>
+              Rebuild terrain
+            </button>
+            <button id="reset-button" class="secondary-button" type="button">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2.6 8.4M3 4v6h6"/></svg>
+              Reset
+            </button>
+          </div>
+          <p id="generation-status" class="generation-status" role="status">Default field ready to explore.</p>
+        </form>
+
+        <dl class="model-summary">
+          <div><dt>Survey domain</dt><dd>80 × 80 m</dd></div>
+          <div><dt>Sea-level datum</dt><dd>0.00 m</dd></div>
+          <div><dt>Surface mesh</dt><dd id="mesh-stats">4,225 vertices</dd></div>
+        </dl>
+
+        <div class="interaction-note">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>
+          <div>
+            <strong>Click to probe</strong>
+            <p>Select the seabed to snap a marker to its nearest vertex. Camera drags never place a probe.</p>
+          </div>
+        </div>
+      </aside>
+
+      <section class="scene-panel" aria-label="Interactive 3D seabed viewport">
+        <div id="scene-container" class="scene-container"></div>
+
+        <div class="scene-topbar">
+          <div class="scene-title">
+            <span class="eyebrow"><span class="live-dot" aria-hidden="true"></span>Live view</span>
+            <h2>Synthetic survey basin</h2>
+            <p>80 × 80 m domain · sea level at 0 m</p>
+          </div>
+          <div class="view-tools" role="group" aria-label="View options">
+            <button id="sea-toggle" class="tool-button is-active" type="button" aria-pressed="true" aria-label="Toggle sea-level plane" title="Toggle sea-level plane">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 10c2.5-3 5-3 7.5 0s5 3 7.5 0 4-2 5 0M2 16c2.5-3 5-3 7.5 0s5 3 7.5 0 4-2 5 0"/></svg>
+              <span>Sea level</span>
+            </button>
+            <button id="wireframe-toggle" class="tool-button" type="button" aria-pressed="false" aria-label="Toggle wireframe overlay" title="Toggle wireframe overlay">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 3 9 5v8l-9 5-9-5V8l9-5Z"/><path d="m3 8 9 5 9-5M12 13v8M12 3v10"/></svg>
+              <span>Wireframe</span>
+            </button>
+            <button id="home-view-button" class="tool-button icon-only" type="button" aria-label="Reset camera view" title="Reset camera view">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 11 12 4l9 7M5 10v10h14V10M9 20v-6h6v6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="probe-tag" class="probe-tag" hidden>P-01</div>
+
+        <div class="scene-bottom">
+          <div class="legend-card">
+            <div class="compass" aria-hidden="true">
+              <svg viewBox="0 0 64 64" fill="none">
+                <circle cx="32" cy="32" r="27" />
+                <path d="M32 5v5m0 44v5M5 32h5m44 0h5" />
+                <g id="compass-needle">
+                  <text x="32" y="11">N</text>
+                  <path class="compass-north" d="m32 13 6 19-6-3-6 3 6-19Z" />
+                  <path class="compass-south" d="m32 51 6-19-6 3-6-3 6 19Z" />
+                </g>
+              </svg>
+            </div>
+            <div class="legend-scale">
+              <span class="eyebrow">Elevation</span>
+              <div class="legend-gradient"></div>
+              <div class="legend-labels"><span>Deep</span><span>Shallow</span></div>
+            </div>
+          </div>
+
+          <div id="probe-readout" class="probe-readout" aria-live="polite" aria-atomic="true">
+            <div class="probe-heading">
+              <span class="eyebrow">Vertex probe</span>
+              <span id="probe-state" class="probe-state">Idle</span>
+            </div>
+            <p id="probe-empty" class="probe-empty">Click the seabed to inspect a vertex.</p>
+            <div id="probe-coordinates" class="probe-coordinates" hidden>
+              <div><span>X</span><strong id="probe-x">—</strong><small>m</small></div>
+              <div><span>Y</span><strong id="probe-y">—</strong><small>m</small></div>
+              <div><span>Z</span><strong id="probe-z">—</strong><small>m</small></div>
+            </div>
+            <p id="probe-detail" class="probe-detail" hidden></p>
+          </div>
+        </div>
+
+        <div id="webgl-error" class="webgl-error" role="alert" hidden>
+          <strong>3D rendering is unavailable</strong>
+          <p>This workbench needs a browser with WebGL enabled. Try a current desktop or mobile browser with hardware acceleration turned on.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span><span class="live-dot" aria-hidden="true"></span><span id="renderer-status">Initializing renderer</span></span>
+      <span class="footer-help">Drag to orbit · Scroll to zoom · Right-drag to pan</span>
+      <span class="footer-mobile-help">Drag to orbit · Pinch to zoom · Tap to probe</span>
+      <span>Local coordinates · meters</span>
+    </footer>
+  </body>
+</html>

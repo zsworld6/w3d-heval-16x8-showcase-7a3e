@@ -1,0 +1,36 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #0b0e14; color: #dde3ee; font: 14px/1.4 system-ui, sans-serif; }
+#app { display: flex; height: 100vh; }
+#viewport { flex: 1; position: relative; min-width: 0; }
+#viewport canvas { display: block; width: 100%; height: 100%; }
+#panel { width: 370px; overflow-y: auto; padding: 14px 16px; background: #131824; border-left: 1px solid #263048; }
+h1 { font-size: 18px; margin: 0 0 10px; color: #fff; }
+h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: #8fb3ff; margin: 14px 0 8px; }
+section { border-bottom: 1px solid #222b3e; padding-bottom: 10px; }
+.row { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+.row label { min-width: 54px; }
+#timeline { flex: 1; }
+#time-display { min-width: 58px; text-align: right; font-variant-numeric: tabular-nums; }
+.keys { position: relative; height: 10px; margin: 0 58px 6px 62px; }
+.keys span { position: absolute; top: 0; width: 6px; height: 10px; margin-left: -3px; border-radius: 2px; }
+.keys .l { background: #4fa3ff; } .keys .r { background: #ffb347; top: 0; height: 5px; }
+fieldset { border: 1px solid #263048; border-radius: 6px; margin: 8px 0; padding: 6px 8px; display: flex; gap: 6px; }
+legend { color: #9aa6bd; font-size: 12px; }
+fieldset label { flex: 1; display: flex; align-items: center; gap: 4px; }
+input[type=text], select, textarea { width: 100%; background: #0b0f18; color: #e8eefc; border: 1px solid #34405c; border-radius: 4px; padding: 5px 6px; font: inherit; }
+input[aria-invalid=true] { border-color: #ff5d5d; background: #2a1215; }
+textarea { font: 12px/1.3 ui-monospace, monospace; resize: vertical; }
+.block { display: block; margin: 8px 0 4px; color: #9aa6bd; font-size: 12px; }
+.buttons { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+button { background: #2b4a8a; color: #fff; border: 1px solid #3d62ad; border-radius: 5px; padding: 7px 12px; font: inherit; cursor: pointer; }
+button:hover { background: #355aa6; }
+button.danger { background: #6b2a2a; border-color: #8d3b3b; margin-top: 8px; }
+#btn-apply { width: 100%; margin-top: 4px; }
+:focus-visible { outline: 2px solid #ffd24d; outline-offset: 2px; }
+#status { color: #8de0a6; min-height: 1.2em; margin: 8px 0 0; }
+#error { color: #ff7b7b; min-height: 1.2em; margin: 4px 0 0; font-weight: 600; }
+@media (max-width: 800px) {
+  #app { flex-direction: column; height: auto; min-height: 100vh; }
+  #viewport { height: 48vh; flex: none; }
+  #panel { width: 100%; border-left: 0; border-top: 1px solid #263048; }
+}

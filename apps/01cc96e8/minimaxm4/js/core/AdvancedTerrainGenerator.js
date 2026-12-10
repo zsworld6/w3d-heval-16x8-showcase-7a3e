@@ -1,0 +1,387 @@
+import { AdvancedNoiseSystem, NoiseType } from './AdvancedNoiseSystem.js';
+/** Biome presets understood by the procedural generator. */
+export const TerrainType = Object.freeze({
+    CONTINENTAL: 'continental',
+    ISLAND_CHAIN: 'island_chain',
+    MOUNTAIN_RANGE: 'mountain_range',
+    VALLEY_SYSTEM: 'valley_system',
+    PLATEAU: 'plateau',
+    COASTAL: 'coastal',
+    DESERT: 'desert',
+    VOLCANIC: 'volcanic',
+    GLACIER: 'glacier',
+    CANYON: 'canyon'
+});
+export class AdvancedTerrainGenerator {
+    noiseSystem;
+    config;
+    constructor(config) {
+        this.config = this.getDefaultConfig();
+        this.noiseSystem = new AdvancedNoiseSystem(this.config.seed);
+        if (config) {
+            this.updateConfig(config);
+        }
+    }
+    getDefaultConfig() {
+        return {
+            size: 5,
+            resolution: 512,
+            seed: Date.now(),
+            // Redesigned advanced terrain controls
+            geologicalComplexity: 1.0,
+            domainWarping: 0.5,
+            reliefAmplitude: 2.0,
+            featureScale: 1.5,
+            // Legacy terrain controls (deprecated but kept for compatibility)
+            heightScale: 1.0,
+            mountainIntensity: 0.8,
+            valleyDepth: 0.5,
+            // Basic noise compatibility settings (deprecated)
+            noiseScale: 0.02,
+            amplitude: 50,
+            octaves: 4,
+            continentalShelf: {
+                enabled: false,
+                depth: -200,
+                falloff: 0.3
+            },
+            mountainRanges: {
+                enabled: true,
+                count: 3,
+                ridgeStrength: 0.8,
+                peakHeight: 300
+            },
+            valleys: {
+                enabled: true,
+                depth: 50,
+                width: 0.1,
+                networkDensity: 0.5
+            },
+            plateaus: {
+                enabled: true,
+                height: 100,
+                edgeSharpness: 2.0
+            },
+            coastalFeatures: {
+                enabled: true,
+                beachWidth: 0.05,
+                cliffHeight: 20
+            },
+            climate: {
+                aridZones: true,
+                temperateZones: true,
+                alpineZones: true
+            },
+            layers: []
+        };
+    }
+    generateTerrain(type = TerrainType.CONTINENTAL) {
+        const { resolution } = this.config;
+        const heightData = new Float32Array(resolution * resolution);
+        // Get redesigned terrain control parameters with fallbacks to legacy values
+        const geologicalComplexity = this.config.geologicalComplexity ?? (this.config.mountainIntensity || 0.8);
+        const domainWarping = this.config.domainWarping ?? 0.5;
+        const reliefAmplitude = this.config.reliefAmplitude ?? (this.config.heightScale || 1.0);
+        const featureScale = this.config.featureScale ?? 1.5;
+        // Generate base layers based on terrain type and scale them by geological complexity
+        const layers = this.getTerrainTypeLayers(type, geologicalComplexity, featureScale);
+        // Update geological feature configs based on new controls
+        const adjustedConfig = { ...this.config };
+        adjustedConfig.mountainRanges.ridgeStrength = geologicalComplexity * 0.8;
+        adjustedConfig.mountainRanges.peakHeight *= reliefAmplitude * 0.5;
+        adjustedConfig.valleys.depth *= (this.config.valleyDepth || 0.5) * reliefAmplitude * 0.3;
+        adjustedConfig.valleys.networkDensity = geologicalComplexity * 0.6;
+        adjustedConfig.plateaus.height *= reliefAmplitude * 0.4;
+        for (let y = 0; y < resolution; y++) {
+            for (let x = 0; x < resolution; x++) {
+                const index = y * resolution + x;
+                // Improved coordinate transformation - no center artifacts
+                const nx = (x / (resolution - 1)) * 2 - 1;
+                const ny = (y / (resolution - 1)) * 2 - 1;
+                // Advanced domain warping controlled by domainWarping parameter
+                const warpStrength = domainWarping * 0.6; // 0.0 to 0.36
+                const warpScale = 0.3 + featureScale * 0.4; // Scale warp frequency with feature scale
+                const warpX = this.noiseSystem.perlin(nx * warpScale + 100, ny * warpScale + 200) * warpStrength;
+                const warpY = this.noiseSystem.perlin(nx * warpScale + 300, ny * warpScale + 400) * warpStrength;
+                // Apply secondary warping for ultra-natural terrain when domain warping is high
+                let warpedX = nx + warpX;
+                let warpedY = ny + warpY;
+                if (domainWarping > 0.7) {
+                    const secondaryWarp = (domainWarping - 0.7) * 0.3;
+                    const secondaryScale = warpScale * 2;
+                    warpedX += this.noiseSystem.perlin(warpedX * secondaryScale + 500, warpedY * secondaryScale + 600) * secondaryWarp;
+                    warpedY += this.noiseSystem.perlin(warpedX * secondaryScale + 700, warpedY * secondaryScale + 800) * secondaryWarp;
+                }
+                // Generate base terrain using multi-scale composition with intelligent layering
+                let height = this.noiseSystem.multiScaleNoise(warpedX, warpedY, layers);
+                // Apply geological features with new parameter control
+                if (adjustedConfig.mountainRanges.enabled) {
+                    height += this.generateMountainRanges(warpedX, warpedY, featureScale) * geologicalComplexity;
+                }
+                if (adjustedConfig.valleys.enabled) {
+                    height = this.carveValleys(warpedX, warpedY, height, geologicalComplexity * 0.7, featureScale);
+                }
+                if (adjustedConfig.plateaus.enabled) {
+                    height = this.addPlateaus(warpedX, warpedY, height, featureScale);
+                }
+                if (adjustedConfig.coastalFeatures.enabled) {
+                    height = this.addCoastalFeatures(warpedX, warpedY, height, featureScale);
+                }
+                // Apply custom layers with intelligent scaling
+                for (const layer of adjustedConfig.layers) {
+                    height = this.applyLayer(warpedX, warpedY, height, layer);
+                }
+                // Intelligent micro-detail that scales with geological complexity and feature scale
+                const microDetailFreq = 6 + featureScale * 4; // 6.4 to 18 frequency range
+                const microDetailAmp = (1 + geologicalComplexity) * featureScale * 0.8; // Smarter amplitude scaling
+                const microDetail = this.noiseSystem.perlin(warpedX * microDetailFreq, warpedY * microDetailFreq) * microDetailAmp;
+                height += microDetail;
+                // Apply master relief amplitude scaling
+                height *= reliefAmplitude;
+                heightData[index] = height;
+            }
+        }
+        return this.postProcess(heightData);
+    }
+    getTerrainTypeLayers(type, geologicalComplexity, featureScale) {
+        const baseConfig = {
+            octaves: Math.round(6 + geologicalComplexity * 2), // 6-10 octaves based on complexity
+            frequency: 0.8 / featureScale, // Inverse relationship with feature scale
+            amplitude: 1.0,
+            persistence: 0.4 + geologicalComplexity * 0.2, // More persistent detail at higher complexity
+            lacunarity: 2.0,
+            seed: this.config.seed,
+            offset: { x: 0, y: 0 }
+        };
+        const fbmConfig = {
+            ...baseConfig,
+            warpStrength: 0.2 + geologicalComplexity * 0.2, // More warping with complexity
+            warpFrequency: 0.5 / featureScale,
+            turbulence: false
+        };
+        const ridgedConfig = {
+            ...baseConfig,
+            ridgeOffset: 1.0,
+            gain: 1.5 + geologicalComplexity * 0.8, // More dramatic ridges with complexity
+            threshold: 0.0
+        };
+        // Scale amplitudes based on relief amplitude control
+        const amplitudeScale = 1.0 + geologicalComplexity * 0.5;
+        switch (type) {
+            case TerrainType.CONTINENTAL:
+                return [
+                    // Base continental shape with rolling hills
+                    { type: NoiseType.FBM, config: { ...fbmConfig, frequency: 0.2 / featureScale, amplitude: 120 * amplitudeScale, octaves: Math.round(8 + geologicalComplexity) }, weight: 0.6 },
+                    // Mountain ridges scaled by complexity
+                    { type: NoiseType.RIDGED, config: { ...ridgedConfig, frequency: 0.4 / featureScale, amplitude: 80 * amplitudeScale, gain: 1.5 + geologicalComplexity }, weight: 0.25 },
+                    // Fine detail that increases with complexity
+                    { type: NoiseType.BILLOW, config: { ...baseConfig, frequency: 2.0 / featureScale, amplitude: 15 * (1 + geologicalComplexity * 0.3), octaves: Math.round(4 + geologicalComplexity) }, weight: 0.15 }
+                ];
+            case TerrainType.ISLAND_CHAIN:
+                return [
+                    // Volcanic island cores
+                    { type: NoiseType.VORONOI, config: { frequency: 0.15 / featureScale }, weight: 0.4 },
+                    // Island terrain detail enhanced by complexity
+                    { type: NoiseType.FBM, config: { ...fbmConfig, frequency: 0.8 / featureScale, amplitude: 60 * amplitudeScale, warpStrength: 0.3 + geologicalComplexity * 0.3 }, weight: 0.4 },
+                    // Coastal variation
+                    { type: NoiseType.TURBULENCE, config: { ...fbmConfig, frequency: 1.5 / featureScale, amplitude: 20 * (1 + geologicalComplexity * 0.2), turbulence: true }, weight: 0.2 }
+                ];
+            case TerrainType.MOUNTAIN_RANGE:
+                return [
+                    // Primary mountain ridges enhanced by complexity
+                    { type: NoiseType.RIDGED, config: { ...ridgedConfig, frequency: 0.3 / featureScale, amplitude: 300 * amplitudeScale, gain: 2.0 + geologicalComplexity * 2.0, octaves: Math.round(8 + geologicalComplexity) }, weight: 0.7 },
+                    // Secondary ridges and peaks
+                    { type: NoiseType.RIDGED, config: { ...ridgedConfig, frequency: 0.8 / featureScale, amplitude: 150 * amplitudeScale, gain: 1.5 + geologicalComplexity }, weight: 0.2 },
+                    // Valley floor detail
+                    { type: NoiseType.FBM, config: { ...fbmConfig, frequency: 1.5 / featureScale, amplitude: 30 * (1 + geologicalComplexity * 0.2) }, weight: 0.1 }
+                ];
+            case TerrainType.VALLEY_SYSTEM:
+                return [
+                    // Gentle rolling base with enhanced warping
+                    { type: NoiseType.FBM, config: { ...fbmConfig, frequency: 0.3 / featureScale, amplitude: 80 * amplitudeScale, warpStrength: 0.3 + geologicalComplexity * 0.2 }, weight: 0.7 },
+                    // Valley cutting patterns
+                    { type: NoiseType.BILLOW, config: { ...baseConfig, frequency: 0.6 / featureScale, amplitude: 40 * amplitudeScale, octaves: Math.round(6 + geologicalComplexity) }, weight: 0.3 }
+                ];
+            case TerrainType.PLATEAU:
+                return [
+                    // Plateau base with sharp edges
+                    { type: NoiseType.FBM, config: { ...fbmConfig, frequency: 0.15 / featureScale, amplitude: 200 * amplitudeScale, octaves: Math.round(4 + geologicalComplexity * 0.5) }, weight: 0.8 },
+                    // Mesa formations enhanced by complexity
+                    { type: NoiseType.RIDGED, config: { ...ridgedConfig, frequency: 0.5 / featureScale, amplitude: 50 * amplitudeScale, ridgeOffset: 0.8, gain: 1.5 + geologicalComplexity * 0.5 }, weight: 0.2 }
+                ];
+            case TerrainType.VOLCANIC:
+                return [
+                    // Volcanic peaks and ridges with dramatic complexity scaling
+                    { type: NoiseType.RIDGED, config: { ...ridgedConfig, frequency: 0.4 / featureScale, amplitude: 250 * amplitudeScale, gain: 3.0 + geologicalComplexity * 2.0, octaves: Math.round(6 + geologicalComplexity) }, weight: 0.6 },
+                    // Lava flow patterns
+                    { type: NoiseType.VORONOI, config: { frequency: 0.3 / featureScale }, weight: 0.2 },
+                    // Ash and rough terrain enhanced by complexity
+                    { type: NoiseType.TURBULENCE, config: { ...fbmConfig, frequency: 2.0 / featureScale, amplitude: 40 * (1 + geologicalComplexity * 0.3), turbulence: true }, weight: 0.2 }
+                ];
+            case TerrainType.DESERT:
+                return [
+                    // Sand dune base with enhanced warping
+                    { type: NoiseType.FBM, config: { ...fbmConfig, frequency: 0.4 / featureScale, amplitude: 60 * amplitudeScale, warpStrength: 0.4 + geologicalComplexity * 0.3, octaves: Math.round(6 + geologicalComplexity) }, weight: 0.6 },
+                    // Rocky outcrops
+                    { type: NoiseType.BILLOW, config: { ...baseConfig, frequency: 0.8 / featureScale, amplitude: 30 * amplitudeScale, octaves: Math.round(4 + geologicalComplexity * 0.5) }, weight: 0.25 },
+                    // Fine sand detail
+                    { type: NoiseType.TURBULENCE, config: { ...fbmConfig, frequency: 3.0 / featureScale, amplitude: 8 * (1 + geologicalComplexity * 0.2), turbulence: true }, weight: 0.15 }
+                ];
+            case TerrainType.GLACIER:
+                return [
+                    // Glacial valleys (U-shaped) with complexity enhancement
+                    { type: NoiseType.FBM, config: { ...fbmConfig, frequency: 0.2 / featureScale, amplitude: 150 * amplitudeScale, octaves: Math.round(6 + geologicalComplexity) }, weight: 0.7 },
+                    // Moraines and ridges
+                    { type: NoiseType.RIDGED, config: { ...ridgedConfig, frequency: 0.6 / featureScale, amplitude: 60 * amplitudeScale, gain: 1.2 + geologicalComplexity * 0.6 }, weight: 0.3 }
+                ];
+            case TerrainType.CANYON:
+                return [
+                    // Deep canyon cutting enhanced by complexity
+                    { type: NoiseType.RIDGED, config: { ...ridgedConfig, frequency: 0.3 / featureScale, amplitude: 200 * amplitudeScale, ridgeOffset: 0.3, gain: 2.0 + geologicalComplexity * 1.0 }, weight: 0.8 },
+                    // Canyon floor variation
+                    { type: NoiseType.FBM, config: { ...fbmConfig, frequency: 1.0 / featureScale, amplitude: 25 * (1 + geologicalComplexity * 0.2) }, weight: 0.2 }
+                ];
+            default:
+                return [
+                    { type: NoiseType.FBM, config: { ...fbmConfig, amplitude: 100 * amplitudeScale, octaves: Math.round(8 + geologicalComplexity) }, weight: 1.0 }
+                ];
+        }
+    }
+    applyContinentalShelf(x, y, height) {
+        // Completely removed to eliminate ring artifacts
+        return height;
+    }
+    generateMountainRanges(x, y, featureScale) {
+        const { mountainRanges } = this.config;
+        let mountainHeight = 0;
+        for (let i = 0; i < mountainRanges.count; i++) {
+            const ridgeConfig = {
+                octaves: 5,
+                frequency: (0.5 + i * 0.2) / featureScale, // Scale frequency by featureScale
+                amplitude: mountainRanges.peakHeight,
+                persistence: 0.6,
+                lacunarity: 2.1,
+                seed: this.config.seed + i,
+                offset: { x: i * 50, y: i * 73 },
+                ridgeOffset: 1.0,
+                gain: 2.5,
+                threshold: 0.0
+            };
+            const ridge = this.noiseSystem.ridgedNoise(x, y, ridgeConfig);
+            mountainHeight += ridge * mountainRanges.ridgeStrength * (1.0 / (i + 1));
+        }
+        return mountainHeight;
+    }
+    carveValleys(x, y, height, valleyIntensity, featureScale) {
+        const { valleys } = this.config;
+        const valleyMask = this.noiseSystem.generateNoise(x * (0.3 / featureScale), y * (0.3 / featureScale), NoiseType.FBM, {
+            octaves: 4,
+            frequency: 1.0 / featureScale, // Scale valley network frequency
+            amplitude: 1.0,
+            persistence: 0.5,
+            lacunarity: 2.0,
+            seed: this.config.seed + 100,
+            offset: { x: 0, y: 0 },
+            warpStrength: 0.2 * valleyIntensity, // More warping with higher intensity
+            warpFrequency: 0.5 / featureScale,
+            turbulence: false
+        });
+        const valleyDepth = Math.max(0, -valleyMask) * valleys.depth * valleyIntensity;
+        return height - valleyDepth;
+    }
+    addPlateaus(x, y, height, featureScale) {
+        const { plateaus } = this.config;
+        const plateauMask = this.noiseSystem.voronoiNoise(x, y, 0.4 / featureScale); // Scale plateau frequency
+        const smoothedPlateau = Math.pow(Math.max(0, 0.5 - plateauMask), plateaus.edgeSharpness);
+        return height + smoothedPlateau * plateaus.height;
+    }
+    addCoastalFeatures(x, y, height, featureScale) {
+        // Removed distance-based coastal features to eliminate rings
+        // Instead use height-based coastal effects
+        if (height > -5 && height < 5) {
+            // Beach/shoreline area - make it flatter
+            height = height * 0.3;
+        }
+        return height;
+    }
+    applyLayer(x, y, height, layer) {
+        let layerValue = this.noiseSystem.generateNoise(x, y, layer.type, layer.config);
+        // Apply mask if specified
+        if (layer.maskType && layer.maskConfig) {
+            const mask = this.noiseSystem.generateNoise(x, y, layer.maskType, layer.maskConfig);
+            layerValue *= Math.max(0, mask);
+        }
+        // Apply blend mode
+        switch (layer.blendMode) {
+            case 'add':
+                return height + layerValue * layer.weight;
+            case 'multiply':
+                return height * (1 + layerValue * layer.weight);
+            case 'overlay':
+                return height < 0.5
+                    ? 2 * height * (layerValue * layer.weight)
+                    : 1 - 2 * (1 - height) * (1 - layerValue * layer.weight);
+            case 'screen':
+                return 1 - (1 - height) * (1 - layerValue * layer.weight);
+            case 'subtract':
+                return height - layerValue * layer.weight;
+            default:
+                return height + layerValue * layer.weight;
+        }
+    }
+    postProcess(heightData) {
+        // Smooth extreme values
+        const processed = new Float32Array(heightData.length);
+        const resolution = this.config.resolution;
+        for (let i = 0; i < heightData.length; i++) {
+            const y = Math.floor(i / resolution);
+            const x = i % resolution;
+            // Simple 3x3 smoothing for extreme outliers
+            let sum = heightData[i];
+            let count = 1;
+            for (let dy = -1; dy <= 1; dy++) {
+                for (let dx = -1; dx <= 1; dx++) {
+                    const nx = x + dx;
+                    const ny = y + dy;
+                    if (nx >= 0 && nx < resolution && ny >= 0 && ny < resolution && (dx !== 0 || dy !== 0)) {
+                        const neighborIndex = ny * resolution + nx;
+                        sum += heightData[neighborIndex];
+                        count++;
+                    }
+                }
+            }
+            const average = sum / count;
+            const current = heightData[i];
+            // Only smooth if the value is drastically different from neighbors
+            if (Math.abs(current - average) > 50) {
+                processed[i] = current * 0.7 + average * 0.3;
+            }
+            else {
+                processed[i] = current;
+            }
+        }
+        return processed;
+    }
+    updateConfig(newConfig) {
+        this.config = { ...this.config, ...newConfig };
+        if (newConfig.seed !== undefined) {
+            this.noiseSystem.setSeed(newConfig.seed);
+        }
+    }
+    getConfig() {
+        return { ...this.config };
+    }
+    addLayer(layer) {
+        this.config.layers.push(layer);
+    }
+    removeLayer(index) {
+        this.config.layers.splice(index, 1);
+    }
+    setSeed(seed) {
+        this.config.seed = seed;
+        this.noiseSystem.setSeed(seed);
+    }
+    getSeed() {
+        return this.config.seed;
+    }
+}

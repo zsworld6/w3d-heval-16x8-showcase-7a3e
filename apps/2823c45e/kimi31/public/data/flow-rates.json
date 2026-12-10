@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "tubes": [
+    { "id": "dedicated-1", "label": "Core uplink", "rate": 1.32, "initialOffset": 0.00 },
+    { "id": "dedicated-2", "label": "Access link", "rate": 1.20, "initialOffset": 0.14 },
+    { "id": "dedicated-3", "label": "Backup link", "rate": 1.14, "initialOffset": 0.28 },
+    { "id": "dedicated-4", "label": "West relay", "rate": 1.32, "initialOffset": 0.42 },
+    { "id": "dedicated-5", "label": "East relay", "rate": 1.20, "initialOffset": 0.56 },
+    { "id": "mobile-1", "label": "Mobile trunk A", "rate": 1.32, "initialOffset": 0.70 },
+    { "id": "mobile-2", "label": "Mobile trunk B", "rate": 1.20, "initialOffset": 0.84 }
+  ]
+}

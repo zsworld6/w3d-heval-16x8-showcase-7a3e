@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0c1118" />
+    <meta name="description" content="A local-first 3D model viewer and deterministic keyframe route player." />
+    <title>Web Render Engine — Route Player</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23b8f3d2'/%3E%3Cpath d='m16 6 9 5v10l-9 5-9-5V11l9-5Zm0 0v10m9-5-9 5-9-5m9 5v10' fill='none' stroke='%230c1118' stroke-width='1.7' stroke-linejoin='round'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body data-theme="dark">
+    <svg class="svg-defs" aria-hidden="true">
+      <defs>
+        <symbol id="icon-cube" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9M12 3v9"/></symbol>
+        <symbol id="icon-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v5h14v-5"/></symbol>
+        <symbol id="icon-route" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18h2.25a2.25 2.25 0 0 0 0-4.5h2.5a2.25 2.25 0 0 0 0-4.5H15.5"/></symbol>
+        <symbol id="icon-camera" viewBox="0 0 24 24"><path d="M4 7h4l1.5-2h5L16 7h4v12H4V7Z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+        <symbol id="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/></symbol>
+        <symbol id="icon-moon" viewBox="0 0 24 24"><path d="M20 15.4A8.5 8.5 0 0 1 8.6 4 8.5 8.5 0 1 0 20 15.4Z"/></symbol>
+        <symbol id="icon-play" viewBox="0 0 24 24"><path d="m9 5 10 7-10 7V5Z"/></symbol>
+        <symbol id="icon-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+        <symbol id="icon-restart" viewBox="0 0 24 24"><path d="M5 8V3m0 5h5M5.4 8a8 8 0 1 1-.1 7.5"/></symbol>
+        <symbol id="icon-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 9h16M4 15h16M9 4v16M15 4v16"/></symbol>
+        <symbol id="icon-reset" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2.3 6.7M4 5v6h6"/></symbol>
+        <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol>
+        <symbol id="icon-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+        <symbol id="icon-move" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3 9 6m3-3 3 3M21 12l-3-3m3 3-3 3M12 21l-3-3m3 3 3-3M3 12l3-3m-3 3 3 3"/></symbol>
+        <symbol id="icon-mouse" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="6"/><path d="M12 2v7M6 10h12"/></symbol>
+        <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+        <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+        <symbol id="icon-alert" viewBox="0 0 24 24"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 9v5m0 3v.1"/></symbol>
+        <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m8 10 4 4 4-4"/></symbol>
+        <symbol id="icon-spark" viewBox="0 0 24 24"><path d="m12 2 1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2Z"/><path d="m19 16 .7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7L19 16Z"/></symbol>
+      </defs>
+    </svg>
+
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark"><svg><use href="#icon-cube"></use></svg></div>
+          <div class="brand-copy"><span>Web Render</span><strong>Engine</strong></div>
+          <span class="version-tag">BETA</span>
+        </div>
+        <div class="document-path"><span>Workspace</span><span class="path-slash">/</span><strong>Untitled scene</strong><span class="local-tag">Local scene</span></div>
+        <div class="topbar-actions">
+          <span class="offline-status"><span class="status-dot"></span>Offline ready</span>
+          <button id="theme-toggle" class="button button-quiet" type="button" aria-label="Switch to light theme" title="Switch to light theme"><svg><use href="#icon-sun"></use></svg><span>Light</span></button>
+          <button id="screenshot-button" class="button button-quiet" type="button"><svg><use href="#icon-camera"></use></svg><span>Screenshot</span></button>
+        </div>
+      </header>
+
+      <div class="workspace">
+        <aside class="scene-panel panel">
+          <div class="panel-heading">
+            <div><span class="eyebrow">Workspace</span><h2>Scene</h2></div>
+            <span id="model-count" class="count-badge">0</span>
+          </div>
+          <section class="load-section">
+            <input id="model-file-input" type="file" accept=".obj,.fbx,.glb,.gltf,.splat" multiple hidden />
+            <button id="load-model-button" class="button button-secondary load-model-button" type="button"><svg><use href="#icon-upload"></use></svg><span>Load model</span><span class="file-plus">+</span></button>
+            <p>OBJ, FBX, GLB, GLTF or SPLAT<br /><span>Your files never leave this device.</span></p>
+          </section>
+          <div class="section-label"><span>Models</span><span id="model-list-count">00</span></div>
+          <div id="model-list" class="model-list">
+            <div class="empty-models"><div class="empty-model-icon"><svg><use href="#icon-cube"></use></svg></div><h3>Nothing here yet</h3><p>Load a 3D model or explore<br />with the route demo.</p></div>
+          </div>
+          <section class="demo-card">
+            <div class="demo-card-icon"><svg><use href="#icon-spark"></use></svg></div>
+            <div class="demo-copy"><h3>A scene in motion</h3><p>Meet the cube and pyramid.<br />Two models, two unique routes.</p></div>
+            <button id="load-demo-button" class="button button-demo" type="button"><svg><use href="#icon-route"></use></svg><span>Load route demo</span><svg class="button-arrow"><use href="#icon-arrow"></use></svg></button>
+          </section>
+          <div class="scene-footnote"><svg><use href="#icon-lock"></use></svg><span>Private by design. No uploads.</span></div>
+        </aside>
+
+        <main class="center-stage">
+          <section id="viewport" class="viewport" aria-label="Interactive 3D viewport">
+            <div class="viewport-toolbar">
+              <div class="view-label"><span class="status-dot"></span><span>Perspective</span><svg><use href="#icon-chevron"></use></svg></div>
+              <div class="viewport-actions">
+                <button id="reset-view-button" class="icon-button" type="button" aria-label="Reset camera view" title="Reset camera view"><svg><use href="#icon-reset"></use></svg></button>
+                <button id="grid-toggle-button" class="icon-button active" type="button" aria-label="Hide grid" aria-pressed="true" title="Toggle grid"><svg><use href="#icon-grid"></use></svg></button>
+              </div>
+            </div>
+            <div id="viewport-empty" class="viewport-empty">
+              <div class="empty-reticle"><span></span><svg><use href="#icon-cube"></use></svg><span></span></div>
+              <h2>Your scene starts here</h2>
+              <p>Drop a model into the viewport<br />or load the route demo to get moving.</p>
+            </div>
+            <div id="drop-overlay" class="drop-overlay" hidden><svg><use href="#icon-upload"></use></svg><strong>Drop to add to your scene</strong><span>Models stay on your device</span></div>
+            <div class="axis-widget" aria-hidden="true">
+              <svg viewBox="0 0 80 80"><path class="axis-line axis-y" d="M40 43V13"/><path class="axis-line axis-x" d="m40 43 26 14"/><path class="axis-line axis-z" d="M40 43 16 58"/><circle cx="40" cy="43" r="3"/><text class="axis-y-text" x="40" y="9">Y</text><text class="axis-x-text" x="70" y="63">X</text><text class="axis-z-text" x="7" y="65">Z</text></svg>
+            </div>
+            <div class="viewport-bottom-bar">
+              <div class="navigation-hint"><svg><use href="#icon-mouse"></use></svg><span><strong>Drag</strong> orbit</span><i></i><span><strong>Right drag</strong> pan</span><i></i><span><strong>Scroll</strong> zoom</span></div>
+              <div class="transform-mode"><svg><use href="#icon-move"></use></svg><span>Translate</span><kbd>G</kbd></div>
+            </div>
+            <div id="toast" class="toast" role="status" aria-live="polite" hidden><svg><use href="#icon-check"></use></svg><span id="toast-message"></span></div>
+          </section>
+
+          <section class="timeline-panel" aria-label="Route playback controls">
+            <div class="timeline-topline">
+              <div class="timeline-title"><span class="eyebrow">Timeline</span><strong id="timeline-model">No model selected</strong></div>
+              <div class="time-readout"><span id="current-time">0.00</span><span class="time-unit">s</span><span class="time-divider">/</span><span id="total-time">0.00 s</span></div>
+            </div>
+            <div class="slider-row"><span>0s</span><input id="time-slider" type="range" min="0" max="8" step="0.01" value="0" aria-label="Timeline position in seconds" disabled /><span id="slider-duration">8s</span></div>
+            <div class="playback-row">
+              <div class="playback-controls">
+                <button id="play-button" class="button button-play" type="button" disabled><svg><use href="#icon-play"></use></svg><span>Play</span></button>
+                <button id="pause-button" class="button button-control" type="button" disabled><svg><use href="#icon-pause"></use></svg><span>Pause</span></button>
+                <button id="restart-button" class="button button-control" type="button" disabled><svg><use href="#icon-restart"></use></svg><span>Restart</span></button>
+              </div>
+              <div class="playback-meta"><span class="interpolation-badge">Linear</span><span id="playback-status" class="playback-status"><span></span>Paused</span></div>
+            </div>
+          </section>
+        </main>
+
+        <aside class="route-panel panel">
+          <div class="panel-heading">
+            <div><span class="eyebrow">Animation</span><h2>Route editor</h2></div>
+            <span class="json-badge">{ } JSON</span>
+          </div>
+          <div class="model-field">
+            <label for="model-selector">Active model</label>
+            <div class="select-wrap"><svg><use href="#icon-cube"></use></svg><select id="model-selector" disabled><option value="">No models loaded</option></select><svg class="select-chevron"><use href="#icon-chevron"></use></svg></div>
+          </div>
+          <div class="route-stats">
+            <div><span>Interpolation</span><strong><i></i>Linear</strong></div>
+            <div><span>Keyframes</span><strong id="keyframe-count">—</strong></div>
+          </div>
+          <div class="editor-heading"><label for="route-json">Keyframe route</label><span>seconds · [x, y, z]</span></div>
+          <div class="code-editor">
+            <div class="code-editor-top"><span class="code-dot"></span><span>route.json</span><span class="code-language">JSON</span></div>
+            <textarea id="route-json" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="route-help route-error" placeholder="Load a model to edit its keyframe route."></textarea>
+          </div>
+          <p id="route-help" class="route-help">Use ascending times and a 3D position for each keyframe. Routes are sampled linearly.</p>
+          <div id="route-error" class="route-error" role="alert" hidden><svg><use href="#icon-alert"></use></svg><span id="route-error-message"></span></div>
+          <button id="apply-route-button" class="button button-apply" type="button" disabled><svg><use href="#icon-check"></use></svg><span>Apply route</span></button>
+          <div class="route-assurance"><svg><use href="#icon-lock"></use></svg><p><strong>Translation only.</strong><br />Rotation and scale stay exactly as they are.</p></div>
+          <div class="independence-note"><span class="status-dot"></span><p>Every model keeps its own route,<br />time, and playback state.</p></div>
+        </aside>
+      </div>
+
+      <footer class="statusbar">
+        <div><span class="status-dot"></span><span id="engine-status">Engine ready</span></div>
+        <span id="transform-readout">X 0.00&nbsp;&nbsp; Y 0.00&nbsp;&nbsp; Z 0.00</span>
+        <div><span>WebGL</span><i></i><span>Three.js r160</span><i></i><span>Local workspace</span></div>
+      </footer>
+    </div>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

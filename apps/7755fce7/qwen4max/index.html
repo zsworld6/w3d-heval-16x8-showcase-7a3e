@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f6f2" />
+    <title>TERRA — Terrain Survey</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./js/perlin.js"></script>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div class="app">
+      <header class="app-header">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 36 36" fill="none">
+              <path d="M5 24c4-8 8-12 13-12s9 4 13 12" />
+              <path d="M8 27c3-6 6-9 10-9s7 3 10 9" />
+              <path d="M12 29c2-3 4-5 6-5s4 2 6 5" />
+              <circle cx="18" cy="8" r="2" fill="currentColor" stroke="none" />
+            </svg>
+          </span>
+          <span class="brand-copy">
+            <span class="brand-name">TERRA</span>
+            <h1>Terrain survey</h1>
+          </span>
+        </div>
+        <div class="header-meta">
+          <span class="live-pill"><span class="live-dot" id="live-dot"></span><span id="live-label">Live simulation</span></span>
+          <span class="seed-pill">SEED <strong>7755</strong></span>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <aside class="sidebar" aria-label="Survey controls">
+          <section class="panel-section" aria-labelledby="time-heading">
+            <div class="section-heading">
+              <span class="section-index">01</span>
+              <h2 id="time-heading">Time controls</h2>
+            </div>
+            <div class="time-card">
+              <div class="time-readout-row">
+                <div>
+                  <span class="field-label">Elapsed time</span>
+                  <output class="time-readout" id="time-display" aria-live="off">0.00<span class="time-unit">s</span></output>
+                </div>
+                <div class="time-actions">
+                  <span class="state-badge" id="time-state">Running</span>
+                  <button class="button button-primary button-compact" id="pause-resume" type="button" aria-pressed="false">
+                    <svg class="button-icon pause-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3h3v10H4zM9 3h3v10H9z" /></svg>
+                    <svg class="button-icon resume-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3l8 5-8 5z" /></svg>
+                    <span id="pause-resume-label">Pause</span>
+                  </button>
+                </div>
+              </div>
+              <div class="apply-row">
+                <label class="input-field time-field">
+                  <span class="field-label">Set time (seconds)</span>
+                  <input id="time-input" type="number" min="0" step="any" value="0" inputmode="decimal" />
+                </label>
+                <button class="button button-secondary" id="apply-time" type="button">Apply Time</button>
+              </div>
+              <p class="helper">Apply a timestamp to inspect the surface, even while paused.</p>
+              <p class="error" id="time-error" role="alert" hidden></p>
+            </div>
+          </section>
+
+          <section class="panel-section" aria-labelledby="posts-heading">
+            <div class="section-heading">
+              <span class="section-index">02</span>
+              <h2 id="posts-heading">Survey posts</h2>
+              <span class="count-chip">3</span>
+            </div>
+            <div class="post-list" id="post-list" role="group" aria-label="Select a survey post">
+              <button class="post-item" id="survey-1" type="button" data-post-id="survey-1" aria-pressed="true">
+                <span class="post-number">01</span>
+                <span class="post-copy"><strong>Survey 01</strong><span class="post-id">survey-1</span></span>
+                <span class="post-coordinates" data-coordinates>-4.5, -2.5</span>
+              </button>
+              <button class="post-item" id="survey-2" type="button" data-post-id="survey-2" aria-pressed="false">
+                <span class="post-number">02</span>
+                <span class="post-copy"><strong>Survey 02</strong><span class="post-id">survey-2</span></span>
+                <span class="post-coordinates" data-coordinates>3.8, -3.2</span>
+              </button>
+              <button class="post-item" id="survey-3" type="button" data-post-id="survey-3" aria-pressed="false">
+                <span class="post-number">03</span>
+                <span class="post-copy"><strong>Survey 03</strong><span class="post-id">survey-3</span></span>
+                <span class="post-coordinates" data-coordinates>1.2, 4.2</span>
+              </button>
+            </div>
+
+            <form class="move-form" id="move-form" novalidate>
+              <div class="move-heading">
+                <h3>Move selected</h3>
+                <span class="selected-chip" id="selected-post-label">survey-1</span>
+              </div>
+              <div class="coordinate-grid">
+                <label class="input-field">
+                  <span class="field-label">Local x</span>
+                  <input id="x-input" type="number" min="-10" max="10" step="any" value="-4.5" inputmode="decimal" />
+                </label>
+                <label class="input-field">
+                  <span class="field-label">Local y</span>
+                  <input id="y-input" type="number" min="-10" max="10" step="any" value="-2.5" inputmode="decimal" />
+                </label>
+              </div>
+              <button class="button button-primary button-wide" id="move-selected" type="submit">
+                <svg class="button-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v12M2 8h12M8 2L5.5 4.5M8 2l2.5 2.5M8 14l-2.5-2.5M8 14l2.5-2.5M2 8l2.5-2.5M2 8l2.5 2.5M14 8l-2.5-2.5M14 8l-2.5 2.5" /></svg>
+                Move Selected
+              </button>
+              <p class="helper">Bounds −10 to 10 · minimum spacing 2.0 units</p>
+              <p class="error" id="move-error" role="alert" hidden></p>
+            </form>
+          </section>
+
+          <section class="reset-section">
+            <button class="button button-ghost button-wide" id="reset-survey" type="button">
+              <svg class="button-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 6a5.5 5.5 0 1 1-.4 4M3 2v4h4" /></svg>
+              Reset Survey
+            </button>
+            <p class="helper">Restores posts and time. Keeps your camera view.</p>
+            <p class="status" id="survey-status" role="status" aria-live="polite"></p>
+          </section>
+        </aside>
+
+        <section class="stage" id="stage" aria-label="Interactive terrain viewport">
+          <div class="stage-overlay stage-top">
+            <div class="scene-chip">
+              <strong>Procedural terrain</strong>
+              <span>100 × 100 segments · five octaves</span>
+            </div>
+            <span class="view-chip">Orbit view</span>
+          </div>
+          <div class="stage-overlay stage-bottom">
+            <span class="hint-chip">Drag to orbit · Scroll to zoom · Click a post</span>
+            <span class="scale-chip">20 × 20 units</span>
+          </div>
+        </section>
+      </main>
+    </div>
+    <noscript><p class="noscript">This terrain editor requires JavaScript and WebGL.</p></noscript>
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>

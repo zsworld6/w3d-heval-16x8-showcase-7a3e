@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Exhibit Layout Snapshot Studio</title>
+  <meta name="description" content="Offline Three.js gallery layout studio: arrange a plinth and panel exhibit and a bench in an open room, keep named revisions in this browser, and export or import validated JSON snapshots.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0d0f13">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314171c'/%3E%3Cpath d='M8 23V9h16v14' fill='none' stroke='%23f2b25c' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='12' y='13' width='5' height='5' fill='%23f2b25c'/%3E%3Cpath d='M19 21h5' stroke='%23f2b25c' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/studio.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../../../vendor/three/build/three.module.js",
+        "three/addons/": "../../../vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module" src="js/main.js"></script>
+  <script>
+    (function () {
+      function failed() {
+        document.documentElement.dataset.boot = 'failed';
+      }
+      if (window.location.protocol === 'file:') {
+        failed();
+        return;
+      }
+      window.addEventListener('error', function (event) {
+        if (event.target && event.target.tagName === 'SCRIPT') failed();
+      }, true);
+      window.setTimeout(function () {
+        if (!window.__exhibitStudio) failed();
+      }, 8000);
+    })();
+  </script>
+</head>
+<body>
+  <div id="app" class="app">
+    <canvas id="stage" class="stage" aria-label="3D view of the gallery room. Drag to orbit, scroll or pinch to zoom, click an element to select it.">Your browser does not support the canvas element.</canvas>
+
+    <aside id="panel" class="panel" data-tab="element" aria-label="Layout controls">
+      <header class="brand">
+        <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
+          <rect x="2.5" y="2.5" width="27" height="27" rx="7.5" fill="none" stroke="currentColor" stroke-width="1.6" opacity="0.45"></rect>
+          <path d="M8.5 23V9.5h15V23" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+          <rect x="12" y="13" width="5" height="5" fill="currentColor"></rect>
+          <path d="M19 21.5h4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path>
+        </svg>
+        <div class="brand__text">
+          <h1 class="brand__title">Exhibit Layout Snapshot Studio</h1>
+          <p class="brand__subtitle">Offline gallery planner · room 10 × 8 m</p>
+        </div>
+      </header>
+
+      <nav class="tabs" role="tablist" aria-label="Studio sections">
+        <button type="button" role="tab" id="tab-element" class="tabs__tab" data-tab="element" aria-controls="section-element" aria-selected="true">Element</button>
+        <button type="button" role="tab" id="tab-revisions" class="tabs__tab" data-tab="revisions" aria-controls="section-revisions" aria-selected="false">Revisions</button>
+        <button type="button" role="tab" id="tab-json" class="tabs__tab" data-tab="json" aria-controls="section-json" aria-selected="false">JSON</button>
+      </nav>
+
+      <div class="panel__scroll">
+        <section class="section" id="section-element" data-tab-panel="element" aria-labelledby="title-element">
+          <h2 class="section__title" id="title-element">Element</h2>
+          <div class="field">
+            <label for="element-select">Selected element</label>
+            <select id="element-select"></select>
+          </div>
+          <p class="meta" id="element-nested"></p>
+          <div class="field-grid">
+            <div class="field">
+              <label for="input-x">X position (m)</label>
+              <input id="input-x" type="number" step="0.1" inputmode="decimal" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="input-z">Z position (m)</label>
+              <input id="input-z" type="number" step="0.1" inputmode="decimal" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="input-rotation">Rotation (°)</label>
+              <input id="input-rotation" type="number" step="1" inputmode="decimal" autocomplete="off">
+            </div>
+          </div>
+          <div class="row row--between">
+            <label class="switch">
+              <input id="input-visible" type="checkbox">
+              <span class="switch__label">Visible</span>
+            </label>
+            <div class="quick-rotate" role="group" aria-label="Quick rotate">
+              <button type="button" class="btn btn--small" id="rotate-ccw">-90°</button>
+              <button type="button" class="btn btn--small" id="rotate-cw">+90°</button>
+            </div>
+          </div>
+          <p class="hint" id="element-range"></p>
+          <p class="status" id="element-status" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="section section--camera" id="section-camera" aria-labelledby="title-camera">
+          <h2 class="section__title" id="title-camera">Camera bookmarks</h2>
+          <div class="segmented" role="group" aria-label="Camera bookmarks">
+            <button type="button" id="bookmark-overview" aria-pressed="true">Overview</button>
+            <button type="button" id="bookmark-person" aria-pressed="false">Person</button>
+          </div>
+        </section>
+
+        <section class="section" id="section-revisions" data-tab-panel="revisions" aria-labelledby="title-revisions">
+          <h2 class="section__title" id="title-revisions">Revisions <span class="badge" id="revision-count">0 saved</span></h2>
+          <div class="row row--end">
+            <div class="field field--grow">
+              <label for="revision-name">Revision name</label>
+              <input id="revision-name" type="text" maxlength="48" placeholder="e.g. Opening night" autocomplete="off">
+            </div>
+            <button type="button" class="btn btn--primary" id="revision-save">Save</button>
+          </div>
+          <div class="field field--spaced">
+            <label for="revision-list">Saved revisions</label>
+            <select id="revision-list"></select>
+          </div>
+          <div class="row row--buttons">
+            <button type="button" class="btn" id="revision-load" title="Apply the selected revision to the scene">Load</button>
+            <button type="button" class="btn btn--danger" id="revision-delete" title="Delete the selected revision">Delete</button>
+            <button type="button" class="btn" id="revision-reset" title="Restore the default layout">Reset</button>
+          </div>
+          <p class="hint" id="revision-meta"></p>
+          <p class="status" id="revision-status" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="section" id="section-json" data-tab-panel="json" aria-labelledby="title-json">
+          <h2 class="section__title" id="title-json">JSON snapshot</h2>
+          <div class="row row--grid">
+            <button type="button" class="btn btn--primary" id="json-export">Export JSON</button>
+            <button type="button" class="btn" id="json-import">Import JSON</button>
+            <button type="button" class="btn" id="json-file-button">Choose file…</button>
+            <input id="json-file" type="file" accept=".json,application/json" hidden>
+          </div>
+          <label class="visually-hidden" for="json-text">Snapshot JSON</label>
+          <textarea id="json-text" rows="4" spellcheck="false" placeholder="Exported JSON appears here. Paste a snapshot and choose Import JSON to validate and apply it."></textarea>
+          <div class="status" id="json-status" role="status" aria-live="polite"></div>
+        </section>
+      </div>
+    </aside>
+
+    <p class="viewport-hint" aria-hidden="true">Drag to orbit · scroll to zoom · right-drag to pan · click an element to select it</p>
+    <div id="stage-banner" class="stage-banner" role="alert" hidden></div>
+    <div class="boot-banner" role="alert">
+      <strong>The 3D engine could not start.</strong>
+      Serve this folder over HTTP (for example <code>python3 -m http.server</code>) and keep <code>node_modules/three</code> beside <code>index.html</code>.
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d1719">
+  <meta name="description" content="Robot Queue Studio — a local Three.js motion sandbox.">
+  <title>Robot Queue Studio</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../../../vendor/three/build/three.module.js",
+        "three/addons/": "../../../vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <rect x="6" y="9" width="20" height="16" rx="6" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M16 9V4M12 4h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="12.5" cy="16" r="1.6" fill="currentColor"/>
+            <circle cx="19.5" cy="16" r="1.6" fill="currentColor"/>
+            <path d="M13 21h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand-copy">
+          <span class="brand-kicker">Motion sandbox <i></i> Unit 01</span>
+          <span class="brand-title">Robot Queue <em>Studio</em></span>
+        </span>
+      </div>
+      <div class="topbar-meta">
+        <span class="session"><span class="session-dot"></span>Local session</span>
+        <span class="engine">Three.js <b>r160</b></span>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="stage" id="stage" aria-label="3D robot arena">
+        <div class="scene" id="scene" aria-hidden="true"></div>
+        <div class="stage-vignette" aria-hidden="true"></div>
+
+        <div class="stage-top">
+          <div class="arena-id">
+            <span class="arena-glyph" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="none">
+                <path d="M3 6.5 10 3l7 3.5v7L10 17l-7-3.5v-7Z" stroke="currentColor" stroke-width="1.2"/>
+                <path d="M3 6.5 10 10l7-3.5M10 10v7" stroke="currentColor" stroke-width="1.2"/>
+              </svg>
+            </span>
+            <span class="arena-copy">
+              <small>Arena</small>
+              <strong>01 <i>/ 12 × 12 m</i></strong>
+            </span>
+          </div>
+          <div class="stage-badge"><span></span>Orbit view</div>
+        </div>
+
+        <div class="stage-bottom">
+          <div class="stage-hint">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <rect x="5.5" y="2.5" width="9" height="15" rx="4.5" stroke="currentColor" stroke-width="1.2"/>
+              <path d="M10 5.5v3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+            </svg>
+            <span>Drag to orbit</span><i>·</i><span>Scroll to zoom</span>
+          </div>
+          <div class="telemetry" aria-label="Robot telemetry">
+            <span><small>X</small><b id="telemetryX">0.0</b></span>
+            <span><small>Z</small><b id="telemetryZ">0.0</b></span>
+            <span><small>H</small><b id="telemetryH">000°</b></span>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel" aria-label="Robot program editor">
+        <div class="panel-head">
+          <div>
+            <span class="section-kicker">Program</span>
+            <h2>Queue <span class="count-badge" id="stepCount">05</span></h2>
+          </div>
+          <div class="panel-head-meta">
+            <span id="totalTime">4.2 s</span>
+            <span class="edit-mode">Editable</span>
+          </div>
+        </div>
+
+        <div class="status-card" id="statusCard" data-state="ready">
+          <div class="status-row">
+            <span class="status-light" id="statusLight" aria-hidden="true"></span>
+            <span class="status-label" id="statusLabel">Ready</span>
+            <span class="status-detail" id="statusDetail">5 steps</span>
+          </div>
+          <p class="status-message" id="statusMessage" role="status" aria-live="polite">Robot at start pose. Press play to run the queue.</p>
+          <div class="progress-track" id="progressTrack" role="progressbar" aria-label="Program progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <span class="progress-bar" id="progressBar"></span>
+          </div>
+        </div>
+
+        <div class="transport">
+          <div class="transport-main">
+            <button class="btn btn-play" id="playBtn" type="button">
+              <span class="btn-icon" id="playIcon" aria-hidden="true">
+                <svg viewBox="0 0 20 20" fill="none"><path d="M7 4.8v10.4L15 10 7 4.8Z" fill="currentColor"/></svg>
+              </span>
+              <span id="playLabel">Play</span>
+              <kbd>Space</kbd>
+            </button>
+            <button class="btn btn-square" id="resetBtn" type="button" title="Reset to start pose" aria-label="Reset to start pose">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M5.2 6.4A6 6 0 1 1 4 10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                <path d="M5.4 2.8v4.1h4.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+          <div class="file-actions">
+            <button class="btn btn-file" id="loadSampleBtn" type="button">
+              <svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 2.5v9m0 0 3-3m-3 3-3-3M3 13.5h12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Load Sample
+            </button>
+            <button class="btn btn-file" id="saveBtn" type="button">
+              <svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M3.5 3.5h9L14.5 5v9.5h-11v-11Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M5.5 3.5v4h6v-4M6 14.5V10h6v4.5" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+              Save
+            </button>
+            <button class="btn btn-file" id="loadJsonBtn" type="button">
+              <svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M3 12.5V15h12v-2.5M9 3v8m0 0 3-3m-3 3L6 8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Load JSON
+            </button>
+          </div>
+        </div>
+
+        <div class="queue-area">
+          <div class="queue-head"><span>Sequence</span><span>Parameters</span></div>
+          <ol class="queue-list" id="queueList" aria-label="Instruction queue"></ol>
+          <div class="empty-state" id="emptyState" hidden>
+            <span class="empty-glyph" aria-hidden="true">+</span>
+            <strong>Queue is empty</strong>
+            <p>Add a move, turn, or jump below.</p>
+          </div>
+        </div>
+
+        <div class="composer">
+          <div class="composer-head">
+            <span class="section-kicker">Add instruction</span>
+            <div class="type-switch" id="typeSwitch" role="group" aria-label="Instruction type">
+              <button type="button" data-type="move" class="active">Move</button>
+              <button type="button" data-type="turn">Turn</button>
+              <button type="button" data-type="jump">Jump</button>
+            </div>
+          </div>
+          <form class="add-form" id="addForm" autocomplete="off">
+            <div class="add-fields" id="addFields"></div>
+            <button class="btn btn-add" id="addBtn" type="submit">
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              Add step
+            </button>
+          </form>
+        </div>
+
+        <input type="file" id="fileInput" accept=".json,application/json" hidden>
+      </aside>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

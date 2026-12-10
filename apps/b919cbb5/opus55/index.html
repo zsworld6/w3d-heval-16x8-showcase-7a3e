@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Array Deployment Choreographer</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "../../../vendor/three/build/three.module.js",
+  "three/addons/": "../../../vendor/three/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="app">
+  <main id="viewport" aria-label="3D satellite view"></main>
+  <aside id="panel">
+    <h1>Array Deployment Choreographer</h1>
+
+    <section aria-labelledby="h-timeline">
+      <h2 id="h-timeline">Timeline</h2>
+      <div class="row">
+        <label for="timeline">Time</label>
+        <input id="timeline" type="range" min="0" max="10" step="0.01" value="0" aria-describedby="time-display">
+        <output id="time-display" aria-live="polite">0.00 s</output>
+      </div>
+      <div class="keys" id="key-markers" aria-hidden="true"></div>
+      <div class="buttons">
+        <button id="btn-play" type="button" aria-pressed="false">Play</button>
+        <button id="btn-restart" type="button">Restart</button>
+      </div>
+    </section>
+
+    <section aria-labelledby="h-transform">
+      <h2 id="h-transform">Wing Transform</h2>
+      <form id="transform-form" novalidate>
+        <div class="row">
+          <label for="wing-select">Wing</label>
+          <select id="wing-select">
+            <option value="wing-left">wing-left</option>
+            <option value="wing-right">wing-right</option>
+          </select>
+        </div>
+        <fieldset>
+          <legend>Position (−10 to 10)</legend>
+          <label>X <input id="pos-x" name="pos-x" type="text" inputmode="decimal"></label>
+          <label>Y <input id="pos-y" name="pos-y" type="text" inputmode="decimal"></label>
+          <label>Z <input id="pos-z" name="pos-z" type="text" inputmode="decimal"></label>
+        </fieldset>
+        <fieldset>
+          <legend>Rotation ° (−180 to 180)</legend>
+          <label>X <input id="rot-x" name="rot-x" type="text" inputmode="decimal"></label>
+          <label>Y <input id="rot-y" name="rot-y" type="text" inputmode="decimal"></label>
+          <label>Z <input id="rot-z" name="rot-z" type="text" inputmode="decimal"></label>
+        </fieldset>
+        <div class="row">
+          <label for="scale">Uniform scale (0.1 to 3)</label>
+          <input id="scale" name="scale" type="text" inputmode="decimal">
+        </div>
+        <button id="btn-apply" type="submit">Apply Transform</button>
+      </form>
+    </section>
+
+    <section aria-labelledby="h-data">
+      <h2 id="h-data">Keyframe Data</h2>
+      <div class="buttons">
+        <button id="btn-export" type="button">Export JSON</button>
+        <button id="btn-import" type="button">Import JSON</button>
+        <button id="btn-load-file" type="button">Load File…</button>
+        <input id="file-input" type="file" accept="application/json,.json" hidden>
+      </div>
+      <label for="json-text" class="block">JSON (export fills this; import reads it)</label>
+      <textarea id="json-text" rows="5" spellcheck="false"></textarea>
+      <button id="btn-reset" type="button" class="danger">Reset Scene</button>
+    </section>
+
+    <p id="status" role="status" aria-live="polite"></p>
+    <p id="error" role="alert" aria-live="assertive"></p>
+  </aside>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

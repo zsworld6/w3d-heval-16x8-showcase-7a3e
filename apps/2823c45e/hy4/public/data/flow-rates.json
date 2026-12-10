@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "description": "Deterministic flow rates for the machine-room network tubes. Rates are texture-offset units per second; initialOffset is the texture offset at playback time zero.",
+  "frameRate": 60,
+  "tubes": [
+    { "id": "zone1-tube-1", "zone": "专线网络接入区", "rate": 1.32, "initialOffset": 0.0 },
+    { "id": "zone1-tube-2", "zone": "专线网络接入区", "rate": 1.2, "initialOffset": 0.18 },
+    { "id": "zone1-tube-3", "zone": "专线网络接入区", "rate": 1.14, "initialOffset": 0.34 },
+    { "id": "zone1-tube-4", "zone": "专线网络接入区", "rate": 1.32, "initialOffset": 0.52 },
+    { "id": "zone1-tube-5", "zone": "专线网络接入区", "rate": 1.2, "initialOffset": 0.7 },
+    { "id": "zone2-tube-1", "zone": "移动网络接入区", "rate": 1.32, "initialOffset": 0.12 },
+    { "id": "zone2-tube-2", "zone": "移动网络接入区", "rate": 1.2, "initialOffset": 0.86 }
+  ]
+}

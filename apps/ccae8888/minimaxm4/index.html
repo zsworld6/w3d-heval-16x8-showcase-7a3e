@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Norb Studio — 3D Art &amp; Motion</title>
+  <meta name="description" content="Norb Studio shapes light into form: 3D worlds, generative art and motion identities for brands that refuse to stand still.">
+  <meta name="theme-color" content="#07070b">
+  <meta property="og:title" content="Norb Studio — 3D Art &amp; Motion">
+  <meta property="og:description" content="We build 3D worlds, generative art and motion identities for brands that refuse to stand still.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23d4ff3a'/%3E%3Cpath d='M18 47V17h7.5l13 17.5V17H46v30h-7.5l-13-17.5V47z' fill='%2307070b'/%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/BricolageGrotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/InstrumentSerif-Italic-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "../../../vendor/three/build/three.module.js",
+      "three/addons/": "../../../vendor/three/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body class="is-loading">
+  <a class="skip" href="#story">Skip to content</a>
+
+  <canvas id="lightfield" aria-hidden="true"></canvas>
+  <div id="grain" aria-hidden="true"></div>
+
+  <header class="site-header" id="header">
+    <a class="brand" href="#top" aria-label="Norb Studio — home">
+      <span class="brand__cube" id="brand-cube" aria-hidden="true"></span>
+      <span class="brand__name">Norb Studio</span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a class="nav__link" href="#story"><sup>01</sup>Story</a>
+      <a class="nav__link" href="#works"><sup>02</sup>Works</a>
+      <a class="nav__link" href="#contact"><sup>03</sup>Contact</a>
+    </nav>
+    <a class="btn btn--pill header__cta" href="#contact">Start a project
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+    <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open menu"><span></span><span></span></button>
+  </header>
+
+  <div class="menu" id="menu" aria-hidden="true">
+    <nav class="menu__nav" aria-label="Mobile">
+      <a href="#story"><sup>01</sup>Story</a>
+      <a href="#works"><sup>02</sup>Works</a>
+      <a href="#contact"><sup>03</sup>Contact</a>
+    </nav>
+    <div class="menu__meta">
+      <p>hello@norb.studio</p>
+      <p>Oslo · Lisbon · Remote</p>
+    </div>
+  </div>
+
+  <main id="top">
+    <!-- ============ HERO ============ -->
+    <section class="hero" id="hero" aria-label="Introduction">
+      <div class="hero__copy">
+        <p class="eyebrow hero__eyebrow"><span class="dot"></span>3D art &amp; motion studio — est. 2021</p>
+        <h1 class="hero__title">
+          <span class="line"><span>Shaping <em>light</em></span></span>
+          <span class="line"><span>into form.</span></span>
+        </h1>
+      </div>
+      <div class="hero__bottom">
+        <div class="hero__actions">
+          <a class="btn btn--primary" href="#works">Explore the work
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <a class="btn btn--ghost" href="#story">Our story</a>
+        </div>
+        <p class="hero__lede">We build 3D worlds, generative art and motion identities for brands that refuse to stand still.</p>
+      </div>
+      <div class="hero__wordmark" id="hero-wordmark" aria-hidden="true"><span>Norb</span> <span>Studio</span></div>
+      <p class="hero__label" id="hero-label" aria-hidden="true"><span class="hero__label-id">Fig. 00</span><span class="hero__label-name">Fourteen shapes in orbit</span><span class="hero__label-hint">Hover · click</span></p>
+      <a class="hero__scroll" href="#story" aria-label="Scroll to the story"><span>Scroll to explore</span><i></i></a>
+    </section>
+
+    <div class="wipe wipe--lime" id="wipe-story" aria-hidden="true"><span>Origin</span></div>
+
+    <!-- ============ STORY ============ -->
+    <section class="story" id="story" aria-label="The Norb Studio story">
+      <div class="story__pin">
+        <div class="story__ghost" aria-hidden="true">
+          <span>Origin</span><span>Craft</span><span>Motion</span><span>Goal</span>
+        </div>
+        <div class="story__counter" aria-hidden="true"><span id="story-cur">01</span><i></i><span>04</span></div>
+        <div class="story__bar" aria-hidden="true"><i id="story-bar"></i></div>
+
+        <article class="chapter" data-chapter="0" data-accent="lime">
+          <p class="chapter__eyebrow"><span>01</span>Origin</p>
+          <h2 class="chapter__title"><span class="line"><span>It started with</span></span><span class="line"><span><em>one cube.</em></span></span></h2>
+          <p class="chapter__body">Norb Studio was born in 2021, in a room with one screen, one lamp and a stubborn cube. We wanted digital spaces you don’t just look at — you step into.</p>
+        </article>
+
+        <article class="chapter" data-chapter="1" data-accent="coral">
+          <p class="chapter__eyebrow"><span>02</span>Craft</p>
+          <h2 class="chapter__title"><span class="line"><span>We sculpt with</span></span><span class="line"><span><em>code, light</em> and time.</span></span></h2>
+          <p class="chapter__body">Every project is a small world: modelled by hand, moved by physics, tuned by eye. Designers, engineers and animators working as one — turning sketches into living form.</p>
+        </article>
+
+        <article class="chapter" data-chapter="2" data-accent="violet">
+          <p class="chapter__eyebrow"><span>03</span>Motion</p>
+          <h2 class="chapter__title"><span class="line"><span>Motion is</span></span><span class="line"><span>our <em>material.</em></span></span></h2>
+          <p class="chapter__body">A logo that breathes. A product that unfolds. A film that reacts to your voice. We choreograph every frame so that nothing moves without meaning.</p>
+        </article>
+
+        <article class="chapter" data-chapter="3" data-accent="ice">
+          <p class="chapter__eyebrow"><span>04</span>Goal</p>
+          <h2 class="chapter__title"><span class="line"><span>Our goal: make</span></span><span class="line"><span>the <em>unseen</em> visible.</span></span></h2>
+          <p class="chapter__body">We believe the web can be a gallery, not a feed. So we build art you can touch, places worth visiting, and identities that stay in the memory long after the screen goes dark.</p>
+        </article>
+      </div>
+    </section>
+
+    <div class="marquee-wrap" aria-hidden="true">
+    <div class="marquee">
+      <div class="marquee__track" id="marquee-track">
+        <span>48 worlds built</span><i>✦</i><span>12 awards</span><i>✦</i><span>4 time zones</span><i>✦</i><span>100% independent</span><i>✦</i><span>Shaping light into form</span><i>✦</i>
+        <span>48 worlds built</span><i>✦</i><span>12 awards</span><i>✦</i><span>4 time zones</span><i>✦</i><span>100% independent</span><i>✦</i><span>Shaping light into form</span><i>✦</i>
+      </div>
+    </div>
+    </div>
+
+    <!-- ============ WORKS ============ -->
+    <section class="works" id="works" aria-label="Selected works">
+      <div class="works__pin">
+        <div class="works__head">
+          <p class="eyebrow"><span class="dot"></span>Selected works</p>
+          <p class="works__count" aria-hidden="true"><span id="works-cur">01</span><i></i><span>10</span></p>
+        </div>
+        <div class="works__caption" id="works-caption" aria-live="polite">
+          <h2 class="works__title" id="works-title">Aurora Engine</h2>
+          <p class="works__meta" id="works-meta">2025 · Real-time installation</p>
+          <p class="works__desc" id="works-desc">A living light sculpture driven by solar wind data, rendered live for a 14-metre atrium screen.</p>
+        </div>
+        <ol class="works__rail" id="works-rail" aria-label="Jump to a piece"></ol>
+        <p class="works__hint" aria-hidden="true"><i></i>Scroll to rotate the helix</p>
+      </div>
+    </section>
+
+    <div class="wipe wipe--coral" id="wipe-contact" aria-hidden="true"><span>Hello</span></div>
+
+    <!-- ============ CONTACT ============ -->
+    <section class="contact" id="contact" aria-labelledby="contact-title">
+      <div class="contact__grid">
+        <div class="contact__intro">
+          <p class="eyebrow"><span class="dot"></span>Contact</p>
+          <h2 class="contact__title" id="contact-title">Let’s make something that <em>doesn’t exist</em> yet.</h2>
+          <p class="contact__lede">Tell us about the world you want to build. We answer within two working days.</p>
+          <div class="contact__sculpt" id="contact-sculpt" aria-hidden="true"></div>
+          <ul class="contact__details">
+            <li><span>Email</span><a href="mailto:hello@norb.studio">hello@norb.studio</a></li>
+            <li><span>Studios</span><p>Oslo · Lisbon · Remote</p></li>
+            <li><span>Hours</span><p>Mon–Fri, 09–18 CET</p></li>
+          </ul>
+        </div>
+
+        <div class="form-wrap">
+          <form class="form" id="contact-form" novalidate>
+            <div class="form__row">
+              <label class="field" data-key="0" style="--accent: var(--lime); --accent-deep: #7d9a12;">
+                <span class="field__label">Your name</span>
+                <input type="text" name="name" autocomplete="name" placeholder="Ada Lovelace" required>
+                <span class="field__key" aria-hidden="true"></span>
+              </label>
+              <label class="field" data-key="1" style="--accent: var(--coral); --accent-deep: #a52c12;">
+                <span class="field__label">Your email</span>
+                <input type="email" name="email" autocomplete="email" placeholder="ada@analytical.engine" required>
+                <span class="field__key" aria-hidden="true"></span>
+              </label>
+            </div>
+
+            <div class="field field--chips" data-key="2" tabindex="-1" style="--accent: var(--violet); --accent-deep: #4b35b5;">
+              <span class="field__label">What are we making?</span>
+              <div class="chips" role="radiogroup" aria-label="Project type">
+                <label class="chip"><input type="radio" name="project" value="3D web" checked><span>3D web</span></label>
+                <label class="chip"><input type="radio" name="project" value="Motion film"><span>Motion film</span></label>
+                <label class="chip"><input type="radio" name="project" value="Brand world"><span>Brand world</span></label>
+                <label class="chip"><input type="radio" name="project" value="Installation"><span>Installation</span></label>
+              </div>
+              <span class="field__key" aria-hidden="true"></span>
+            </div>
+
+            <label class="field field--area" data-key="3" style="--accent: var(--ice); --accent-deep: #5c8fb3;">
+              <span class="field__label">Your message</span>
+              <textarea name="message" rows="3" placeholder="A few lines about the idea, the timeline and the budget…" required></textarea>
+              <span class="field__key" aria-hidden="true"></span>
+            </label>
+
+            <div class="form__submit">
+              <button class="btn btn--send" type="submit">
+                <span>Send message</span>
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <p class="form__note" id="form-note">We never share your details. Pinky promise.</p>
+            </div>
+          </form>
+
+          <div class="form-success" id="form-success" role="status" aria-live="polite">
+            <div class="form-success__card">
+              <p class="eyebrow"><span class="dot"></span>Message received</p>
+              <h3>Thank you. <em>Your cube is rolling.</em></h3>
+              <p>We’ll get back to you within two working days.</p>
+              <button class="btn btn--ghost" type="button" id="form-reset">Send another</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__top">
+      <p class="eyebrow"><span class="dot"></span>End of transmission</p>
+      <button class="btn btn--ghost" type="button" id="replay-intro">Replay the intro</button>
+    </div>
+    <p class="footer__wordmark" aria-hidden="true">Norb Studio</p>
+    <div class="footer__bottom">
+      <p>© 2026 Norb Studio. All rights reserved.</p>
+      <ul class="footer__links">
+        <li><a href="#story">Story</a></li>
+        <li><a href="#works">Works</a></li>
+        <li><a href="#contact">Contact</a></li>
+        <li><a href="mailto:hello@norb.studio">Email</a></li>
+      </ul>
+      <p>Made with light, code and patience.</p>
+    </div>
+  </footer>
+
+  <!-- ============ LOADER ============ -->
+  <div class="loader" id="loader" aria-hidden="true">
+    <div class="loader__curtain"></div>
+    <div class="loader__top">
+      <span>Norb Studio®</span>
+      <span>3D Art &amp; Motion</span>
+      <span>Est. 2021</span>
+    </div>
+    <svg class="loader__ring" viewBox="0 0 600 600">
+      <defs><path id="loader-ring-path" d="M 300,300 m -236,0 a 236,236 0 1,1 472,0 a 236,236 0 1,1 -472,0"/></defs>
+      <text><textPath href="#loader-ring-path" textLength="1482" lengthAdjust="spacing">NORB STUDIO — SHAPING LIGHT INTO FORM — NORB STUDIO — 3D ART &amp; MOTION —</textPath></text>
+    </svg>
+    <div class="loader__letters" id="loader-letters">
+      <span>N</span><span>O</span><span>R</span><span>B</span><span>S</span><span>T</span><span>U</span><span>D</span><span>I</span><span>O</span>
+    </div>
+    <div class="loader__bottom">
+      <div class="loader__name">Norb Studio</div>
+      <div class="loader__status" id="loader-status">Waking the cube</div>
+      <div class="loader__bar"><i id="loader-bar"></i></div>
+      <div class="loader__pct" id="loader-pct">000</div>
+    </div>
+  </div>
+
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div class="cursor" id="cursor" aria-hidden="true"></div>
+
+  <noscript><p class="noscript">Norb Studio needs JavaScript and WebGL to render its 3D worlds.</p></noscript>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

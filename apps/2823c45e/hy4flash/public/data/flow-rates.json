@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "frameRate": 60,
+  "source": "public/data/flow-rates.json",
+  "tubes": [
+    { "id": "a-uplink", "label": "专线接入 · 上行", "rate": 0.022, "initialOffset": 0.00 },
+    { "id": "a-backbone", "label": "专线接入 · 骨干", "rate": 0.020, "initialOffset": 0.18 },
+    { "id": "a-mobile", "label": "专线接入 · 移动", "rate": 0.019, "initialOffset": 0.34 },
+    { "id": "a-ring-west", "label": "专线接入 · 西环", "rate": 0.022, "initialOffset": 0.52 },
+    { "id": "a-ring-east", "label": "专线接入 · 东环", "rate": 0.020, "initialOffset": 0.69 },
+    { "id": "b-uplink", "label": "移动接入 · 上行", "rate": 0.022, "initialOffset": 0.11 },
+    { "id": "b-backbone", "label": "移动接入 · 骨干", "rate": 0.020, "initialOffset": 0.46 }
+  ]
+}

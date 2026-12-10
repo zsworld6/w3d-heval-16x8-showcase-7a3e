@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <title>Seabed Survey — Procedural Terrain Workbench</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <main class="app-shell">
+      <canvas id="scene" class="scene-canvas" aria-label="Interactive three-dimensional seabed terrain"></canvas>
+      <div class="atmosphere" aria-hidden="true"></div>
+
+      <header class="masthead">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <div>
+            <p class="eyebrow">Ocean systems <span>/</span> workbench 04</p>
+            <h1>Seabed <span>Survey</span></h1>
+          </div>
+        </div>
+        <p class="tagline">Procedural bathymetry generator &amp; vertex probe</p>
+      </header>
+
+      <section class="control-panel" aria-labelledby="generatorTitle">
+        <div class="panel-heading">
+          <div>
+            <span class="section-label">Generator</span>
+            <h2 id="generatorTitle">Terrain parameters</h2>
+          </div>
+          <span class="panel-number">01</span>
+        </div>
+
+        <form id="controlForm" novalidate>
+          <div class="field-grid">
+            <label class="field" for="amplitude">
+              <span class="field-top"><span>Amplitude</span></span>
+              <span class="input-wrap">
+                <input id="amplitude" name="amplitude" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="amplitudeHint" />
+                <span class="suffix">m</span>
+              </span>
+              <span class="field-hint" id="amplitudeHint">0.5 – 12</span>
+            </label>
+
+            <label class="field" for="wavelength">
+              <span class="field-top"><span>Wavelength</span></span>
+              <span class="input-wrap">
+                <input id="wavelength" name="wavelength" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="wavelengthHint" />
+                <span class="suffix">m</span>
+              </span>
+              <span class="field-hint" id="wavelengthHint">6 – 40</span>
+            </label>
+
+            <label class="field" for="phase">
+              <span class="field-top"><span>Phase</span></span>
+              <span class="input-wrap">
+                <input id="phase" name="phase" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="phaseHint" />
+                <span class="suffix">deg</span>
+              </span>
+              <span class="field-hint" id="phaseHint">0 – 360</span>
+            </label>
+
+            <label class="field" for="resolution">
+              <span class="field-top"><span>Grid resolution</span></span>
+              <span class="input-wrap">
+                <input id="resolution" name="resolution" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="resolutionHint" />
+                <span class="suffix">seg</span>
+              </span>
+              <span class="field-hint" id="resolutionHint">16 – 160 whole</span>
+            </label>
+          </div>
+
+          <div class="button-row">
+            <button id="rebuild" class="button button-primary" type="submit">
+              <span>Rebuild</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20 11a8 8 0 1 0-2.34 5.66" />
+                <path d="M20 4v7h-7" />
+              </svg>
+            </button>
+            <button id="reset" class="button button-quiet" type="button">Reset</button>
+          </div>
+
+          <p id="validation" class="validation" role="alert" aria-live="assertive" hidden></p>
+        </form>
+      </section>
+
+      <aside class="survey-panel" aria-labelledby="probeTitle">
+        <div class="panel-heading panel-heading-tight">
+          <div>
+            <span class="section-label">Observation</span>
+            <h2 id="probeTitle">Probe readout</h2>
+          </div>
+          <span class="live-badge"><i></i>Live</span>
+        </div>
+
+        <div id="probeEmpty" class="probe-empty">
+          <span class="probe-glyph" aria-hidden="true"></span>
+          <div>
+            <strong>No probe placed</strong>
+            <p>Click the seabed to sample its nearest vertex.</p>
+          </div>
+        </div>
+
+        <div id="probeData" class="probe-data" aria-live="polite" hidden>
+          <div class="coordinate-grid">
+            <div class="coordinate"><span>X</span><strong id="probeX">—</strong><em>m</em></div>
+            <div class="coordinate"><span>Y</span><strong id="probeY">—</strong><em>m</em></div>
+            <div class="coordinate"><span>Z</span><strong id="probeZ">—</strong><em>m</em></div>
+          </div>
+          <div class="depth-row">
+            <span>Depth below sea level</span>
+            <strong id="probeDepth">—</strong>
+          </div>
+          <div class="vertex-row"><span>Snapped to vertex</span><strong id="probeVertex">—</strong></div>
+        </div>
+      </aside>
+
+      <div id="probeTag" class="probe-tag" hidden>Probe · <span id="probeTagCoords"></span></div>
+
+      <footer class="status-bar">
+        <div id="statusMessage" class="status-message">
+          <span class="status-led" aria-hidden="true"></span>
+          <span id="statusText">Terrain ready</span>
+        </div>
+        <div class="metrics">
+          <span>Grid <b id="gridMeta">—</b></span>
+          <span>Vertices <b id="vertexMeta">—</b></span>
+          <span>Sea level <b>0.00 m</b></span>
+        </div>
+        <div class="interaction-hint">Drag <b>orbit</b> · Scroll <b>zoom</b> · Click <b>probe</b></div>
+      </footer>
+    </main>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

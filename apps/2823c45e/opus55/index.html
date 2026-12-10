@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Machine Room · Network Flow Player</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="canvas-frame" aria-label="3D machine room network flow view"></div>
+
+    <section id="player" aria-label="Network flow playback controls">
+      <header class="player-head">
+        <h1>Network Flow Player</h1>
+        <span id="status" class="badge" data-state="loading">Loading</span>
+      </header>
+      <div class="row buttons">
+        <button id="btn-play" type="button" disabled aria-pressed="false">Play</button>
+        <button id="btn-step" type="button" disabled title="Advance one frame while paused">Step</button>
+        <button id="btn-reset" type="button" disabled title="Restore initial offsets and pause">Reset</button>
+      </div>
+      <div class="row">
+        <div class="segmented" role="radiogroup" aria-label="Flow direction">
+          <button id="btn-forward" type="button" role="radio" aria-checked="true" disabled>Forward</button>
+          <button id="btn-reverse" type="button" role="radio" aria-checked="false" disabled>Reverse</button>
+        </div>
+        <label class="speed">Speed
+          <select id="speed" disabled>
+            <option value="0.25">0.25×</option>
+            <option value="0.5">0.5×</option>
+            <option value="1" selected>1×</option>
+            <option value="2">2×</option>
+            <option value="4">4×</option>
+          </select>
+        </label>
+      </div>
+      <div class="row">
+        <button id="btn-reload" type="button" disabled>Reload Data</button>
+        <output id="readout" aria-live="off">t = 0.000 s · frame 0</output>
+      </div>
+      <p id="message" role="status" aria-live="polite"></p>
+    </section>
+
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>

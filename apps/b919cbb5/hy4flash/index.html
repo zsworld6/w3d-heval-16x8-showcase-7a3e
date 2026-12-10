@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <title>Array Deployment Choreographer</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <span class="brand-core"></span>
+            <span class="brand-wing brand-wing-left"></span>
+            <span class="brand-wing brand-wing-right"></span>
+          </div>
+          <div>
+            <h1>Array Deployment Choreographer</h1>
+            <p>Two-wing solar array transform rehearsal</p>
+          </div>
+        </div>
+        <div class="header-meta">
+          <span class="pill live"><span class="pulse-dot"></span> LIVE WORKBENCH</span>
+          <span class="pill quiet">PROCEDURAL GEOMETRY</span>
+          <span class="pill time-pill">T+ <span id="header-time">0.0</span>s</span>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <aside class="panel inspector" aria-labelledby="inspector-title">
+          <div class="panel-heading">
+            <div>
+              <span class="eyebrow">CONTROL DECK</span>
+              <h2 id="inspector-title">Wing inspector</h2>
+            </div>
+            <span class="panel-index">01</span>
+          </div>
+
+          <div class="wing-select-block">
+            <label for="wing-select">Active wing</label>
+            <div class="select-shell">
+              <span id="wing-swatch" class="wing-swatch is-left" aria-hidden="true"></span>
+              <select id="wing-select" aria-label="Select wing to edit">
+                <option value="wing-left">wing-left · port array</option>
+                <option value="wing-right">wing-right · starboard array</option>
+              </select>
+              <span class="select-chevron" aria-hidden="true">⌄</span>
+            </div>
+          </div>
+
+          <div class="interpolation-readout">
+            <span class="readout-label">INTERPOLATION AT PLAYHEAD</span>
+            <strong id="interpolation-state">Keyframe · 0°</strong>
+          </div>
+
+          <form id="transform-form" novalidate>
+            <fieldset class="field-section">
+              <legend>Position <span>local units · −6 to 6</span></legend>
+              <div class="field-grid">
+                <div class="field">
+                  <label for="pos-x">X</label>
+                  <input id="pos-x" name="position-x" type="number" min="-6" max="6" step="0.01" value="0" inputmode="decimal" />
+                </div>
+                <div class="field">
+                  <label for="pos-y">Y</label>
+                  <input id="pos-y" name="position-y" type="number" min="-6" max="6" step="0.01" value="0" inputmode="decimal" />
+                </div>
+                <div class="field">
+                  <label for="pos-z">Z</label>
+                  <input id="pos-z" name="position-z" type="number" min="-6" max="6" step="0.01" value="0" inputmode="decimal" />
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="field-section">
+              <legend>Rotation <span>degrees · −180 to 180</span></legend>
+              <div class="field-grid">
+                <div class="field">
+                  <label for="rot-x">X°</label>
+                  <input id="rot-x" name="rotation-x" type="number" min="-180" max="180" step="0.01" value="0" inputmode="decimal" />
+                </div>
+                <div class="field">
+                  <label for="rot-y">Y°</label>
+                  <input id="rot-y" name="rotation-y" type="number" min="-180" max="180" step="0.01" value="0" inputmode="decimal" />
+                </div>
+                <div class="field">
+                  <label for="rot-z">Z°</label>
+                  <input id="rot-z" name="rotation-z" type="number" min="-180" max="180" step="0.01" value="62" inputmode="decimal" />
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="field-section scale-section">
+              <legend>Uniform scale <span>0.25 to 2</span></legend>
+              <div class="field-grid one">
+                <div class="field">
+                  <label for="scale">S</label>
+                  <input id="scale" name="scale" type="number" min="0.25" max="2" step="0.01" value="1" inputmode="decimal" />
+                </div>
+              </div>
+            </fieldset>
+
+            <button id="apply-transform" class="button primary full" type="submit">
+              <span>Apply Transform</span><span class="button-key" aria-hidden="true">↵</span>
+            </button>
+            <p id="form-error" class="form-message error" role="alert" aria-live="assertive" hidden></p>
+            <p id="form-status" class="form-message status" role="status" aria-live="polite"></p>
+          </form>
+
+          <div class="section-divider"></div>
+
+          <div class="scene-actions">
+            <span class="eyebrow">TIMELINE FILE</span>
+            <div class="action-grid">
+              <button id="export-json" class="button ghost" type="button">Export JSON</button>
+              <button id="import-json" class="button ghost" type="button">Import JSON</button>
+              <input id="import-file" type="file" accept="application/json,.json" hidden />
+            </div>
+            <button id="reset-scene" class="button reset" type="button">Reset Scene</button>
+          </div>
+        </aside>
+
+        <section class="viewport panel" aria-label="Satellite assembly 3D view">
+          <div id="canvas-host" class="canvas-host"></div>
+          <div class="viewport-vignette" aria-hidden="true"></div>
+
+          <div class="viewport-label top-left">
+            <span class="viewport-kicker">ASSEMBLY VIEW</span>
+            <strong>Deployment rig · A-01</strong>
+            <span class="viewport-hint">Drag to orbit · Scroll to zoom</span>
+          </div>
+
+          <div class="viewport-legend top-right" aria-label="Wing state legend">
+            <div class="legend-chip left-chip">
+              <span class="legend-dot"></span>
+              <span class="legend-name">LEFT</span>
+              <strong id="left-angle">62°</strong>
+            </div>
+            <div class="legend-chip right-chip">
+              <span class="legend-dot"></span>
+              <span class="legend-name">RIGHT</span>
+              <strong id="right-angle">62°</strong>
+            </div>
+          </div>
+
+          <div class="viewport-footer">
+            <span class="footer-mark">◈</span> Procedural meshes only · no external assets
+          </div>
+        </section>
+      </main>
+
+      <section class="panel timeline" aria-labelledby="timeline-title">
+        <div class="timeline-head">
+          <div>
+            <span class="eyebrow">REHEARSAL TRACK</span>
+            <h2 id="timeline-title">Deployment timeline</h2>
+          </div>
+          <div class="timeline-head-right">
+            <span class="interpolation-tag">Component-wise linear interpolation</span>
+            <div class="time-display-wrap">
+              <span>CURRENT TIME</span>
+              <strong id="time-display">T + 0.0 s</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="timeline-controls">
+          <div class="transport">
+            <button id="play-button" class="button transport-button" type="button" aria-pressed="false">
+              <span id="play-icon" class="transport-icon" aria-hidden="true">▶</span>
+              <span id="play-label">Play</span>
+            </button>
+            <button id="restart-button" class="button ghost" type="button">
+              <span class="restart-icon" aria-hidden="true">↺</span> Restart
+            </button>
+          </div>
+
+          <div class="scrub-area">
+            <div class="scrub-track-wrap">
+              <div class="keyframe-lanes" aria-hidden="true">
+                <div id="keyframe-markers-left" class="marker-lane left-lane"></div>
+                <div id="keyframe-markers-right" class="marker-lane right-lane"></div>
+              </div>
+              <input id="timeline-scrub" type="range" min="0" max="12" step="0.01" value="0" aria-label="Timeline scrubber, 0 to 12 seconds" />
+            </div>
+            <div class="ticks" aria-hidden="true">
+              <span>0s</span><span>3s</span><span>6s</span><span>9s</span><span>12s</span>
+            </div>
+          </div>
+
+          <div class="keyframe-count">
+            <strong id="keyframe-count">10</strong>
+            <span>KEYFRAMES</span>
+          </div>
+        </div>
+
+        <div class="timeline-foot">
+          <span class="foot-legend"><span class="legend-dot left-dot"></span> wing-left</span>
+          <span class="foot-legend"><span class="legend-dot right-dot"></span> wing-right</span>
+          <span class="foot-note">Applying a transform writes a keyframe at the playhead.</span>
+        </div>
+      </section>
+    </div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

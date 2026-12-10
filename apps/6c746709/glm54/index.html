@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#041317" />
+  <title>Seabed Survey — Procedural Bathymetry Workbench</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%23061a1e%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%273%27 fill=%27%2373ebd9%27/%3E%3Cpath d=%27M16 5v4M16 23v4M5 16h4M23 16h4%27 stroke=%27%2373ebd9%27 stroke-width=%272%27 stroke-linecap=%27round%27 opacity=%27.55%27/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../../../vendor/three/build/three.module.js",
+        "three/addons/": "../../../vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <main id="app">
+    <canvas id="scene" tabindex="0" aria-label="Interactive three-dimensional procedural seabed. Drag to orbit, scroll to zoom, and click the terrain to place a probe."></canvas>
+    <div class="atmosphere" aria-hidden="true"></div>
+
+    <header class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <circle cx="16" cy="16" r="2.4" fill="currentColor" />
+          <path d="M16 4.5v4M16 23.5v4M4.5 16h4M23.5 16h4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".55" />
+          <path d="M9.2 9.2a9.6 9.6 0 0 0 0 13.6M22.8 9.2a9.6 9.6 0 0 1 0 13.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          <path d="M12.3 12.3a5.2 5.2 0 0 0 0 7.4M19.7 12.3a5.2 5.2 0 0 1 0 7.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".65" />
+        </svg>
+      </div>
+      <div class="brand-copy">
+        <p class="brand-eyebrow">NEREID SYSTEMS <span>/</span> BATHYMETRY</p>
+        <h1>Seabed <span>Survey</span></h1>
+        <p class="brand-subtitle">Procedural terrain workbench</p>
+      </div>
+    </header>
+
+    <aside class="scene-meta" aria-label="Survey site information">
+      <div class="site-heading">
+        <span class="meta-label">SURVEY SITE</span>
+        <strong>Nereid Basin <i>/</i> 04</strong>
+      </div>
+      <p class="site-coordinates">24° 38′ N&nbsp;&nbsp;&nbsp;47° 12′ E</p>
+      <div class="meta-rule"></div>
+      <div class="meta-grid">
+        <div>
+          <span class="meta-label">SEA LEVEL</span>
+          <strong>0.00 <em>m</em></strong>
+        </div>
+        <div>
+          <span class="meta-label">GRID</span>
+          <strong><span id="meta-grid">96</span><em>²</em></strong>
+        </div>
+      </div>
+    </aside>
+
+    <div class="control-stack">
+      <section class="panel control-panel" aria-labelledby="controls-title">
+        <div class="panel-kicker">
+          <div class="panel-title">
+            <span class="section-index">01</span>
+            <h2 id="controls-title">Terrain parameters</h2>
+          </div>
+          <span class="live-chip"><i></i>LIVE</span>
+        </div>
+
+        <form id="terrain-form" novalidate>
+          <div class="field-grid">
+            <label class="field" for="amplitude">
+              <span class="field-top">
+                <span class="field-name">Amplitude</span>
+                <span class="field-abbr">AMP</span>
+              </span>
+              <span class="input-wrap">
+                <input id="amplitude" name="amplitude" type="text" inputmode="decimal" value="1.8" autocomplete="off" spellcheck="false" aria-describedby="amplitude-hint" />
+                <span class="input-unit">m</span>
+              </span>
+              <span class="field-range" id="amplitude-hint">0.2 – 3.0</span>
+            </label>
+
+            <label class="field" for="wavelength">
+              <span class="field-top">
+                <span class="field-name">Wavelength</span>
+                <span class="field-abbr">λ</span>
+              </span>
+              <span class="input-wrap">
+                <input id="wavelength" name="wavelength" type="text" inputmode="decimal" value="5.5" autocomplete="off" spellcheck="false" aria-describedby="wavelength-hint" />
+                <span class="input-unit">m</span>
+              </span>
+              <span class="field-range" id="wavelength-hint">1.0 – 12.0</span>
+            </label>
+
+            <label class="field" for="phase">
+              <span class="field-top">
+                <span class="field-name">Phase</span>
+                <span class="field-abbr">φ</span>
+              </span>
+              <span class="input-wrap">
+                <input id="phase" name="phase" type="text" inputmode="decimal" value="35" autocomplete="off" spellcheck="false" aria-describedby="phase-hint" />
+                <span class="input-unit">°</span>
+              </span>
+              <span class="field-range" id="phase-hint">−180 – 180</span>
+            </label>
+
+            <label class="field" for="resolution">
+              <span class="field-top">
+                <span class="field-name">Grid resolution</span>
+                <span class="field-abbr">N²</span>
+              </span>
+              <span class="input-wrap">
+                <input id="resolution" name="resolution" type="text" inputmode="numeric" value="96" autocomplete="off" spellcheck="false" aria-describedby="resolution-hint" />
+                <span class="input-unit">cells</span>
+              </span>
+              <span class="field-range" id="resolution-hint">16 – 160</span>
+            </label>
+          </div>
+
+          <div class="validation-message" id="validation-message" role="alert" hidden>
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M10 3.2 17.3 16H2.7L10 3.2Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+              <path d="M10 7.4v4.1M10 14.1v.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+            <span id="validation-text"></span>
+          </div>
+
+          <div class="button-row">
+            <button class="btn btn-primary" id="rebuild" type="submit">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M16.1 8.2A6.4 6.4 0 1 0 16 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                <path d="M16.4 4.2v4.1h-4.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>Rebuild terrain</span>
+            </button>
+            <button class="btn btn-secondary" id="reset" type="button">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M4.1 7.1A6.5 6.5 0 1 1 3.6 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                <path d="M3.8 3.4v4.2h4.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>Reset</span>
+            </button>
+          </div>
+        </form>
+
+        <div class="panel-foot">
+          <span class="foot-item"><i></i><span id="mesh-summary">9,409 vertices</span></span>
+          <span id="build-status">Ready</span>
+        </div>
+      </section>
+
+      <section class="panel probe-panel" id="probe-panel" aria-labelledby="probe-title">
+        <div class="panel-kicker">
+          <div class="panel-title">
+            <span class="section-index">02</span>
+            <h2 id="probe-title">Probe telemetry</h2>
+          </div>
+          <span class="status-chip is-standby" id="probe-status"><i></i><span>STANDBY</span></span>
+        </div>
+
+        <div class="coordinate-grid" aria-live="polite" aria-atomic="true">
+          <div class="coordinate">
+            <span class="coordinate-label">X</span>
+            <div><strong id="coord-x">—</strong><em>m</em></div>
+          </div>
+          <div class="coordinate">
+            <span class="coordinate-label">Y <small>ELEV</small></span>
+            <div><strong id="coord-y">—</strong><em>m</em></div>
+          </div>
+          <div class="coordinate">
+            <span class="coordinate-label">Z</span>
+            <div><strong id="coord-z">—</strong><em>m</em></div>
+          </div>
+        </div>
+
+        <div class="probe-prompt" id="probe-prompt">
+          <span class="prompt-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.4" />
+              <path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+              <circle cx="12" cy="12" r="1.2" fill="currentColor" />
+            </svg>
+          </span>
+          <p id="probe-prompt-text">Click the seabed to place a probe.</p>
+        </div>
+
+        <div class="depth-row">
+          <span class="depth-label">DEPTH</span>
+          <div class="depth-track"><span id="depth-fill"></span></div>
+          <strong id="depth-value">—</strong>
+        </div>
+        <p class="probe-meta" id="probe-meta">Nearest vertex · awaiting sample</p>
+      </section>
+    </div>
+
+    <div class="hints" aria-label="Scene interaction hints">
+      <span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="6" y="2.8" width="8" height="14.4" rx="4" stroke="currentColor" stroke-width="1.3" /><path d="M10 5.2v3.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" /></svg>Drag to orbit</span>
+      <span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="6" y="2.8" width="8" height="14.4" rx="4" stroke="currentColor" stroke-width="1.3" /><path d="M10 6v3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" /></svg>Scroll to zoom</span>
+      <span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="5.5" stroke="currentColor" stroke-width="1.3" /><path d="M10 2.5v3M10 14.5v3M2.5 10h3M14.5 10h3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" /></svg>Click to probe</span>
+    </div>
+
+    <div class="scale-bar" aria-hidden="true">
+      <span>0</span><i></i><span>10 m</span>
+    </div>
+
+    <div class="scene-caption" aria-hidden="true">
+      <span>PROCEDURAL BATHYMETRY</span>
+      <i></i>
+      <span>REALTIME / WEBGL</span>
+    </div>
+  </main>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

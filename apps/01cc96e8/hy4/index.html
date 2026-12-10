@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weltbuilder - Terrain Editor</title>
+    <link rel="icon" href="data:,">
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "../../../vendor/three/build/three.module.js",
+                "three/addons/": "../../../vendor/three/examples/jsm/"
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --background: #10161d;
+            --panel: #202a34;
+            --panel-dark: #161e26;
+            --border: #3b4a59;
+            --text: #e8eef4;
+            --muted: #9cabb9;
+            --accent: #4b91f7;
+            --accent-hover: #3277d8;
+            --green: #7bdca3;
+            --brown: #a2683e;
+            --danger: #ff9b9b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--background);
+            color: var(--text);
+            overflow: hidden;
+        }
+
+        button, input {
+            font-family: inherit;
+        }
+
+        #app {
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            display: flex;
+            position: relative;
+        }
+
+        #viewport {
+            flex: 1;
+            min-width: 0;
+            position: relative;
+            background: #92b8d0;
+        }
+
+        #canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            cursor: grab;
+        }
+
+        #canvas:active {
+            cursor: grabbing;
+        }
+
+        #status {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            max-width: calc(100% - 210px);
+            padding: 9px 13px;
+            border: 1px solid rgba(255, 255, 255, 0.13);
+            border-radius: 6px;
+            background: rgba(13, 20, 27, 0.72);
+            color: #dbe8f2;
+            font-size: 11px;
+            line-height: 1.4;
+            pointer-events: none;
+            backdrop-filter: blur(4px);
+        }
+
+        #status.error {
+            border-color: rgba(255, 120, 120, 0.65);
+            color: var(--danger);
+        }
+
+        #noise-preview {
+            position: absolute;
+            top: 64px;
+            left: 14px;
+            width: 132px;
+            height: 132px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 7px;
+            background: #1b232b;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+            image-rendering: pixelated;
+            pointer-events: none;
+        }
+
+        #modeToggle {
+            position: absolute;
+            top: 14px;
+            right: 330px;
+            z-index: 30;
+            padding: 10px 18px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 6px;
+            background: var(--accent);
+            color: white;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
+        }
+
+        #modeToggle:hover {
+            background: var(--accent-hover);
+        }
+
+        #modeToggle.brush {
+            background: #d27930;
+        }
+
+        #controls {
+            width: 312px;
+            flex: none;
+            background: linear-gradient(180deg, #24303b 0%, var(--panel-dark) 100%);
+            border-left: 1px solid var(--border);
+            padding: 18px;
+            overflow-y: auto;
+            scrollbar-color: #4b5d6d transparent;
+            scrollbar-width: thin;
+        }
+
+        .control-group {
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid rgba(160, 185, 205, 0.16);
+        }
+
+        .control-group:last-child {
+            margin-bottom: 0;
+            border-bottom: none;
+        }
+
+        .control-group h3 {
+            margin-bottom: 12px;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1.1px;
+            text-transform: uppercase;
+        }
+
+        .control-item {
+            margin-bottom: 11px;
+        }
+
+        .control-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .control-item label {
+            display: block;
+            margin-bottom: 5px;
+            color: #cbd6e0;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .control-item input[type="range"] {
+            width: 100%;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        .control-item input[type="number"] {
+            width: 100%;
+            padding: 7px 9px;
+            border: 1px solid #526373;
+            border-radius: 4px;
+            background: #111a22;
+            color: var(--text);
+            font-size: 12px;
+        }
+
+        .control-item input[type="checkbox"] {
+            accent-color: var(--accent);
+            vertical-align: -2px;
+            margin-right: 6px;
+        }
+
+        .control-item button,
+        #export-panel button {
+            width: 100%;
+            padding: 9px 10px;
+            border: none;
+            border-radius: 5px;
+            background: var(--accent);
+            color: white;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.16s, transform 0.16s;
+        }
+
+        .control-item button:hover,
+        #export-panel button:hover {
+            background: var(--accent-hover);
+        }
+
+        .control-item button:active,
+        #export-panel button:active {
+            transform: translateY(1px);
+        }
+
+        .value-display {
+            margin-top: 3px;
+            color: #91a8bc;
+            font-size: 10px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .hint {
+            color: #8c9aa8;
+            font-size: 10px;
+            line-height: 1.45;
+        }
+
+        .seed-row {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .seed-row input {
+            flex: 1;
+        }
+
+        .seed-row button {
+            width: 38px !important;
+            flex: none;
+            padding: 7px 0 !important;
+            font-size: 14px !important;
+        }
+
+        .brush-modes {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-bottom: 10px;
+        }
+
+        .brush-mode {
+            flex: 1;
+            min-width: 58px;
+            padding: 7px 4px;
+            border: 1px solid #4a5b69;
+            border-radius: 4px;
+            background: #2b3844;
+            color: #cbd6e0;
+            font-size: 10px;
+            font-weight: 600;
+            text-align: center;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .brush-mode:hover {
+            border-color: #7394b4;
+        }
+
+        .brush-mode.active {
+            border-color: var(--accent);
+            background: var(--accent);
+            color: white;
+        }
+
+        .mountain-preset {
+            background: var(--brown) !important;
+        }
+
+        .mountain-preset:hover {
+            background: #b87a4d !important;
+        }
+
+        .erosion-preset {
+            background: #318060 !important;
+            margin-bottom: 6px;
+        }
+
+        .erosion-preset:hover {
+            background: #3f9a74 !important;
+        }
+
+        #export-panel {
+            position: absolute;
+            right: 330px;
+            bottom: 18px;
+            z-index: 25;
+            width: 280px;
+            padding: 14px;
+            border: 1px solid rgba(170, 195, 215, 0.28);
+            border-radius: 9px;
+            background: rgba(20, 28, 36, 0.94);
+            box-shadow: 0 16px 42px rgba(0, 0, 0, 0.35);
+            backdrop-filter: blur(6px);
+        }
+
+        #export-panel h3 {
+            margin-bottom: 10px;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .button-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .button-row button {
+            flex: 1;
+        }
+
+        #importProject {
+            background: #45617d;
+        }
+
+        #importProject:hover {
+            background: #557597;
+        }
+
+        .file-input {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        #project-status {
+            margin-top: 9px;
+            color: #9fb1c0;
+            font-size: 10px;
+            line-height: 1.4;
+            min-height: 14px;
+        }
+
+        #project-status.success {
+            color: var(--green);
+        }
+
+        #project-status.error {
+            color: var(--danger);
+        }
+
+        @media (max-width: 760px) {
+            #app {
+                flex-direction: column;
+            }
+
+            #viewport {
+                flex: none;
+                height: 46%;
+            }
+
+            #controls {
+                width: 100%;
+                flex: 1;
+                min-height: 0;
+                border-left: none;
+                border-top: 1px solid var(--border);
+                padding: 13px;
+            }
+
+            #status {
+                top: 9px;
+                left: 9px;
+                right: 126px;
+                max-width: none;
+                padding: 6px 8px;
+                font-size: 9px;
+            }
+
+            #noise-preview {
+                display: none;
+            }
+
+            #modeToggle {
+                top: 9px;
+                right: 9px;
+                padding: 7px 10px;
+                font-size: 11px;
+            }
+
+            #export-panel {
+                left: 9px;
+                right: 9px;
+                bottom: 9px;
+                width: auto;
+                padding: 10px;
+            }
+
+            #export-panel h3 {
+                display: none;
+            }
+
+            #export-panel .control-item {
+                margin-bottom: 7px;
+            }
+
+            #project-status {
+                margin-top: 6px;
+                font-size: 9px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div id="viewport">
+            <canvas id="canvas"></canvas>
+            <canvas id="noise-preview" width="150" height="150" aria-label="Heightfield preview"></canvas>
+            <div id="status" role="status">Orbit Mode: Drag to rotate, wheel to zoom | Brush Mode: Click and drag to sculpt</div>
+        </div>
+
+        <button id="modeToggle" type="button">Mode: Orbit</button>
+
+        <aside id="controls">
+            <div class="control-group">
+                <h3>Terrain Generation</h3>
+
+                <div class="control-item">
+                    <label for="terrainSize">Size (km)</label>
+                    <input type="range" id="terrainSize" min="1" max="20" value="5" step="1">
+                    <div class="value-display" id="terrainSizeValue">5 km</div>
+                </div>
+
+                <div class="control-item">
+                    <label for="geologicalComplexity">Geological Complexity</label>
+                    <input type="range" id="geologicalComplexity" min="0" max="2" value="1" step="0.1">
+                    <div class="value-display" id="geologicalComplexityValue">1.0</div>
+                    <div class="hint">Controls noise layering intensity and terrain detail richness.</div>
+                </div>
+
+                <div class="control-item">
+                    <label for="domainWarping">Domain Warping</label>
+                    <input type="range" id="domainWarping" min="0" max="1" value="0.5" step="0.05">
+                    <div class="value-display" id="domainWarpingValue">0.50</div>
+                    <div class="hint">Controls natural terrain flow and organic appearance.</div>
+                </div>
+
+                <div class="control-item">
+                    <label for="reliefAmplitude">Relief Amplitude</label>
+                    <input type="range" id="reliefAmplitude" min="0.2" max="4" value="2" step="0.1">
+                    <div class="value-display" id="reliefAmplitudeValue">2.0x</div>
+                </div>
+
+                <div class="control-item">
+                    <label for="featureScale">Feature Scale</label>
+                    <input type="range" id="featureScale" min="0.1" max="3" value="1.5" step="0.1">
+                    <div class="value-display" id="featureScaleValue">1.5x</div>
+                </div>
+
+                <div class="control-item">
+                    <label for="seed">Seed</label>
+                    <div class="seed-row">
+                        <input type="number" id="seed" value="123456" step="1">
+                        <button id="randomizeSeed" type="button" title="Randomize seed">🎲</button>
+                    </div>
+                    <div class="value-display" id="seedValue">123456</div>
+                </div>
+
+                <div class="control-item">
+                    <label>
+                        <input type="checkbox" id="gridToggle" checked>
+                        Show Grid
+                    </label>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <h3>Brush Tools</h3>
+
+                <div class="brush-modes">
+                    <div class="brush-mode active" data-mode="raise">Raise</div>
+                    <div class="brush-mode" data-mode="lower">Lower</div>
+                    <div class="brush-mode" data-mode="smooth">Smooth</div>
+                    <div class="brush-mode" data-mode="flatten">Flatten</div>
+                    <div class="brush-mode" data-mode="mountain">Mountain</div>
+                </div>
+
+                <div class="control-item">
+                    <label for="brushSize">Brush Size</label>
+                    <input type="range" id="brushSize" min="1" max="500" value="10" step="1">
+                    <div class="value-display" id="brushSizeValue">10m</div>
+                </div>
+
+                <div class="control-item">
+                    <label for="brushStrength">Brush Strength</label>
+                    <input type="range" id="brushStrength" min="0.1" max="2" value="0.5" step="0.1">
+                    <div class="value-display" id="brushStrengthValue">0.5</div>
+                </div>
+
+                <div class="hint">Press Tab or the mode button to switch between orbit and sculpting.</div>
+            </div>
+
+            <div class="control-group">
+                <h3>Mountain Presets</h3>
+
+                <div class="control-item">
+                    <button id="alaskanPreset" class="mountain-preset" type="button">🏔️ Alaskan/Everest</button>
+                </div>
+
+                <div class="control-item">
+                    <button id="desertMountainPreset" class="mountain-preset" type="button">🏜️ Nevada/New Mexico</button>
+                </div>
+
+                <div class="hint">Large specialized brushes for realistic mountain ranges.</div>
+            </div>
+
+            <div class="control-group">
+                <h3>Erosion Presets</h3>
+
+                <div class="control-item">
+                    <button id="gentleErosion" class="erosion-preset" type="button">🌧️ Gentle Rain</button>
+                </div>
+
+                <div class="control-item">
+                    <button id="createRiver" class="erosion-preset" type="button">🏞️ Create River</button>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <h3>Custom Erosion</h3>
+
+                <div class="control-item">
+                    <label for="erosionIterations">Iterations</label>
+                    <input type="range" id="erosionIterations" min="10" max="500" value="100" step="10">
+                    <div class="value-display" id="erosionIterationsValue">100</div>
+                </div>
+
+                <div class="control-item">
+                    <label for="rainStrength">Rain Strength</label>
+                    <input type="range" id="rainStrength" min="0.001" max="0.1" value="0.02" step="0.001">
+                    <div class="value-display" id="rainStrengthValue">0.020</div>
+                </div>
+
+                <div class="control-item">
+                    <label for="erosionStrength">Erosion Strength</label>
+                    <input type="range" id="erosionStrength" min="0.1" max="1" value="0.3" step="0.05">
+                    <div class="value-display" id="erosionStrengthValue">0.30</div>
+                </div>
+
+                <div class="control-item">
+                    <label for="thermalRate">Thermal Rate</label>
+                    <input type="range" id="thermalRate" min="0.01" max="0.5" value="0.1" step="0.01">
+                    <div class="value-display" id="thermalRateValue">0.10</div>
+                </div>
+
+                <div class="control-item">
+                    <button id="applyCustomErosion" type="button">Apply Custom Erosion</button>
+                </div>
+
+                <div class="hint">Hydraulic droplets and thermal weathering edit the live heightfield.</div>
+            </div>
+        </aside>
+
+        <section id="export-panel" aria-label="Project files">
+            <h3>Project Files</h3>
+
+            <div class="control-item">
+                <button id="exportHeightmap" type="button">Export Heightmap</button>
+            </div>
+
+            <div class="button-row">
+                <button id="importProject" type="button">Import Project</button>
+                <button id="exportProject" type="button">Export Project</button>
+            </div>
+
+            <input id="importProjectFile" class="file-input" type="file" accept=".json,application/json">
+            <div id="project-status" role="alert" aria-live="polite">JSON projects stay on this device.</div>
+        </section>
+    </div>
+
+    <script type="module" src="./app.js"></script>
+</body>
+</html>

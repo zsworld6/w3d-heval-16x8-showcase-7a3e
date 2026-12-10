@@ -1,0 +1,1072 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Web3DBench 16×8 评测题面与作品展厅</title>
+  <style>
+    :root {
+      --bg: #090d14;
+      --panel: #101623;
+      --panel2: #161f30;
+      --panel3: #1d2940;
+      --border: #25334d;
+      --text: #e6edf8;
+      --muted: #8ea0be;
+      --accent: #58a6ff;
+      --accent-soft: rgba(88, 166, 255, 0.14);
+      --ok: #34d399;
+      --ok-soft: rgba(52, 211, 153, 0.14);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.14);
+      --bad: #f87171;
+      --bad-soft: rgba(248, 113, 113, 0.14);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.15);
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; height: 100%;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Roboto, sans-serif;
+      font-size: 13px; line-height: 1.5;
+    }
+    button, input { font-family: inherit; }
+    a { color: var(--accent); }
+
+    /* Lock Screen */
+    #lockScreen {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 24px; background: radial-gradient(circle at 30% 20%, #14223b 0%, var(--bg) 65%);
+    }
+    .lock-card {
+      max-width: 480px; width: 100%; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 14px; padding: 28px 26px; box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+    }
+    .lock-card h1 { margin: 0 0 8px; font-size: 18px; }
+    .lock-card p { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
+    .lock-row { display: flex; gap: 8px; }
+    .lock-row input {
+      flex: 1; padding: 8px 11px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px;
+    }
+
+    /* App Shell */
+    #appShell { display: none; height: 100vh; flex-direction: column; overflow: hidden; }
+    .topnav {
+      height: 50px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 0 16px; background: var(--panel); border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-title { font-weight: 700; font-size: 14.5px; white-space: nowrap; }
+    .brand-sub { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nav-tabs { display: flex; gap: 6px; }
+    .nav-tab {
+      padding: 6px 12px; border-radius: 8px; border: 1px solid transparent;
+      background: transparent; color: var(--muted); font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .nav-tab:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+    .nav-tab.active { color: #fff; background: var(--accent-soft); border-color: rgba(88,166,255,0.45); }
+    .nav-actions { display: flex; align-items: center; gap: 8px; }
+
+    .btn {
+      padding: 6px 11px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--panel2); color: var(--text); font-size: 12px; font-weight: 600;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+      white-space: nowrap;
+    }
+    .btn:hover { border-color: var(--accent); color: #fff; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #071220; }
+    .btn-primary:hover { background: #7abaff; color: #071220; }
+    .btn-sm { padding: 4px 8px; font-size: 11.5px; border-radius: 6px; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap;
+    }
+    .b-create { background: var(--accent-soft); color: #7ac7ff; border: 1px solid rgba(88,166,255,0.35); }
+    .b-edit { background: var(--purple-soft); color: #cbb6ff; border: 1px solid rgba(167,139,250,0.4); }
+    .b-ok { background: var(--ok-soft); color: var(--ok); border: 1px solid rgba(52,211,153,0.4); }
+    .b-warn { background: var(--warn-soft); color: var(--warn); border: 1px solid rgba(251,191,36,0.4); }
+    .b-bad { background: var(--bad-soft); color: var(--bad); border: 1px solid rgba(248,113,113,0.4); }
+    .b-muted { background: rgba(255,255,255,0.06); color: var(--muted); border: 1px solid var(--border); }
+
+    .view-pane { flex: 1; min-height: 0; display: none; overflow: hidden; }
+    .view-pane.active { display: flex; }
+
+    /* Explorer View */
+    .explorer { width: 100%; display: grid; grid-template-columns: 300px 1fr 390px; height: 100%; overflow: hidden; }
+    .sidebar { display: flex; flex-direction: column; background: var(--panel); border-right: 1px solid var(--border); min-height: 0; }
+    .sb-head { padding: 10px 12px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
+    .sb-head input {
+      width: 100%; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 12px; outline: none;
+    }
+    .sb-head input:focus { border-color: var(--accent); }
+    .pill-row { display: flex; gap: 5px; flex-wrap: wrap; }
+    .pill {
+      padding: 3px 9px; border-radius: 6px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.02); color: var(--muted); font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+    .pill:hover { color: var(--text); border-color: var(--accent); }
+    .pill.active { background: var(--accent-soft); border-color: var(--accent); color: #fff; }
+    .pill.p-edit.active { background: var(--purple-soft); border-color: var(--purple); }
+    .task-list { flex: 1; overflow-y: auto; padding: 8px; }
+    .task-card {
+      display: grid; grid-template-columns: 78px 1fr; gap: 9px; align-items: center;
+      padding: 7px; border-radius: 9px; border: 1px solid transparent; cursor: pointer;
+      margin-bottom: 6px; background: rgba(255,255,255,0.015); transition: 0.12s;
+    }
+    .task-card:hover { background: var(--panel2); border-color: var(--border); }
+    .task-card.active { background: var(--accent-soft); border-color: var(--accent); }
+    .t-thumb {
+      width: 78px; height: 50px; border-radius: 6px; overflow: hidden; background: #05080f;
+      border: 1px solid rgba(255,255,255,0.08); position: relative;
+    }
+    .t-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .t-thumb .t-tag {
+      position: absolute; top: 3px; left: 3px; padding: 0 4px; border-radius: 4px;
+      font-size: 9.5px; font-weight: 800; background: rgba(7,12,20,0.86);
+    }
+    .t-body { min-width: 0; }
+    .t-title {
+      font-size: 12px; font-weight: 600; color: var(--text); line-height: 1.25;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .t-meta { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 10.5px; color: var(--muted); }
+    .spark { display: inline-flex; align-items: flex-end; gap: 1.5px; height: 11px; margin-left: auto; }
+    .spark i { display: block; width: 3px; border-radius: 1px; background: var(--ok); }
+
+    /* Center Stage */
+    .stage-col { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--bg); }
+    .stage-top {
+      padding: 10px 14px; background: var(--panel); border-bottom: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .stage-title-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .stage-title-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .stage-title { font-size: 14.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .stage-slug { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: var(--muted); white-space: nowrap; }
+    .model-strip { display: flex; flex-wrap: wrap; gap: 5px; }
+    .m-btn {
+      display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border-radius: 7px;
+      border: 1px solid var(--border); background: var(--panel2); color: var(--text);
+      font-size: 11.5px; font-weight: 600; cursor: pointer; transition: 0.12s;
+    }
+    .m-btn:hover { border-color: var(--accent); }
+    .m-btn.active { background: rgba(88,166,255,0.2); border-color: var(--accent); box-shadow: 0 0 0 1px rgba(88,166,255,0.35); }
+    .m-score { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 800; font-size: 11px; padding: 0 4px; border-radius: 4px; }
+    .sc-hi { color: var(--ok); background: var(--ok-soft); }
+    .sc-mid { color: #7ac7ff; background: var(--accent-soft); }
+    .sc-low { color: var(--warn); background: var(--warn-soft); }
+    .sc-zero { color: var(--bad); background: var(--bad-soft); }
+
+    .mode-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 6px 14px; background: var(--panel2); border-bottom: 1px solid var(--border);
+    }
+    .mode-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .mode-btn {
+      padding: 4px 10px; border-radius: 6px; border: 1px solid var(--border);
+      background: transparent; color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .mode-btn:hover { color: var(--text); border-color: var(--accent); }
+    .mode-btn.active { background: var(--accent); border-color: var(--accent); color: #061120; }
+
+    .stage-body { flex: 1; min-height: 0; position: relative; overflow: auto; background: #05070c; }
+    .stage-body iframe { width: 100%; height: 100%; border: 0; display: block; background: #000; }
+    .no-app-box {
+      height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 32px; text-align: center; color: var(--muted); gap: 10px;
+    }
+    .stage-foot {
+      padding: 7px 14px; background: var(--panel); border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 11.5px; color: var(--muted);
+    }
+    .stage-foot .sum-txt { flex: 1; min-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
+
+    /* Media & Compare Grids inside stage-body */
+    .media-wrap { padding: 14px; display: flex; flex-direction: column; gap: 16px; }
+    .media-sec-title { font-size: 12.5px; font-weight: 700; color: var(--text); margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
+    .renders-pair { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
+    .ev-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+    .img-card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+      display: flex; flex-direction: column;
+    }
+    .img-card img { width: 100%; height: 220px; object-fit: contain; background: #04060a; cursor: zoom-in; display: block; }
+    .renders-pair .img-card img { height: 300px; }
+    .img-cap { padding: 7px 10px; font-size: 11.5px; color: var(--muted); border-top: 1px solid var(--border); display: flex; justify-content: space-between; }
+
+    .cmp-grid { padding: 14px; display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
+    .cmp-card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+      display: flex; flex-direction: column; transition: 0.12s;
+    }
+    .cmp-card.cur { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(88,166,255,0.4); }
+    .cmp-thumb { position: relative; height: 158px; background: #04060a; cursor: zoom-in; }
+    .cmp-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cmp-thumb .cmp-sc { position: absolute; top: 8px; right: 8px; padding: 2px 8px; border-radius: 999px; font-weight: 800; font-size: 12px; background: rgba(7,12,20,0.88); }
+    .cmp-body { padding: 10px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .cmp-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .cmp-name { font-weight: 700; font-size: 13px; }
+    .cmp-sum { font-size: 11.5px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; flex: 1; }
+    .cmp-acts { display: flex; gap: 6px; margin-top: 4px; }
+
+    /* Right Inspector */
+    .inspector { display: flex; flex-direction: column; background: var(--panel); border-left: 1px solid var(--border); min-height: 0; }
+    .insp-tabs { display: flex; border-bottom: 1px solid var(--border); padding: 6px 8px 0; gap: 4px; background: var(--panel2); }
+    .insp-tab {
+      padding: 7px 11px; border: 1px solid transparent; border-bottom: 0; border-radius: 8px 8px 0 0;
+      background: transparent; color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .insp-tab:hover { color: var(--text); }
+    .insp-tab.active { background: var(--panel); color: #fff; border-color: var(--border); }
+    .insp-body { flex: 1; overflow-y: auto; padding: 13px 14px; }
+    .insp-sec { margin-bottom: 16px; }
+    .insp-h { font-size: 12px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.03em; margin: 0 0 7px; }
+    .prompt-box {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px;
+      font-size: 12.5px; line-height: 1.65; white-space: pre-wrap; color: #dbe6f7;
+    }
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 10px; }
+    .kpi { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px; text-align: center; }
+    .kpi .kv { font-size: 16px; font-weight: 800; }
+    .kpi .kl { font-size: 10.5px; color: var(--muted); }
+    .dim-row { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin-bottom: 7px; }
+    .dim-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    .dim-bar { height: 5px; border-radius: 3px; background: var(--panel3); overflow: hidden; margin-bottom: 5px; }
+    .dim-bar > i { display: block; height: 100%; background: var(--accent); }
+    .dim-reason { font-size: 11.5px; color: var(--muted); }
+    .chk-row { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin-bottom: 6px; }
+    .chk-top { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
+    .chk-id { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; font-size: 11.5px; }
+    .chk-req { font-size: 11.5px; color: #c7d6ee; margin-bottom: 3px; }
+    .chk-rsn { font-size: 11.5px; color: var(--muted); }
+    details.report-det { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+    details.report-det summary { cursor: pointer; font-weight: 600; font-size: 12px; color: var(--text); }
+    details.report-det pre { margin: 8px 0 0; white-space: pre-wrap; font-size: 11.5px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+    /* Matrix & Tasks Full-Scroll Views */
+    .scroll-pane { width: 100%; height: 100%; overflow-y: auto; padding: 18px 22px 48px; }
+    .container { max-width: 1420px; margin: 0 auto; }
+    .banner {
+      background: linear-gradient(135deg, rgba(88,166,255,0.12), rgba(167,139,250,0.08));
+      border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; margin-bottom: 18px;
+    }
+    .banner h2 { margin: 0 0 6px; font-size: 16px; }
+    .banner p { margin: 0; color: var(--muted); font-size: 12.5px; }
+    .tbl-wrap { overflow-x: auto; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 20px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 9px 11px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: var(--panel2); color: var(--muted); font-weight: 700; position: sticky; top: 0; z-index: 2; }
+    tr:last-child td { border-bottom: 0; }
+    .num { text-align: right; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .cell-btn {
+      width: 100%; padding: 5px 6px; border-radius: 6px; border: 1px solid transparent;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 700;
+      cursor: pointer; text-align: center; transition: 0.1s;
+    }
+    .cell-btn:hover { transform: translateY(-1px); border-color: #fff; }
+
+    .catalog-controls { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
+    .catalog-controls input {
+      width: 300px; max-width: 100%; padding: 7px 11px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--panel); color: var(--text);
+    }
+    .cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 14px; }
+    .cat-card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+      display: flex; flex-direction: column;
+    }
+    .cat-top { display: grid; grid-template-columns: 150px 1fr; gap: 12px; padding: 12px; border-bottom: 1px solid var(--border); }
+    .cat-img { width: 150px; height: 96px; border-radius: 8px; overflow: hidden; background: #04060a; cursor: zoom-in; }
+    .cat-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cat-prompt { padding: 12px; font-size: 12px; color: #cfdcf0; line-height: 1.6; max-height: 185px; overflow-y: auto; white-space: pre-wrap; background: rgba(0,0,0,0.18); flex: 1; }
+    .cat-foot { padding: 10px 12px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+
+    /* Lightbox */
+    #lightbox {
+      position: fixed; inset: 0; background: rgba(3, 6, 12, 0.92); z-index: 9999;
+      display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; cursor: zoom-out;
+    }
+    #lightbox img { max-width: 95vw; max-height: 86vh; border-radius: 8px; border: 1px solid var(--border); box-shadow: 0 20px 60px rgba(0,0,0,0.7); }
+    #lbCap { margin-top: 10px; color: var(--text); font-size: 13px; }
+
+    @media (max-width: 1220px) {
+      .explorer { grid-template-columns: 260px 1fr; grid-template-rows: 1fr 42vh; }
+      .sidebar { grid-row: 1 / 3; }
+      .inspector { grid-column: 2; border-left: 0; border-top: 1px solid var(--border); }
+    }
+    @media (max-width: 820px) {
+      .brand-sub { display: none; }
+      .explorer { grid-template-columns: 1fr; grid-template-rows: 220px 52vh auto; overflow-y: auto; }
+      .sidebar { grid-row: auto; border-right: 0; border-bottom: 1px solid var(--border); }
+      .inspector { grid-column: auto; height: 420px; }
+      .renders-pair { grid-template-columns: 1fr; }
+      .cat-grid { grid-template-columns: 1fr; }
+      .cat-top { grid-template-columns: 1fr; }
+      .cat-img { width: 100%; height: 160px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="lockScreen">
+    <div class="lock-card">
+      <h1>🔒 Web3DBench 16×8 评测展厅</h1>
+      <p id="lockMsg">正在校验访问密钥…</p>
+      <div class="lock-row">
+        <input id="manualKey" type="text" placeholder="或粘贴 64 位十六进制密钥 (k=...)" />
+        <button id="unlockBtn" class="btn btn-primary" type="button">解锁</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="appShell">
+    <header class="topnav">
+      <div class="brand">
+        <span class="brand-title">🧊 Web3DBench 16×8 评测展厅</span>
+        <span id="brandSub" class="brand-sub"></span>
+      </div>
+      <nav class="nav-tabs">
+        <button class="nav-tab active" data-view="explorer">🎬 作品与题面</button>
+        <button class="nav-tab" data-view="matrix">📊 总榜 &amp; 16×8 矩阵</button>
+        <button class="nav-tab" data-view="tasks">🧩 16 道题面总览</button>
+      </nav>
+      <div class="nav-actions">
+        <button id="copyLinkBtn" class="btn btn-sm" type="button" title="复制当前题目与模型的直达链接">🔗 复制链接</button>
+      </div>
+    </header>
+
+    <!-- View 1: Interactive Explorer -->
+    <section id="view-explorer" class="view-pane active">
+      <div class="explorer">
+        <aside class="sidebar">
+          <div class="sb-head">
+            <input id="taskSearch" type="search" placeholder="搜题名 / testcase / 题面关键词..." />
+            <div class="pill-row" id="suiteFilters">
+              <button class="pill active" data-suite="all">全部 (16)</button>
+              <button class="pill" data-suite="create">Create (8)</button>
+              <button class="pill p-edit" data-suite="edit">Edit (8)</button>
+            </div>
+          </div>
+          <div id="taskList" class="task-list"></div>
+        </aside>
+
+        <main class="stage-col">
+          <div class="stage-top">
+            <div class="stage-title-row">
+              <div class="stage-title-left">
+                <span id="stSuiteBadge" class="badge"></span>
+                <span id="stTitle" class="stage-title"></span>
+                <span id="stSlug" class="stage-slug"></span>
+              </div>
+              <div style="display:flex;gap:5px;flex-shrink:0;">
+                <button id="prevTaskBtn" class="btn btn-sm" title="上一题 (←)">← 上题</button>
+                <button id="nextTaskBtn" class="btn btn-sm" title="下一题 (→)">下题 →</button>
+              </div>
+            </div>
+            <div id="modelStrip" class="model-strip"></div>
+          </div>
+
+          <div class="mode-bar">
+            <div class="mode-tabs" id="stageModeTabs">
+              <button class="mode-btn active" data-mode="live">🎮 实时 3D 交互</button>
+              <button class="mode-btn" data-mode="media">🖼️ 渲染图 &amp; 判分截图</button>
+              <button class="mode-btn" data-mode="compare">🆚 8 模型同题横评</button>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button id="reload3dBtn" class="btn btn-sm" title="重载 3D 场景">↻ 重载</button>
+              <a id="fullscreenBtn" class="btn btn-sm btn-primary" target="_blank" rel="noopener">↗ 全屏打开 3D</a>
+            </div>
+          </div>
+
+          <div id="stageBody" class="stage-body"></div>
+          <div id="stageFoot" class="stage-foot"></div>
+        </main>
+
+        <aside class="inspector">
+          <div class="insp-tabs" id="inspTabs">
+            <button class="insp-tab active" data-itab="prompt">📋 题面</button>
+            <button class="insp-tab" data-itab="judge">⚖️ 判分详情</button>
+            <button class="insp-tab" data-itab="rubric">📐 评分细则</button>
+          </div>
+          <div id="inspBody" class="insp-body"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- View 2: Leaderboard & 16x8 Matrix -->
+    <section id="view-matrix" class="view-pane">
+      <div class="scroll-pane"><div id="matrixRoot" class="container"></div></div>
+    </section>
+
+    <!-- View 3: 16 Tasks Catalog -->
+    <section id="view-tasks" class="view-pane">
+      <div class="scroll-pane"><div id="tasksRoot" class="container"></div></div>
+    </section>
+  </div>
+
+  <div id="lightbox">
+    <img id="lbImg" src="" alt="" />
+    <div id="lbCap"></div>
+  </div>
+
+  <script>
+    const $ = (s, root = document) => root.querySelector(s);
+    const $$ = (s, root = document) => Array.from(root.querySelectorAll(s));
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+    let DATA = null;
+    let ACTIVE_KEY = '';
+    let curView = 'explorer';
+    let curSuite = 'all';
+    let curSearch = '';
+    let curTid = '';
+    let curModel = '';
+    let curStageMode = 'live';
+    let curInspTab = 'prompt';
+    let catSuite = 'all';
+    let catSearch = '';
+
+    function scoreCls(sc) {
+      if (sc >= 90) return 'sc-hi';
+      if (sc >= 75) return 'sc-mid';
+      if (sc > 0) return 'sc-low';
+      return 'sc-zero';
+    }
+    function scoreBg(sc) {
+      if (sc >= 95) return 'background:rgba(52,211,153,0.26);color:#6ee7b7;';
+      if (sc >= 85) return 'background:rgba(52,211,153,0.15);color:#34d399;';
+      if (sc >= 75) return 'background:rgba(88,166,255,0.18);color:#7ac7ff;';
+      if (sc >= 50) return 'background:rgba(251,191,36,0.18);color:#fbbf24;';
+      return 'background:rgba(248,113,113,0.22);color:#fca5a5;';
+    }
+    function statusBadge(st, label) {
+      const cls = st === 'PASS' ? 'b-ok' : (st === 'FAIL' ? 'b-bad' : 'b-warn');
+      return `<span class="badge ${cls}">${esc(label)}: ${esc(st || 'N/A')}</span>`;
+    }
+
+    function hexToBytes(hex) {
+      const out = new Uint8Array(hex.length / 2);
+      for (let i = 0; i < out.length; i++) out[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+      return out;
+    }
+    function b64ToBytes(b64) {
+      const bin = atob(b64);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+    async function decryptPayload(keyHex) {
+      const resp = await fetch('./data/payload.enc.json', { cache: 'no-store' });
+      if (!resp.ok) throw new Error('拉取加密数据失败: HTTP ' + resp.status);
+      const enc = await resp.json();
+      const ck = await crypto.subtle.importKey('raw', hexToBytes(keyHex), { name: 'AES-GCM' }, false, ['decrypt']);
+      const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ToBytes(enc.iv) }, ck, b64ToBytes(enc.ct));
+      return JSON.parse(new TextDecoder().decode(pt));
+    }
+
+    function syncHash() {
+      if (!ACTIVE_KEY) return;
+      const parts = [`k=${ACTIVE_KEY}`];
+      if (curView !== 'explorer') parts.push(`v=${curView}`);
+      if (curTid) parts.push(`t=${curTid}`);
+      if (curModel) parts.push(`m=${curModel}`);
+      if (curStageMode !== 'live') parts.push(`mode=${curStageMode}`);
+      history.replaceState(null, '', '#' + parts.join('&'));
+    }
+
+    function parseHash() {
+      const h = (location.hash || '').replace(/^#/, '');
+      const params = {};
+      h.split('&').forEach(kv => {
+        const i = kv.indexOf('=');
+        if (i > 0) params[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1));
+      });
+      return params;
+    }
+
+    function getFilteredTasks() {
+      const q = curSearch.trim().toLowerCase();
+      return DATA.tasks.filter(t => {
+        if (curSuite !== 'all' && t.suite_short !== curSuite) return false;
+        if (q) {
+          const hay = (t.display_name + ' ' + t.testcase + ' ' + t.tid + ' ' + t.instruction).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function getRun(tid, mtag) {
+      return (DATA.runs[tid] && DATA.runs[tid][mtag]) || null;
+    }
+    function getTask(tid) {
+      return DATA.tasks.find(t => t.tid === tid) || DATA.tasks[0];
+    }
+    function getModel(mtag) {
+      return DATA.models.find(m => m.tag === mtag) || DATA.models[0];
+    }
+
+    function renderSidebar() {
+      const listEl = $('#taskList');
+      const items = getFilteredTasks();
+      if (!items.length) {
+        listEl.innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted);">无匹配题目</div>';
+        return;
+      }
+      listEl.innerHTML = items.map(t => {
+        const scores = DATA.models.map(m => (getRun(t.tid, m.tag)?.score ?? 0));
+        const avg = scores.reduce((a, b) => a + b, 0) / scores.length;
+        const passN = DATA.models.filter(m => getRun(t.tid, m.tag)?.full_task_pass).length;
+        const bars = scores.map(sc => {
+          const h = Math.max(2, Math.round(sc / 100 * 11));
+          const col = sc >= 90 ? '#34d399' : (sc >= 75 ? '#58a6ff' : (sc > 0 ? '#fbbf24' : '#f87171'));
+          return `<i style="height:${h}px;background:${col};"></i>`;
+        }).join('');
+        const tagColor = t.suite_short === 'create' ? '#7ac7ff' : '#cbb6ff';
+        const active = t.tid === curTid ? ' active' : '';
+        return `
+          <div class="task-card${active}" data-tid="${t.tid}">
+            <div class="t-thumb">
+              ${t.cover_thumb ? `<img src="${esc(t.cover_thumb)}" alt="" loading="lazy" />` : ''}
+              <span class="t-tag" style="color:${tagColor};">${t.suite_short === 'create' ? 'C' : 'E'}</span>
+            </div>
+            <div class="t-body">
+              <div class="t-title">${esc(t.display_name)}</div>
+              <div class="t-meta">
+                <span>均 ${avg.toFixed(1)}</span>
+                <span>过 ${passN}/8</span>
+                <span class="spark" title="8模型得分条">${bars}</span>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+
+      $$('.task-card', listEl).forEach(el => {
+        el.onclick = () => selectTaskModel(el.dataset.tid, curModel);
+      });
+    }
+
+    function renderModelStrip() {
+      const strip = $('#modelStrip');
+      strip.innerHTML = DATA.models.map((m, idx) => {
+        const r = getRun(curTid, m.tag);
+        const sc = r ? r.score : 0;
+        const chk = r?.full_task_pass ? '✓' : '';
+        const active = m.tag === curModel ? ' active' : '';
+        return `
+          <button class="m-btn${active}" data-m="${m.tag}" title="快捷键 ${idx + 1} · ${esc(m.name)}">
+            <span>${esc(m.short)}</span>
+            <span class="m-score ${scoreCls(sc)}">${sc.toFixed(1).replace(/\.0$/, '')}${chk}</span>
+          </button>`;
+      }).join('');
+      $$('.m-btn', strip).forEach(btn => {
+        btn.onclick = () => selectTaskModel(curTid, btn.dataset.m);
+      });
+    }
+
+    function renderStage() {
+      const task = getTask(curTid);
+      const model = getModel(curModel);
+      const run = getRun(curTid, curModel);
+
+      $('#stSuiteBadge').className = 'badge ' + (task.suite_short === 'create' ? 'b-create' : 'b-edit');
+      $('#stSuiteBadge').textContent = task.suite_short === 'create' ? 'Create 创作题' : 'Edit 修改题';
+      $('#stTitle').textContent = task.display_name;
+      $('#stSlug').textContent = `${task.testcase} · ${task.tid}`;
+
+      const fsBtn = $('#fullscreenBtn');
+      const rlBtn = $('#reload3dBtn');
+      if (run?.app_url) {
+        fsBtn.href = run.app_url;
+        fsBtn.style.display = 'inline-flex';
+        rlBtn.style.display = curStageMode === 'live' ? 'inline-flex' : 'none';
+      } else {
+        fsBtn.style.display = 'none';
+        rlBtn.style.display = 'none';
+      }
+
+      $$('#stageModeTabs .mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === curStageMode));
+
+      const body = $('#stageBody');
+      if (curStageMode === 'live') {
+        if (run?.app_url) {
+          body.innerHTML = `<iframe id="liveFrame" src="${esc(run.app_url)}" sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-forms allow-downloads"></iframe>`;
+        } else {
+          body.innerHTML = `
+            <div class="no-app-box">
+              <div style="font-size:32px;">⚠️</div>
+              <div style="font-size:15px;font-weight:700;color:var(--text);">${esc(model.name)} 未产出可运行的 index.html</div>
+              <div>${esc(run?.summary || '该模型在此题运行超时或页面构建失败（0 分）。请切换上方其他模型按钮，或查看右侧「判分详情」。')}</div>
+            </div>`;
+        }
+      } else if (curStageMode === 'media') {
+        const desk = run?.desktop_img
+          ? `<div class="img-card"><img src="${esc(run.desktop_img)}" data-zoom="${esc(run.desktop_img)}" data-cap="${esc(model.name + ' · ' + task.display_name + ' · Desktop 1440×900')}" /><div class="img-cap"><span>Desktop 渲染 (1440×900)</span><span>点击放大</span></div></div>`
+          : `<div class="img-card"><div class="no-app-box">无 Desktop 渲染图</div></div>`;
+        const mob = run?.mobile_img
+          ? `<div class="img-card"><img src="${esc(run.mobile_img)}" data-zoom="${esc(run.mobile_img)}" data-cap="${esc(model.name + ' · ' + task.display_name + ' · Mobile 390×844')}" /><div class="img-cap"><span>Mobile 渲染 (390×844)</span><span>点击放大</span></div></div>`
+          : `<div class="img-card"><div class="no-app-box">无 Mobile 渲染图</div></div>`;
+        const evs = (run?.evidence_imgs || []).map((ev, i) => `
+          <div class="img-card">
+            <img src="${esc(ev.src)}" loading="lazy" data-zoom="${esc(ev.src)}" data-cap="${esc(model.name + ' · 裁判截图 #' + (i + 1) + ' · ' + ev.label)}" />
+            <div class="img-cap"><span>${esc(ev.label)}</span><span>#${i + 1}</span></div>
+          </div>`).join('');
+        body.innerHTML = `
+          <div class="media-wrap">
+            <div>
+              <h3 class="media-sec-title">🖥️ 初始渲染图（Desktop &amp; Mobile）</h3>
+              <div class="renders-pair">${desk}${mob}</div>
+            </div>
+            <div>
+              <h3 class="media-sec-title">📸 VLM 裁判 Playwright 交互实测证据图（抽样 ${run?.evidence_imgs?.length || 0} 张）</h3>
+              ${evs ? `<div class="ev-grid">${evs}</div>` : '<div style="color:var(--muted);">无裁判实测截图</div>'}
+            </div>
+          </div>`;
+      } else {
+        // compare all 8 models side-by-side
+        const cards = DATA.models.map(m => {
+          const r = getRun(curTid, m.tag);
+          const sc = r ? r.score : 0;
+          const isCur = m.tag === curModel ? ' cur' : '';
+          const thumb = r?.thumb_img || r?.desktop_img || '';
+          const zoomSrc = r?.desktop_img || thumb;
+          return `
+            <div class="cmp-card${isCur}">
+              <div class="cmp-thumb" ${zoomSrc ? `data-zoom="${esc(zoomSrc)}" data-cap="${esc(m.name + ' · ' + task.display_name + ' (' + sc + '分)')}"` : ''}>
+                ${thumb ? `<img src="${esc(thumb)}" alt="" loading="lazy" />` : '<div class="no-app-box" style="padding:12px;">无渲染图</div>'}
+                <span class="cmp-sc ${scoreCls(sc)}">${sc.toFixed(1).replace(/\.0$/, '')}${r?.full_task_pass ? '✓' : ''}</span>
+              </div>
+              <div class="cmp-body">
+                <div class="cmp-head">
+                  <span class="cmp-name">${esc(m.name)}</span>
+                  <span style="display:flex;gap:3px;">
+                    <span class="badge ${r?.runtime_status === 'PASS' ? 'b-ok' : 'b-bad'}" title="Runtime">R</span>
+                    <span class="badge ${r?.scene_status === 'PASS' ? 'b-ok' : 'b-bad'}" title="3D Scene">S</span>
+                    <span class="badge ${r?.must_status === 'PASS' ? 'b-ok' : 'b-warn'}" title="Must Assertions">M</span>
+                  </span>
+                </div>
+                <div class="cmp-sum">${esc(r?.summary || '无摘要')}</div>
+                <div class="cmp-acts">
+                  <button class="btn btn-sm btn-primary cmp-go-3d" data-m="${m.tag}" ${r?.app_url ? '' : 'disabled'}>🎮 进 3D</button>
+                  <button class="btn btn-sm cmp-go-jdg" data-m="${m.tag}">⚖️ 看判分</button>
+                  ${r?.app_url ? `<a class="btn btn-sm" href="${esc(r.app_url)}" target="_blank" rel="noopener">↗</a>` : ''}
+                </div>
+              </div>
+            </div>`;
+        }).join('');
+        body.innerHTML = `<div class="cmp-grid">${cards}</div>`;
+        $$('.cmp-go-3d', body).forEach(b => {
+          b.onclick = () => { curStageMode = 'live'; selectTaskModel(curTid, b.dataset.m); };
+        });
+        $$('.cmp-go-jdg', body).forEach(b => {
+          b.onclick = () => { curInspTab = 'judge'; curStageMode = 'media'; selectTaskModel(curTid, b.dataset.m); };
+        });
+      }
+
+      // Footer bar
+      const u = run?.usage || {};
+      const inM = ((u.input_tokens || 0) / 1e6).toFixed(2);
+      const outK = ((u.output_tokens || 0) / 1e3).toFixed(1);
+      $('#stageFoot').innerHTML = `
+        <span class="badge ${scoreCls(run?.score ?? 0)}">${esc(model.short)}: ${(run?.score ?? 0).toFixed(1).replace(/\.0$/, '')}${run?.full_task_pass ? '✓' : ''}</span>
+        ${statusBadge(run?.runtime_status, 'Runtime')}
+        ${statusBadge(run?.scene_status, '3D')}
+        ${statusBadge(run?.must_status, 'Must')}
+        <span class="badge b-muted">Tokens ${inM}M / ${outK}K</span>
+        <span class="sum-txt" title="${esc(run?.summary || '')}">${esc(run?.summary || '')}</span>`;
+    }
+
+    function renderInspector() {
+      $$('#inspTabs .insp-tab').forEach(b => b.classList.toggle('active', b.dataset.itab === curInspTab));
+      const task = getTask(curTid);
+      const model = getModel(curModel);
+      const run = getRun(curTid, curModel);
+      const box = $('#inspBody');
+
+      if (curInspTab === 'prompt') {
+        const musts = (task.must_assertions || []).map(x => `<span class="badge b-warn">${esc(x)}</span>`).join(' ');
+        box.innerHTML = `
+          <div class="insp-sec">
+            <div class="insp-h">题目信息</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+              <span class="badge ${task.suite_short === 'create' ? 'b-create' : 'b-edit'}">${esc(task.suite)}</span>
+              ${task.variation ? `<span class="badge b-muted">variation: ${esc(task.variation)}</span>` : ''}
+              ${task.task_type ? `<span class="badge b-muted">type: ${esc(task.task_type)}</span>` : ''}
+              <span class="badge b-muted">id: ${esc(task.tid)}</span>
+            </div>
+            <div style="font-size:12px;color:var(--muted);">
+              ${task.suite_short === 'edit'
+                ? '💡 这是一道 <b>Edit 修改题</b>：模型从给定的开源 Three.js 工程起步，在保留原功能的前提下按题面新增/修复交互与能力。'
+                : '💡 这是一道 <b>Create 创作题</b>：模型从空白工作区出发，纯代码编写独立的 Three.js 3D 交互应用。'}
+            </div>
+          </div>
+          <div class="insp-sec">
+            <div class="insp-h">完整题面（instruct.md）</div>
+            <div class="prompt-box">${esc(task.instruction)}</div>
+          </div>
+          <div class="insp-sec">
+            <div class="insp-h">必过硬断言（must_assertions · ${task.must_assertions.length} 项）</div>
+            <div style="display:flex;flex-wrap:wrap;gap:5px;">${musts || '<span style="color:var(--muted);">无</span>'}</div>
+          </div>`;
+      } else if (curInspTab === 'judge') {
+        const sc = run?.score ?? 0;
+        const qual = run?.quality || {};
+        const dimNames = [
+          ['instruction', '指令完成度 Instruction'],
+          ['spatial', '3D 空间结构 Spatial'],
+          ['interaction', '交互响应 Interaction'],
+          ['visual', '视觉审美 Visual'],
+          ['stability', '稳定性 Stability'],
+        ];
+        const dimsHtml = dimNames.map(([k, label]) => {
+          const d = qual[k];
+          if (!d) return '';
+          const s = Number(d.score ?? 0);
+          const pct = Math.min(100, Math.max(0, s / 4 * 100));
+          const col = s >= 4 ? '#34d399' : (s >= 3 ? '#58a6ff' : (s >= 2 ? '#fbbf24' : '#f87171'));
+          return `
+            <div class="dim-row">
+              <div class="dim-top">
+                <strong style="font-size:12px;">${label}</strong>
+                <span class="badge" style="color:${col};border:1px solid ${col}55;background:${col}1f;">${s} / 4</span>
+              </div>
+              <div class="dim-bar"><i style="width:${pct}%;background:${col};"></i></div>
+              <div class="dim-reason">${esc(d.reason || '')}</div>
+            </div>`;
+        }).join('');
+
+        const critMap = {};
+        (task.criteria || []).forEach(c => { critMap[c.id] = c.requirement; });
+        const checksHtml = (run?.checks || []).map(c => {
+          const isMust = (task.must_assertions || []).includes(c.id);
+          const badge = c.status === 'PASS' ? 'b-ok' : (c.status === 'FAIL' ? 'b-bad' : 'b-warn');
+          return `
+            <div class="chk-row">
+              <div class="chk-top">
+                <span class="chk-id">${esc(c.id)}</span>
+                <span class="badge ${badge}">${esc(c.status)}</span>
+                ${isMust ? '<span class="badge b-warn">MUST</span>' : ''}
+              </div>
+              ${critMap[c.id] ? `<div class="chk-req">${esc(critMap[c.id])}</div>` : ''}
+              <div class="chk-rsn">${esc(c.reason || '')}</div>
+            </div>`;
+        }).join('');
+
+        const lims = (run?.limitations || []).map(x => `<li>${esc(x)}</li>`).join('');
+        box.innerHTML = `
+          <div class="insp-sec">
+            <div class="insp-h">${esc(model.name)} · 判分总览</div>
+            <div class="kpi-grid">
+              <div class="kpi"><div class="kv ${scoreCls(sc)}">${sc.toFixed(1).replace(/\.0$/, '')}</div><div class="kl">Q_vlm 总分</div></div>
+              <div class="kpi"><div class="kv" style="color:${run?.full_task_pass ? 'var(--ok)' : 'var(--warn)'};">${run?.full_task_pass ? 'PASS ✓' : 'FAIL'}</div><div class="kl">Full Task Pass</div></div>
+              <div class="kpi"><div class="kv">${run?.browser_calls ?? 0}</div><div class="kl">裁判浏览器步数</div></div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;">
+              ${statusBadge(run?.runtime_status, 'Runtime')}
+              ${statusBadge(run?.scene_status, 'Scene')}
+              ${statusBadge(run?.must_status, 'Must')}
+            </div>
+            ${run?.summary ? `<div class="prompt-box" style="margin-bottom:8px;">${esc(run.summary)}</div>` : ''}
+            ${run?.runtime_reason ? `<div style="font-size:11.5px;color:var(--muted);margin-bottom:4px;"><b>Runtime:</b> ${esc(run.runtime_reason)}</div>` : ''}
+            ${run?.scene_reason ? `<div style="font-size:11.5px;color:var(--muted);"><b>3D Scene:</b> ${esc(run.scene_reason)}</div>` : ''}
+          </div>
+          ${dimsHtml ? `<div class="insp-sec"><div class="insp-h">5 维质量打分（0–4）</div>${dimsHtml}</div>` : ''}
+          ${checksHtml ? `<div class="insp-sec"><div class="insp-h">逐项检查明细（${(run?.checks || []).length} 项）</div>${checksHtml}</div>` : ''}
+          ${lims ? `<div class="insp-sec"><div class="insp-h">裁判备注的不足 / Limitations</div><ul style="margin:0;padding-left:18px;color:var(--muted);font-size:11.5px;">${lims}</ul></div>` : ''}
+          ${run?.worker_report ? `<div class="insp-sec"><details class="report-det"><summary>📝 展开 Worker 自述报告 (REPORT.md)</summary><pre>${esc(run.worker_report)}</pre></details></div>` : ''}`;
+      } else {
+        const mustSet = new Set(task.must_assertions || []);
+        const rows = (task.criteria || []).map(c => `
+          <div class="chk-row">
+            <div class="chk-top">
+              <span class="chk-id">${esc(c.id)}</span>
+              ${mustSet.has(c.id) ? '<span class="badge b-warn">MUST 必过</span>' : ''}
+              ${c.dimension ? `<span class="badge b-muted">${esc(c.dimension)}</span>` : ''}
+            </div>
+            <div class="chk-req"><b>要求：</b>${esc(c.requirement)}</div>
+            ${c.action ? `<div class="chk-rsn"><b>测试动作：</b>${esc(c.action)}</div>` : ''}
+            ${c.expected ? `<div class="chk-rsn"><b>预期结果：</b>${esc(c.expected)}</div>` : ''}
+          </div>`).join('');
+        box.innerHTML = `
+          <div class="insp-sec">
+            <div class="insp-h">Rubric 评分细则（${(task.criteria || []).length} 条）</div>
+            <div style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">
+              裁判（DeepSeek V4.1 Flash 1017）用 Playwright 实测页面后，按下列标准逐条验真并打 5 维质量分（Q_vlm）。带 <b>MUST</b> 的断言全部通过且 Runtime + 3D Scene 均 PASS 才计入 <code>full_task_pass ✓</code>。
+            </div>
+            ${rows}
+          </div>`;
+      }
+    }
+
+    function selectTaskModel(tid, mtag) {
+      curTid = tid || DATA.tasks[0].tid;
+      curModel = mtag || DATA.models[0].tag;
+      renderSidebar();
+      renderModelStrip();
+      renderStage();
+      renderInspector();
+      syncHash();
+      const activeCard = $(`.task-card[data-tid="${curTid}"]`);
+      if (activeCard) activeCard.scrollIntoView({ block: 'nearest' });
+    }
+
+    function renderMatrixView() {
+      const lbRows = DATA.models.map((m, i) => `
+        <tr>
+          <td><strong>#${i + 1}</strong></td>
+          <td><strong>${esc(m.name)}</strong>${m.note ? `<div style="font-size:11px;color:var(--muted);margin-top:2px;">${esc(m.note)}</div>` : ''}</td>
+          <td class="num"><strong style="font-size:14px;color:var(--ok);">${m.avg_all.toFixed(1)}</strong></td>
+          <td class="num">${m.full_pass} / 16</td>
+          <td class="num">${m.avg_create.toFixed(1)}</td>
+          <td class="num">${m.avg_edit.toFixed(1)}</td>
+          <td class="num">${m.in_m.toFixed(1)}M / ${m.out_m.toFixed(2)}M</td>
+          <td class="num">${esc(m.est_cost)}</td>
+        </tr>`).join('');
+
+      const mHeaders = DATA.models.map(m => `<th style="text-align:center;">${esc(m.short)}</th>`).join('');
+      const matRows = DATA.tasks.map(t => {
+        const cells = DATA.models.map(m => {
+          const r = getRun(t.tid, m.tag);
+          const sc = r ? r.score : 0;
+          const lbl = sc.toFixed(1).replace(/\.0$/, '') + (r?.full_task_pass ? '✓' : '');
+          return `<td style="padding:5px;"><button class="cell-btn" style="${scoreBg(sc)}" data-tid="${t.tid}" data-m="${m.tag}" title="点击查看 ${esc(m.name)} 的 ${esc(t.display_name)} 作品">${lbl}</button></td>`;
+        }).join('');
+        const avg = DATA.models.reduce((s, m) => s + (getRun(t.tid, m.tag)?.score ?? 0), 0) / DATA.models.length;
+        return `
+          <tr>
+            <td>
+              <span class="badge ${t.suite_short === 'create' ? 'b-create' : 'b-edit'}" style="margin-right:6px;">${t.suite_short === 'create' ? 'C' : 'E'}</span>
+              <strong>${esc(t.display_name)}</strong>
+              <span style="color:var(--muted);font-size:11px;margin-left:5px;">${esc(t.testcase)}</span>
+            </td>
+            <td class="num" style="color:var(--muted);">${avg.toFixed(1)}</td>
+            ${cells}
+          </tr>`;
+      }).join('');
+
+      $('#matrixRoot').innerHTML = `
+        <div class="banner">
+          <h2>📊 Web3DBench 16 题（8 Create + 8 Edit）× 8 模型评测总榜</h2>
+          <p>
+            基于 Opt <code>ruihang-dev</code> + UAE <code>v1.7.4.dev7</code> 在 h170 实测；裁判统一为 <code>deepseek/deepseek-v4.1-flash-1017</code>（Playwright 真实打开 3D 网页做多视角与交互核验）。
+            点击下方 16×8 矩阵中<strong>任意得分格子</strong>，可直接跳入该题×该模型的实时 3D 交互页面与判分详情。
+            <br/>⏳ 待测 7 模型通道现状：GPT×4（Ginit 503）、Claude Fable 5.2（Ginit 404）、Gemini 4 Neon/Carbon（h170 Docker 容器网络不可达 Google）。
+          </p>
+        </div>
+
+        <h3 style="margin:0 0 10px;font-size:14px;">🏆 8 模型综合排名</h3>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>排名</th><th>模型</th><th class="num">16 题均分</th><th class="num">Full Pass</th>
+                <th class="num">Create (8)</th><th class="num">Edit (8)</th><th class="num">Worker Tokens (入/出)</th><th class="num">估算费用</th>
+              </tr>
+            </thead>
+            <tbody>${lbRows}</tbody>
+          </table>
+        </div>
+
+        <h3 style="margin:0 0 10px;font-size:14px;">🔥 16×8 逐题得分热力图（点击任意格直达 3D 作品）</h3>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr><th>题目（C=创作 / E=修改）</th><th class="num">题均</th>${mHeaders}</tr>
+            </thead>
+            <tbody>${matRows}</tbody>
+          </table>
+        </div>`;
+
+      $$('.cell-btn', $('#matrixRoot')).forEach(btn => {
+        btn.onclick = () => {
+          curStageMode = 'live';
+          switchView('explorer');
+          selectTaskModel(btn.dataset.tid, btn.dataset.m);
+        };
+      });
+    }
+
+    function renderTasksCatalog() {
+      const q = catSearch.trim().toLowerCase();
+      const list = DATA.tasks.filter(t => {
+        if (catSuite !== 'all' && t.suite_short !== catSuite) return false;
+        if (q && !(t.display_name + ' ' + t.testcase + ' ' + t.instruction).toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const cards = list.map((t, idx) => {
+        const runs = DATA.models.map(m => ({ m, r: getRun(t.tid, m.tag) }));
+        const avg = runs.reduce((a, x) => a + (x.r?.score ?? 0), 0) / runs.length;
+        const passN = runs.filter(x => x.r?.full_task_pass).length;
+        const best = runs.slice().sort((a, b) => (b.r?.score ?? 0) - (a.r?.score ?? 0))[0];
+        return `
+          <article class="cat-card">
+            <div class="cat-top">
+              <div class="cat-img" ${t.cover_full ? `data-zoom="${esc(t.cover_full)}" data-cap="${esc(t.display_name + ' · 代表作品 (' + best.m.name + ')')}"` : ''}>
+                ${t.cover_thumb ? `<img src="${esc(t.cover_thumb)}" alt="" loading="lazy" />` : ''}
+              </div>
+              <div style="min-width:0;">
+                <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:5px;">
+                  <span class="badge ${t.suite_short === 'create' ? 'b-create' : 'b-edit'}">${t.suite_short === 'create' ? 'Create 创作题' : 'Edit 修改题'}</span>
+                  <span class="badge b-muted">#${String(idx + 1).padStart(2, '0')} · ${esc(t.tid)}</span>
+                  <span class="badge b-ok">均分 ${avg.toFixed(1)} · Pass ${passN}/8</span>
+                </div>
+                <div style="font-size:14px;font-weight:700;margin-bottom:3px;">${esc(t.display_name)}</div>
+                <div style="font-family:ui-monospace,monospace;font-size:11px;color:var(--muted);">${esc(t.testcase)} · ${t.criteria.length} 条评分标准 (${t.must_assertions.length} 项 MUST)</div>
+                <div style="font-size:11.5px;color:var(--muted);margin-top:4px;">最高分：<b>${esc(best.m.name)}</b> (${best.r?.score ?? 0}${best.r?.full_task_pass ? '✓' : ''})</div>
+              </div>
+            </div>
+            <div class="cat-prompt">${esc(t.instruction)}</div>
+            <div class="cat-foot">
+              <span style="font-size:11.5px;color:var(--muted);">MUST: ${esc(t.must_assertions.join(', '))}</span>
+              <div style="display:flex;gap:6px;">
+                <button class="btn btn-sm btn-primary cat-go-3d" data-tid="${t.tid}" data-m="${best.m.tag}">🎮 试玩最高分 3D</button>
+                <button class="btn btn-sm cat-go-cmp" data-tid="${t.tid}">🆚 8 模型横评</button>
+              </div>
+            </div>
+          </article>`;
+      }).join('');
+
+      $('#tasksRoot').innerHTML = `
+        <div class="banner">
+          <h2>🧩 Web3DBench 16 道测评题面总览（8 Create + 8 Edit）</h2>
+          <p>每张卡片展示了原始题面（<code>instruct.md</code>）、必过断言数量、8 模型均分与代表截图。点击右下角可直接进入实时 3D 交互或 8 模型同题并排横评。</p>
+        </div>
+        <div class="catalog-controls">
+          <input id="catSearchInput" type="search" value="${esc(catSearch)}" placeholder="筛选题面关键词..." />
+          <div class="pill-row">
+            <button class="pill ${catSuite === 'all' ? 'active' : ''}" data-cs="all">全部 (16)</button>
+            <button class="pill ${catSuite === 'create' ? 'active' : ''}" data-cs="create">Create 创作题 (8)</button>
+            <button class="pill p-edit ${catSuite === 'edit' ? 'active' : ''}" data-cs="edit">Edit 修改题 (8)</button>
+          </div>
+        </div>
+        <div class="cat-grid">${cards}</div>`;
+
+      const inp = $('#catSearchInput');
+      if (inp) {
+        inp.oninput = () => { catSearch = inp.value; renderTasksCatalog(); };
+      }
+      $$('[data-cs]', $('#tasksRoot')).forEach(b => {
+        b.onclick = () => { catSuite = b.dataset.cs; renderTasksCatalog(); };
+      });
+      $$('.cat-go-3d', $('#tasksRoot')).forEach(b => {
+        b.onclick = () => { curStageMode = 'live'; switchView('explorer'); selectTaskModel(b.dataset.tid, b.dataset.m); };
+      });
+      $$('.cat-go-cmp', $('#tasksRoot')).forEach(b => {
+        b.onclick = () => { curStageMode = 'compare'; switchView('explorer'); selectTaskModel(b.dataset.tid, curModel); };
+      });
+    }
+
+    function switchView(v) {
+      curView = v;
+      $$('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+      $$('.view-pane').forEach(p => p.classList.toggle('active', p.id === 'view-' + v));
+      if (v === 'matrix') renderMatrixView();
+      if (v === 'tasks') renderTasksCatalog();
+      syncHash();
+    }
+
+    function bindEvents() {
+      $$('.nav-tab').forEach(b => b.onclick = () => switchView(b.dataset.view));
+      $('#taskSearch').oninput = (e) => { curSearch = e.target.value; renderSidebar(); };
+      $$('#suiteFilters .pill').forEach(b => {
+        b.onclick = () => {
+          curSuite = b.dataset.suite;
+          $$('#suiteFilters .pill').forEach(x => x.classList.toggle('active', x === b));
+          renderSidebar();
+        };
+      });
+      $$('#stageModeTabs .mode-btn').forEach(b => {
+        b.onclick = () => { curStageMode = b.dataset.mode; renderStage(); syncHash(); };
+      });
+      $$('#inspTabs .insp-tab').forEach(b => {
+        b.onclick = () => { curInspTab = b.dataset.itab; renderInspector(); };
+      });
+      $('#reload3dBtn').onclick = () => {
+        const f = $('#liveFrame');
+        if (f) f.src = f.src;
+      };
+      const stepTask = (delta) => {
+        const list = getFilteredTasks();
+        if (!list.length) return;
+        const idx = list.findIndex(t => t.tid === curTid);
+        const next = list[((idx < 0 ? 0 : idx) + delta + list.length) % list.length];
+        selectTaskModel(next.tid, curModel);
+      };
+      $('#prevTaskBtn').onclick = () => stepTask(-1);
+      $('#nextTaskBtn').onclick = () => stepTask(1);
+      $('#copyLinkBtn').onclick = async () => {
+        syncHash();
+        try {
+          await navigator.clipboard.writeText(location.href);
+          $('#copyLinkBtn').textContent = '✅ 已复制';
+          setTimeout(() => { $('#copyLinkBtn').textContent = '🔗 复制链接'; }, 1500);
+        } catch {
+          prompt('请复制当前链接：', location.href);
+        }
+      };
+
+      window.addEventListener('keydown', (e) => {
+        if (!DATA || ['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
+        if (e.key === 'Escape') { $('#lightbox').style.display = 'none'; return; }
+        if (curView !== 'explorer') return;
+        if (e.key === 'ArrowLeft') stepTask(-1);
+        else if (e.key === 'ArrowRight') stepTask(1);
+        else if (e.key >= '1' && e.key <= '8') {
+          const m = DATA.models[Number(e.key) - 1];
+          if (m) selectTaskModel(curTid, m.tag);
+        }
+      });
+
+      document.addEventListener('click', (e) => {
+        const z = e.target.closest('[data-zoom]');
+        if (z) {
+          $('#lbImg').src = z.dataset.zoom;
+          $('#lbCap').textContent = z.dataset.cap || '';
+          $('#lightbox').style.display = 'flex';
+        }
+      });
+      $('#lightbox').onclick = () => { $('#lightbox').style.display = 'none'; };
+    }
+
+    async function bootWithKey(keyHex) {
+      const clean = String(keyHex || '').trim().replace(/^#?k=/, '');
+      if (!/^[0-9a-fA-F]{64}$/.test(clean)) {
+        $('#lockMsg').textContent = '请使用飞书群内带 #k=<64位密钥> 的完整链接访问，或在下方粘贴密钥。';
+        return;
+      }
+      $('#lockMsg').textContent = '正在本地解密 16×8 评测数据…';
+      try {
+        DATA = await decryptPayload(clean);
+        ACTIVE_KEY = clean;
+        $('#lockScreen').style.display = 'none';
+        $('#appShell').style.display = 'flex';
+        $('#brandSub').textContent = `${DATA.meta.tasks_count} 题 × ${DATA.meta.models_count} 模型 · Judge: ${DATA.meta.judge}`;
+        bindEvents();
+        const params = parseHash();
+        curTid = (params.t && DATA.tasks.some(t => t.tid === params.t)) ? params.t : DATA.tasks[0].tid;
+        curModel = (params.m && DATA.models.some(m => m.tag === params.m)) ? params.m : DATA.models[0].tag;
+        curStageMode = ['live', 'media', 'compare'].includes(params.mode) ? params.mode : 'live';
+        selectTaskModel(curTid, curModel);
+        if (['explorer', 'matrix', 'tasks'].includes(params.v)) switchView(params.v);
+      } catch (e) {
+        $('#lockMsg').textContent = '解锁失败：' + e.message;
+      }
+    }
+
+    $('#unlockBtn').onclick = () => bootWithKey($('#manualKey').value);
+    $('#manualKey').onkeydown = (e) => { if (e.key === 'Enter') bootWithKey($('#manualKey').value); };
+
+    const initParams = parseHash();
+    if (initParams.k) {
+      bootWithKey(initParams.k);
+    } else {
+      $('#lockMsg').textContent = '请使用飞书群内带 #k=... 的完整链接访问。';
+    }
+  </script>
+</body>
+</html>

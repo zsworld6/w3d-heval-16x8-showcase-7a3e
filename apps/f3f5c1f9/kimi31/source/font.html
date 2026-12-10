@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <base href="../">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#111820">
+    <title>SketchSphere · Pose Review</title>
+    <link rel="stylesheet" href="./source/font.css">
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "../../../vendor/three/build/three.module.js",
+                "three/addons/": "../../../vendor/three/examples/jsm/"
+            }
+        }
+    </script>
+</head>
+<body>
+    <div class="app-shell">
+        <header class="topbar">
+            <div class="brand" aria-label="SketchSphere Pose Review">
+                <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span class="brand-name">SketchSphere</span>
+                <span class="brand-divider" aria-hidden="true"></span>
+                <span class="brand-section">Pose review</span>
+            </div>
+            <div class="topbar-meta">
+                <span class="local-badge"><span class="status-dot"></span> Local scene</span>
+                <span id="scene-status" class="scene-status" role="status">Loading model…</span>
+            </div>
+        </header>
+
+        <main class="workspace">
+            <section class="viewport-panel" aria-label="Interactive 3D model viewer">
+                <div id="canvas-holder">
+                    <canvas id="canvas" aria-label="Interactive SketchSphere model"></canvas>
+                    <div class="viewport-topline">
+                        <span class="model-label"><span class="model-dot"></span> DRAGON <span class="label-slash">/</span> STL–01</span>
+                        <span class="render-label">TOON <span class="label-slash">+</span> OUTLINE</span>
+                    </div>
+                    <div class="viewport-bottomline">
+                        <span class="orbit-hint"><span class="mouse-icon" aria-hidden="true"></span> Drag to orbit <span class="hint-separator">·</span> Scroll to zoom</span>
+                        <span class="viewport-index">VIEWPORT 01</span>
+                    </div>
+                </div>
+                <div class="viewport-footer">
+                    <div>
+                        <span class="footer-kicker">STARTUP POSE</span>
+                        <span class="footer-value">X −90° <span>·</span> scale 0.04</span>
+                    </div>
+                    <div class="footer-right">
+                        <span class="footer-kicker">CONTROLS</span>
+                        <span class="footer-value">Arcball enabled</span>
+                    </div>
+                </div>
+            </section>
+
+            <aside class="sidebar" aria-label="Pose review tools">
+                <section class="panel pose-panel" id="pose-panel">
+                    <div class="section-heading">
+                        <div>
+                            <p class="eyebrow">01 / TRANSFORM</p>
+                            <h1>Pose</h1>
+                        </div>
+                        <span class="live-badge"><span class="status-dot"></span> Live</span>
+                    </div>
+                    <p class="section-description">Fine-tune the model in place. Changes are applied immediately.</p>
+
+                    <div class="control-group">
+                        <div class="group-heading"><h2>Position</h2><span>world units</span></div>
+                        <div class="axis-grid">
+                            <div class="axis-control axis-x"><label for="position-x">X</label><input id="position-x" data-pose-field="position.x" type="number" value="0" min="-1000" max="1000" step="0.01" inputmode="decimal" aria-label="Position X"></div>
+                            <div class="axis-control axis-y"><label for="position-y">Y</label><input id="position-y" data-pose-field="position.y" type="number" value="-1" min="-1000" max="1000" step="0.01" inputmode="decimal" aria-label="Position Y"></div>
+                            <div class="axis-control axis-z"><label for="position-z">Z</label><input id="position-z" data-pose-field="position.z" type="number" value="0" min="-1000" max="1000" step="0.01" inputmode="decimal" aria-label="Position Z"></div>
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <div class="group-heading"><h2>Rotation</h2><span>Euler · degrees</span></div>
+                        <div class="axis-grid">
+                            <div class="axis-control axis-x"><label for="rotation-x">X</label><input id="rotation-x" data-pose-field="rotationDeg.x" type="number" value="-90" min="-36000" max="36000" step="1" inputmode="decimal" aria-label="Rotation X in degrees"></div>
+                            <div class="axis-control axis-y"><label for="rotation-y">Y</label><input id="rotation-y" data-pose-field="rotationDeg.y" type="number" value="0" min="-36000" max="36000" step="1" inputmode="decimal" aria-label="Rotation Y in degrees"></div>
+                            <div class="axis-control axis-z"><label for="rotation-z">Z</label><input id="rotation-z" data-pose-field="rotationDeg.z" type="number" value="0" min="-36000" max="36000" step="1" inputmode="decimal" aria-label="Rotation Z in degrees"></div>
+                        </div>
+                    </div>
+
+                    <div class="control-group scale-group">
+                        <div class="group-heading"><h2><label for="scale">Uniform scale</label></h2><span>all axes</span></div>
+                        <div class="scale-control"><input id="scale" data-pose-field="scale" type="number" value="0.04" min="0.0001" max="1000" step="0.01" inputmode="decimal" aria-label="Uniform scale"><span>×</span></div>
+                    </div>
+                    <div class="pose-actions">
+                        <button id="reset-pose" class="button button-secondary" type="button">Reset Pose</button>
+                        <span id="pose-state" class="subtle-note">Baseline startup pose</span>
+                    </div>
+                </section>
+
+                <section class="panel bookmarks-panel" id="bookmarks-panel">
+                    <div class="section-heading compact-heading">
+                        <div><p class="eyebrow">02 / SAVED VIEWS</p><h2>Bookmarks <span id="bookmark-count" class="count-badge">0</span></h2></div>
+                    </div>
+                    <p class="section-description">Save a pose together with its camera viewpoint.</p>
+                    <label class="field-label" for="bookmark-name">Bookmark name</label>
+                    <div class="save-row">
+                        <input id="bookmark-name" type="text" placeholder="e.g. Front three-quarter" autocomplete="off" maxlength="160">
+                        <button id="save-bookmark" class="button button-primary" type="button">Save Bookmark</button>
+                    </div>
+                    <label class="field-label" for="bookmark-select">Selected bookmark</label>
+                    <select id="bookmark-select" aria-label="Selected bookmark">
+                        <option value="">No bookmark selected</option>
+                    </select>
+                    <div id="bookmark-list" class="bookmark-list" aria-label="Saved bookmarks"></div>
+                    <div class="bookmark-actions">
+                        <button id="apply-bookmark" class="button button-secondary" type="button" disabled>Apply</button>
+                        <button id="export-bookmark" class="button button-secondary" type="button" disabled>Export JSON</button>
+                        <button id="delete-bookmark" class="button button-danger" type="button" disabled>Delete</button>
+                    </div>
+                </section>
+
+                <section class="panel transfer-panel" id="transfer-panel">
+                    <div class="section-heading compact-heading">
+                        <div><p class="eyebrow">03 / PORTABLE JSON</p><h2>Import / Export</h2></div>
+                    </div>
+                    <label class="field-label" for="pose-json">Bookmark JSON</label>
+                    <textarea id="pose-json" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Select a bookmark to export, or paste JSON here to import."></textarea>
+                    <div class="transfer-actions">
+                        <button id="import-json" class="button button-primary" type="button">Import JSON</button>
+                        <button id="clear-json" class="button button-quiet" type="button">Clear</button>
+                    </div>
+                    <p class="format-hint">Version 1 · rotation in degrees · positive uniform scale</p>
+                </section>
+
+                <div id="feedback" class="feedback" role="status" aria-live="polite">Ready for pose review.</div>
+            </aside>
+        </main>
+    </div>
+    <script type="module" src="./source/universe.js"></script>
+</body>
+</html>

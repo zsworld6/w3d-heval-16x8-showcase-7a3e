@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      name="description"
+      content="Interactive Three.js workbench for exploring minimum-image barycenters and centroid-dual links of a fixed tetrahedral topology in a unit cube."
+    />
+    <title>Periodic Centroid Cell Workbench</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23070b14'/%3E%3Cpath d='M6 25 16 6l10 19Z' fill='none' stroke='%2322d3ee' stroke-width='2.4' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='19' r='2.8' fill='%23ff9f45'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.min.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="app">
+      <main id="viewport" class="viewport">
+        <canvas
+          id="scene"
+          class="scene"
+          aria-label="3D view of the unit cube cell"
+        ></canvas>
+        <div id="labels" class="labels" aria-hidden="true"></div>
+
+        <div class="hud hud-mode">
+          <span id="mode-badge" class="badge" data-mode="periodic">PERIODIC</span>
+          <span id="mode-badge-note" class="badge-note">minimum image</span>
+        </div>
+
+        <p class="hud hud-hint">Drag to orbit · Scroll to zoom · Right-drag to pan · Click a sphere to select it</p>
+
+        <ul class="legend" aria-label="Scene legend">
+          <li><span class="swatch swatch-point"></span><span class="legend-long">Point spheres</span><span class="legend-short">Spheres</span> <b id="count-points">11</b></li>
+          <li><span class="swatch swatch-tetra"></span><span class="legend-long">Tetrahedron meshes</span><span class="legend-short">Meshes</span> <b id="count-tetrahedra">12</b></li>
+          <li><span class="swatch swatch-bary"></span>Barycenters <b id="count-barycenters">12</b></li>
+          <li><span class="swatch swatch-link"></span><span class="legend-long">Dual-link segments</span><span class="legend-short">Dual link</span> <b id="count-links">15</b></li>
+          <li><span class="swatch swatch-cross"></span><span class="legend-long">Crossing a face</span><span class="legend-short">Crossing</span> <b id="count-crossing">10</b></li>
+          <li><span class="swatch swatch-image"></span>Periodic image</li>
+        </ul>
+
+        <div id="fallback" class="fallback" role="alert" hidden>
+          <strong>The 3D view could not start.</strong>
+          <span id="fallback-text">WebGL is unavailable in this browser. The controls and the data download still work.</span>
+        </div>
+      </main>
+
+      <aside id="panel" class="panel" aria-label="Workbench controls">
+        <header class="panel-head">
+          <h1>Periodic Centroid Cell Workbench</h1>
+          <p>Fixed tetrahedron mesh in the unit cube <span class="mono">[0, 1]³</span></p>
+        </header>
+
+        <section class="card" aria-labelledby="scene-title">
+          <h2 id="scene-title">Scene</h2>
+          <div class="switch-row">
+            <input type="checkbox" id="periodic-toggle" class="switch" checked />
+            <label for="periodic-toggle">Periodic</label>
+            <span id="mode-hint" class="hint">minimum image</span>
+          </div>
+          <div class="checks">
+            <div class="check">
+              <input type="checkbox" id="vis-points" checked />
+              <label for="vis-points">Points</label>
+            </div>
+            <div class="check">
+              <input type="checkbox" id="vis-tetrahedra" checked />
+              <label for="vis-tetrahedra">Tetrahedra</label>
+            </div>
+            <div class="check">
+              <input type="checkbox" id="vis-links" checked />
+              <label for="vis-links">Dual links</label>
+            </div>
+          </div>
+          <p id="mode-desc" class="desc">
+            Minimum-image wrapping from each tetrahedron's first vertex; links cross cell faces.
+          </p>
+        </section>
+
+        <section class="card" aria-labelledby="editor-title">
+          <h2 id="editor-title">Point editor</h2>
+          <form id="point-form" novalidate>
+            <div class="field-row">
+              <label for="point-select">Point</label>
+              <select id="point-select">
+                <option value="0">P0</option>
+                <option value="1">P1</option>
+                <option value="2">P2</option>
+                <option value="3">P3</option>
+                <option value="4">P4</option>
+                <option value="5">P5</option>
+                <option value="6">P6</option>
+                <option value="7">P7</option>
+                <option value="8">P8</option>
+                <option value="9">P9</option>
+                <option value="10">P10</option>
+              </select>
+            </div>
+            <p id="point-info" class="hint point-info"></p>
+            <div class="coords">
+              <div class="field">
+                <label for="coord-x">X</label>
+                <input id="coord-x" name="x" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" />
+              </div>
+              <div class="field">
+                <label for="coord-y">Y</label>
+                <input id="coord-y" name="y" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" />
+              </div>
+              <div class="field">
+                <label for="coord-z">Z</label>
+                <input id="coord-z" name="z" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" />
+              </div>
+              <button type="submit" id="apply-btn" class="btn btn-primary">Apply</button>
+            </div>
+            <p id="coord-error" class="error" role="alert" hidden></p>
+            <p id="edit-status" class="hint status" role="status"></p>
+          </form>
+        </section>
+
+        <section class="card" aria-labelledby="data-title">
+          <h2 id="data-title">Data</h2>
+          <div class="actions">
+            <button type="button" id="export-btn" class="btn">Export JSON</button>
+            <button type="button" id="reset-btn" class="btn">Reset</button>
+          </div>
+          <p id="data-status" class="hint status" role="status"></p>
+          <pre id="export-preview" class="preview" tabindex="0" hidden></pre>
+        </section>
+      </aside>
+    </div>
+
+    <noscript>
+      <p class="noscript">This workbench needs JavaScript and WebGL to draw the 3D cell.</p>
+    </noscript>
+
+    <script
+      type="module"
+      src="./src/main.js"
+      onerror="document.getElementById('fallback').hidden=false;document.getElementById('fallback-text').textContent='The 3D module failed to load. Check that the three.js files are served from ./node_modules.'"
+    ></script>
+  </body>
+</html>

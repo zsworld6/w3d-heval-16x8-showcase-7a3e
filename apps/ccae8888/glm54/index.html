@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Norb Studio — We shape the unseen</title>
+<meta name="description" content="Norb Studio is an independent 3D art and motion studio building impossible objects, tactile worlds and the quiet moments in between." />
+<meta name="theme-color" content="#efece4" />
+<link rel="preload" href="assets/fonts/Syne-ExtraBold.ttf" as="font" type="font/ttf" crossorigin />
+<link rel="preload" href="assets/fonts/InstrumentSerif-Italic.ttf" as="font" type="font/ttf" crossorigin />
+<link rel="stylesheet" href="styles.css" />
+<script type="importmap">
+{
+  "imports": {
+    "three": "../../../vendor/three/build/three.module.js",
+    "three/addons/": "../../../vendor/three/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#work">Skip to the work</a>
+<div class="grain" aria-hidden="true"></div>
+<div class="scroll-progress" aria-hidden="true"><i></i></div>
+
+<!-- ── Loader ───────────────────────────────────────────── -->
+<div class="loader" id="loader" aria-label="Loading Norb Studio" role="status">
+  <div class="loader__marquee" aria-hidden="true">
+    <span>NORB STUDIO — NORB STUDIO — NORB STUDIO — NORB STUDIO — NORB STUDIO — </span>
+    <span>NORB STUDIO — NORB STUDIO — NORB STUDIO — NORB STUDIO — NORB STUDIO — </span>
+  </div>
+  <div class="loader__center">
+    <canvas id="loader-canvas" width="520" height="520" aria-hidden="true"></canvas>
+  </div>
+  <div class="loader__foot">
+    <span class="loader__label">Assembling the world</span>
+    <span class="loader__count" id="loader-count">000</span>
+  </div>
+  <div class="loader__bar"><i id="loader-bar"></i></div>
+</div>
+
+<!-- ── Nav ──────────────────────────────────────────────── -->
+<header class="nav nav--dark" id="nav" data-nav="dark">
+  <a class="nav__logo" href="#top" aria-label="Norb Studio home">
+    <span class="nav__mark">NORB</span><span class="nav__reg">®</span>
+  </a>
+  <nav class="nav__links" aria-label="Primary">
+    <a href="#story">Story</a>
+    <a href="#work">Work</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <a class="nav__cta" href="#contact">Start a project <span class="nav__dot" aria-hidden="true"></span></a>
+  <button class="nav__burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
+    <span></span><span></span>
+  </button>
+</header>
+<div class="menu" id="mobile-menu" aria-hidden="true">
+  <nav aria-label="Mobile">
+    <a href="#story"><span>01</span>Story</a>
+    <a href="#work"><span>02</span>Work</a>
+    <a href="#contact"><span>03</span>Contact</a>
+  </nav>
+  <p class="menu__foot">hello@norb.studio<br />Barcelona / Everywhere</p>
+</div>
+
+<main>
+  <!-- ── Hero ─────────────────────────────────────────────── -->
+  <section class="hero" id="top" data-nav="dark">
+    <canvas class="hero__canvas" id="hero-canvas" aria-hidden="true"></canvas>
+    <div class="hero__wash" aria-hidden="true"></div>
+    <div class="hero__inner">
+      <p class="eyebrow hero__eyebrow">Independent 3D art &amp; motion studio</p>
+      <h1 class="hero__title">
+        <span class="hero__line"><span>We shape</span></span>
+        <span class="hero__line"><span>the <em>unseen</em></span></span>
+      </h1>
+      <div class="hero__meta">
+        <p class="hero__lede">Norb Studio builds impossible objects, tactile worlds and the quiet moments in between. We make the digital feel physical.</p>
+        <div class="hero__actions">
+          <a class="btn btn--solid" href="#work">Explore the work
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <a class="btn btn--ghost" href="#contact">Start a project</a>
+        </div>
+      </div>
+    </div>
+    <div class="hero__foot">
+      <span class="hero__scroll">Scroll to enter<i aria-hidden="true"></i></span>
+      <span class="hero__coords">41.3874° N / 2.1686° E</span>
+      <span>Est. 2021</span>
+    </div>
+  </section>
+
+  <!-- ── Narrative ────────────────────────────────────────── -->
+  <section class="narrative" id="story" data-nav="light">
+    <div class="narrative__head">
+      <p class="eyebrow">The story</p>
+      <h2 class="narrative__title">We don't decorate space.<br /><em>We give it a pulse.</em></h2>
+      <p class="narrative__intro">Norb is a small studio with a large appetite for the impossible. We work at the edge of art and technology, where a render can feel like weather and a brand can behave like a living thing.</p>
+    </div>
+
+    <div class="narrative__grid">
+      <div class="narrative__sticky">
+        <div class="narrative__visual" id="narrative-visual" data-active="0" aria-hidden="true">
+          <div class="panel panel--0"><div class="panel__orb"></div><div class="panel__ring"></div><span>NORB / 01</span></div>
+          <div class="panel panel--1"><div class="panel__stripes"></div><div class="panel__disc"></div><span>NORB / 02</span></div>
+          <div class="panel panel--2"><div class="panel__dots"></div><div class="panel__beam"></div><span>NORB / 03</span></div>
+        </div>
+        <div class="narrative__rail"><span id="chapter-index">01</span><div class="narrative__track"><i id="chapter-bar"></i></div><span>03</span></div>
+      </div>
+
+      <div class="narrative__chapters">
+        <article class="chapter" data-chapter="0">
+          <span class="chapter__num">01</span>
+          <h3>It starts with a question.</h3>
+          <p>What does gravity feel like inside a dream? Every project begins as a stubborn little question we can't shake. We sketch it, break it, and rebuild it until it starts to breathe on its own.</p>
+          <ul class="chapter__tags"><li>Worldbuilding</li><li>Art direction</li><li>R&amp;D</li></ul>
+        </article>
+        <article class="chapter" data-chapter="1">
+          <span class="chapter__num">02</span>
+          <h3>We build in the dark.</h3>
+          <p>No references, no moodboards. Just light, material and a great many failed renders. We sculpt, simulate and light until the impossible starts to look inevitable.</p>
+          <ul class="chapter__tags"><li>3D sculpt</li><li>Look development</li><li>Motion</li></ul>
+        </article>
+        <article class="chapter" data-chapter="2">
+          <span class="chapter__num">03</span>
+          <h3>Then we hand it to the light.</h3>
+          <p>A world isn't finished until someone else can stand inside it. We craft the final frame, the sound of the air, the weight of every surface — and then we let it go.</p>
+          <ul class="chapter__tags"><li>Realtime</li><li>Film</li><li>Installation</li></ul>
+        </article>
+      </div>
+    </div>
+
+    <div class="manifesto" aria-hidden="true">
+      <div class="manifesto__track" id="manifesto-track">
+        <span>Make the invisible tangible</span><i>✳</i><span>Build worlds, not images</span><i>✳</i><span>Norb Studio</span><i>✳</i>
+        <span>Make the invisible tangible</span><i>✳</i><span>Build worlds, not images</span><i>✳</i><span>Norb Studio</span><i>✳</i>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><span class="stat__num" data-count="48">00</span><span class="stat__label">Worlds built</span></div>
+      <div class="stat"><span class="stat__num" data-count="12">00</span><span class="stat__label">International awards</span></div>
+      <div class="stat"><span class="stat__num" data-count="6">00</span><span class="stat__label">Years of practice</span></div>
+      <div class="stat"><span class="stat__num">∞</span><span class="stat__label">Curiosity</span></div>
+    </div>
+  </section>
+
+  <!-- ── Gallery ──────────────────────────────────────────── -->
+  <section class="gallery" id="work" data-nav="light">
+    <div class="gallery__stage">
+      <canvas id="gallery-canvas" aria-hidden="true"></canvas>
+      <div class="gallery__hud">
+        <div class="gallery__top">
+          <p class="eyebrow">Selected works</p>
+          <p class="gallery__hint"><i aria-hidden="true"></i>Scroll to orbit</p>
+        </div>
+        <div class="gallery__info">
+          <span class="gallery__count" id="gallery-count">01 / 10</span>
+          <h3 class="gallery__title" id="gallery-title">Chromatic Relic</h3>
+          <p class="gallery__meta" id="gallery-meta">Generative sculpture — 2025</p>
+        </div>
+        <div class="gallery__rail" aria-hidden="true"><i id="gallery-bar"></i></div>
+        <p class="gallery__caption">Ten pieces, one continuous spiral. Built in the dark, released into the light.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Contact ──────────────────────────────────────────── -->
+  <section class="contact" id="contact" data-nav="dark">
+    <canvas id="contact-canvas" aria-hidden="true"></canvas>
+    <div class="contact__inner">
+      <div class="contact__intro">
+        <p class="eyebrow">Start a project</p>
+        <h2 class="contact__title">Let's build something <em>that shouldn't exist.</em></h2>
+        <p class="contact__lede">Tell us about the world in your head — the stranger the better. We'll bring the physics.</p>
+        <ul class="contact__details">
+          <li><span>Email</span><a href="mailto:hello@norb.studio">hello@norb.studio</a></li>
+          <li><span>Studio</span><a href="#contact">Barcelona / Everywhere</a></li>
+          <li><span>Booking</span><a href="#contact">Q3 2026 — open</a></li>
+        </ul>
+      </div>
+
+      <form class="form" id="contact-form" novalidate>
+        <div class="form__head">
+          <span class="form__tag">Project inquiry</span>
+          <span class="form__id">N° 2026—NORB</span>
+        </div>
+        <div class="field" data-field>
+          <label for="name">Your name</label>
+          <input id="name" name="name" type="text" autocomplete="name" placeholder="Ada Lovelace" required />
+          <span class="field__line" aria-hidden="true"></span>
+        </div>
+        <div class="field" data-field>
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" placeholder="ada@studio.space" required />
+          <span class="field__line" aria-hidden="true"></span>
+        </div>
+        <div class="field field--select" data-field>
+          <label for="budget">Budget</label>
+          <select id="budget" name="budget">
+            <option value="under-10">Under €10k</option>
+            <option value="10-25" selected>€10k — €25k</option>
+            <option value="25-50">€25k — €50k</option>
+            <option value="50-plus">€50k +</option>
+          </select>
+          <span class="field__chevron" aria-hidden="true"></span>
+          <span class="field__line" aria-hidden="true"></span>
+        </div>
+        <div class="field field--area" data-field>
+          <label for="message">What are we building?</label>
+          <textarea id="message" name="message" rows="4" placeholder="A city that breathes. A perfume made of static. A brand from 2099…" required></textarea>
+          <span class="field__line" aria-hidden="true"></span>
+        </div>
+        <div class="form__foot">
+          <button class="form__submit" type="submit">
+            <span>Send it into orbit</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <p class="form__note">Usually replies within 48 hours.<br />No brief required — just a feeling.</p>
+        </div>
+      </form>
+
+      <div class="contact__success" id="contact-success" hidden role="status">
+        <span class="contact__success-icon" aria-hidden="true">✳</span>
+        <h3>Signal received.</h3>
+        <p>Your message is in orbit. We'll write back within two earth-days.</p>
+        <button type="button" class="btn btn--ghost" id="form-reset">Send another</button>
+      </div>
+    </div>
+    <div class="contact__foot">
+      <span>Norb Studio</span>
+      <span>Made of light, mostly.</span>
+      <a href="#top">Back to the top ↑</a>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer__word" aria-hidden="true">NORB</div>
+  <div class="footer__row">
+    <p>© 2026 Norb Studio.<br />All worlds reserved.</p>
+    <nav class="footer__links" aria-label="Social">
+      <a href="https://instagram.com" target="_blank" rel="noopener">Instagram</a>
+      <a href="https://vimeo.com" target="_blank" rel="noopener">Vimeo</a>
+      <a href="https://www.are.na" target="_blank" rel="noopener">Are.na</a>
+    </nav>
+    <p class="footer__sign">3D art &amp; motion<br />Barcelona / Everywhere</p>
+  </div>
+</footer>
+
+<noscript><div class="noscript">Norb Studio needs JavaScript for its 3D worlds. Please enable it to enter.</div></noscript>
+<script type="module" src="main.js"></script>
+</body>
+</html>

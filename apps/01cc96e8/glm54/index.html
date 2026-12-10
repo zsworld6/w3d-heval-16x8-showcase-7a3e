@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#141821">
+    <title>Weltbuilder — Terrain Editor</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231b202b'/%3E%3Cpath d='M4 25 11 8l5 9 3-5 9 13H4Z' fill='none' stroke='%2367b7ff' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="./styles.css">
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "../../../vendor/three/build/three.module.js",
+                "three/addons/": "../../../vendor/three/examples/jsm/"
+            }
+        }
+    </script>
+</head>
+<body>
+    <div id="app">
+        <main id="viewport" aria-label="3D terrain viewport">
+            <canvas id="canvas"></canvas>
+            <div id="status" role="status">
+                <span class="status-dot"></span>
+                <span id="statusText">Orbit mode · Drag to rotate · Scroll to zoom · Tab to sculpt</span>
+            </div>
+            <div class="viewport-top-actions">
+                <button id="modeToggle" class="glass-button mode-orbit" type="button" aria-pressed="false">
+                    <span class="mode-icon">orbit</span>
+                    <span id="modeToggleText">Orbit Mode</span>
+                    <kbd>Tab</kbd>
+                </button>
+                <button id="fitView" class="glass-button icon-only" type="button" title="Frame terrain" aria-label="Frame terrain">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                </button>
+            </div>
+
+            <section id="export-panel" class="floating-panel" aria-labelledby="exportTitle">
+                <div class="panel-heading">
+                    <div>
+                        <span class="eyebrow">Portable scene</span>
+                        <h2 id="exportTitle">Project files</h2>
+                    </div>
+                    <span class="file-badge">JSON</span>
+                </div>
+                <p class="panel-copy">Save every sculpted height, then restore it later without regenerating terrain.</p>
+                <div class="project-actions">
+                    <button id="exportProject" class="primary-button" type="button">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M5 20h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        Export Project
+                    </button>
+                    <button id="importProject" class="secondary-button" type="button">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0 4.5 4.5M12 4 7.5 8.5M5 20h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        Import Project
+                    </button>
+                </div>
+                <input id="projectFileInput" type="file" accept=".json,application/json" hidden>
+                <button id="exportHeightmap" class="text-button" type="button">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 15l4.5-4 3.5 3 3-2 5 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    Export heightmap as PNG
+                </button>
+            </section>
+
+            <div id="toast" class="toast" role="alert" aria-live="polite" hidden>
+                <span id="toastIcon" class="toast-icon" aria-hidden="true"></span>
+                <div>
+                    <strong id="toastTitle"></strong>
+                    <p id="toastMessage"></p>
+                </div>
+            </div>
+        </main>
+
+        <aside id="controls" aria-label="Terrain controls">
+            <header class="sidebar-brand">
+                <div class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 32 32"><path d="M3 25 11 7l5 9 4-6 9 15H3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m9 25 7-12 3 5 3-3 5 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+                </div>
+                <div>
+                    <h1>Weltbuilder</h1>
+                    <p>Procedural terrain studio</p>
+                </div>
+            </header>
+
+            <section class="control-group terrain-generation">
+                <div class="group-heading">
+                    <h3>Terrain generation</h3>
+                    <span id="resolutionBadge" class="resolution-badge">256²</span>
+                </div>
+
+                <div class="control-item">
+                    <div class="label-row"><label for="terrainSize">World size</label><output id="terrainSizeValue" for="terrainSize">5 km</output></div>
+                    <input type="range" id="terrainSize" min="1" max="20" value="5" step="1">
+                </div>
+
+                <div class="control-item">
+                    <div class="label-row"><label for="terrainType">Terrain character</label></div>
+                    <select id="terrainType" class="select-control" aria-label="Terrain character">
+                        <option value="continental">Continental</option>
+                        <option value="mountain_range">Mountain ranges</option>
+                        <option value="island_chain">Island chain</option>
+                        <option value="valley_system">Valley system</option>
+                        <option value="plateau">Plateau</option>
+                        <option value="coastal">Coastal</option>
+                        <option value="desert">Desert</option>
+                        <option value="volcanic">Volcanic</option>
+                        <option value="glacier">Glacier</option>
+                        <option value="canyon">Canyon</option>
+                    </select>
+                </div>
+
+                <div class="control-item">
+                    <div class="label-row"><label for="geologicalComplexity">Geological complexity</label><output id="geologicalComplexityValue" for="geologicalComplexity">1.0</output></div>
+                    <input type="range" id="geologicalComplexity" min="0" max="2" value="1" step="0.1">
+                    <p class="param-desc">Layering intensity and terrain detail richness.</p>
+                </div>
+
+                <div class="control-item">
+                    <div class="label-row"><label for="domainWarping">Domain warping</label><output id="domainWarpingValue" for="domainWarping">0.50</output></div>
+                    <input type="range" id="domainWarping" min="0" max="1" value="0.5" step="0.05">
+                    <p class="param-desc">Natural flow and organic variation.</p>
+                </div>
+
+                <div class="control-item">
+                    <div class="label-row"><label for="reliefAmplitude">Relief amplitude</label><output id="reliefAmplitudeValue" for="reliefAmplitude">2.0×</output></div>
+                    <input type="range" id="reliefAmplitude" min="0.2" max="4" value="2" step="0.1">
+                </div>
+
+                <div class="control-item">
+                    <div class="label-row"><label for="featureScale">Feature scale</label><output id="featureScaleValue" for="featureScale">1.5×</output></div>
+                    <input type="range" id="featureScale" min="0.1" max="3" value="1.5" step="0.1">
+                </div>
+
+                <div class="control-item seed-control">
+                    <div class="label-row"><label for="seed">Seed</label><output id="seedValue" for="seed">123456</output></div>
+                    <div class="seed-row">
+                        <input type="number" id="seed" value="123456" step="1">
+                        <button id="randomizeSeed" type="button" title="Generate a random seed" aria-label="Generate a random seed">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h3.5l9 12H20m0 0-3-3m3 3-3 3M4 20h3.5l2.4-3.2M14 7.2 16.5 4H20m0 0-3-3m3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="control-item switch-row">
+                    <label for="gridToggle">Reference grid</label>
+                    <label class="switch">
+                        <input type="checkbox" id="gridToggle" checked>
+                        <span class="switch-track"><span class="switch-thumb"></span></span>
+                        <span class="switch-label">Visible</span>
+                    </label>
+                </div>
+            </section>
+
+            <section class="control-group brush-tools">
+                <div class="group-heading">
+                    <h3>Brush tools</h3>
+                    <span class="subtle-label">Click to sculpt</span>
+                </div>
+                <div class="brush-modes" role="group" aria-label="Brush mode">
+                    <button type="button" class="brush-mode active" data-mode="raise" title="Raise terrain">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6M6 19l6-6 6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        <span>Raise</span>
+                    </button>
+                    <button type="button" class="brush-mode" data-mode="lower" title="Lower terrain">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 10 6 6 6-6M6 5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        <span>Lower</span>
+                    </button>
+                    <button type="button" class="brush-mode" data-mode="smooth" title="Smooth terrain">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15c3-6 5-6 8 0s5 6 8 0M4 8h16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                        <span>Smooth</span>
+                    </button>
+                    <button type="button" class="brush-mode" data-mode="flatten" title="Flatten terrain">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M8 8h8M10 16h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                        <span>Flatten</span>
+                    </button>
+                    <button type="button" class="brush-mode" data-mode="mountain" title="Mountain brush">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 19 7-12 4 7 2-3 5 8H3Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+                        <span>Mountain</span>
+                    </button>
+                </div>
+                <div class="control-item">
+                    <div class="label-row"><label for="brushSize">Brush size</label><output id="brushSizeValue" for="brushSize">10 m</output></div>
+                    <input type="range" id="brushSize" min="1" max="500" value="10" step="1">
+                </div>
+                <div class="control-item">
+                    <div class="label-row"><label for="brushStrength">Brush strength</label><output id="brushStrengthValue" for="brushStrength">0.50</output></div>
+                    <input type="range" id="brushStrength" min="0.1" max="2" value="0.5" step="0.1">
+                </div>
+                <div class="presets-row">
+                    <button id="alaskanPreset" class="preset-button mountain-preset" type="button">
+                        <span class="preset-icon" aria-hidden="true">▲</span>
+                        <span><strong>Alpine range</strong><small>Everest style</small></span>
+                    </button>
+                    <button id="desertMountainPreset" class="preset-button mountain-preset" type="button">
+                        <span class="preset-icon" aria-hidden="true">◮</span>
+                        <span><strong>Desert mesa</strong><small>Nevada style</small></span>
+                    </button>
+                </div>
+            </section>
+
+            <section class="control-group erosion-controls">
+                <div class="group-heading">
+                    <h3>Erosion</h3>
+                    <span class="subtle-label">Water &amp; weather</span>
+                </div>
+                <div class="erosion-grid">
+                    <button id="gentleErosion" class="erosion-preset" type="button">
+                        <span class="preset-icon rain-icon" aria-hidden="true">☂</span>
+                        <span><strong>Gentle rain</strong><small>50 iterations</small></span>
+                    </button>
+                    <button id="createRiver" class="erosion-preset" type="button">
+                        <span class="preset-icon river-icon" aria-hidden="true">〜</span>
+                        <span><strong>Carve river</strong><small>Across terrain</small></span>
+                    </button>
+                </div>
+                <div class="control-item">
+                    <div class="label-row"><label for="erosionIterations">Iterations</label><output id="erosionIterationsValue" for="erosionIterations">100</output></div>
+                    <input type="range" id="erosionIterations" min="10" max="500" value="100" step="10">
+                </div>
+                <div class="control-item">
+                    <div class="label-row"><label for="rainStrength">Rain strength</label><output id="rainStrengthValue" for="rainStrength">0.020</output></div>
+                    <input type="range" id="rainStrength" min="0.001" max="0.1" value="0.02" step="0.001">
+                </div>
+                <div class="control-item">
+                    <div class="label-row"><label for="erosionStrength">Erosion strength</label><output id="erosionStrengthValue" for="erosionStrength">0.30</output></div>
+                    <input type="range" id="erosionStrength" min="0.1" max="1" value="0.3" step="0.05">
+                </div>
+                <div class="control-item">
+                    <div class="label-row"><label for="thermalRate">Thermal rate</label><output id="thermalRateValue" for="thermalRate">0.10</output></div>
+                    <input type="range" id="thermalRate" min="0.01" max="0.5" value="0.1" step="0.01">
+                </div>
+                <button id="applyCustomErosion" class="wide-button" type="button">
+                    Apply custom erosion
+                    <span aria-hidden="true">→</span>
+                </button>
+            </section>
+
+            <footer class="sidebar-footer">
+                <span class="local-dot" aria-hidden="true"></span>
+                <span>Offline · no data leaves this browser</span>
+            </footer>
+        </aside>
+    </div>
+
+    <script type="module" src="./js/main.js"></script>
+</body>
+</html>

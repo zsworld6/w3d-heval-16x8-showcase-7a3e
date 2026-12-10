@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ece9e0">
+  <title>Exhibit Layout Snapshot Studio</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "../../../vendor/three/build/three.module.js",
+      "three/addons/": "../../../vendor/three/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <main id="stage" aria-label="Interactive gallery layout viewport">
+      <canvas id="sceneCanvas"></canvas>
+
+      <div class="stage-top">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40" fill="none">
+              <path d="M20 3 36 20 20 37 4 20 20 3Z" stroke="currentColor" stroke-width="1.4"/>
+              <path d="M20 10 29 20 20 30 11 20 20 10Z" stroke="currentColor" stroke-width="1.1" opacity=".65"/>
+              <circle cx="20" cy="20" r="2.4" fill="currentColor"/>
+            </svg>
+          </div>
+          <div>
+            <p class="eyebrow">Exhibit Layout / Snapshot Studio</p>
+            <h1>Gallery Volume 01</h1>
+          </div>
+        </div>
+        <div class="stage-badges" aria-label="Scene information">
+          <span class="badge"><span class="badge-dot"></span> Live WebGL</span>
+          <span class="badge">12 × 10 m room</span>
+          <span class="badge">Orbit enabled</span>
+        </div>
+      </div>
+
+      <div class="stage-bottom">
+        <div class="legend">Drag to orbit <span>·</span> Scroll to zoom <span>·</span> Right-drag to pan</div>
+        <div class="stage-readout">
+          <div class="selection-chip" id="selectionChip">Plinth / Panel Ensemble</div>
+          <div class="bounds-chip" id="boundsChip">ROOM X ±5.35 · Z ±4.35</div>
+        </div>
+      </div>
+
+      <div class="viewport-index" aria-hidden="true">
+        <span>N</span>
+        <div class="index-line"></div>
+        <span>01</span>
+      </div>
+    </main>
+
+    <aside id="sidebar" aria-label="Layout controls">
+      <header class="panel-header">
+        <div class="panel-kicker"><span>Composition Desk</span><span>v1.0</span></div>
+        <h2>Arrange the exhibition</h2>
+        <p>Local-only snapshot studio for planning an open gallery room.</p>
+      </header>
+
+      <div class="panel-scroll">
+        <section class="card" aria-labelledby="elementHeading">
+          <div class="card-head">
+            <div>
+              <span class="section-number">01</span>
+              <h3 id="elementHeading">Element selector</h3>
+            </div>
+            <span class="type-pill" id="elementType">GROUP</span>
+          </div>
+
+          <label class="field-label" for="elementSelect">Active element</label>
+          <div class="select-wrap">
+            <select id="elementSelect" aria-label="Select an exhibit element"></select>
+          </div>
+          <p class="microcopy" id="elementParent">Top-level layout object</p>
+
+          <div class="tree-label">Scene hierarchy</div>
+          <div class="hierarchy" id="hierarchyTree" role="tree" aria-label="Scene hierarchy"></div>
+        </section>
+
+        <section class="card" aria-labelledby="transformHeading">
+          <div class="card-head">
+            <div>
+              <span class="section-number">02</span>
+              <h3 id="transformHeading">Transform &amp; visibility</h3>
+            </div>
+            <span class="unit-pill">metres / degrees</span>
+          </div>
+
+          <div class="field-grid">
+            <div class="field">
+              <label class="field-label" for="posX">Position X</label>
+              <div class="input-wrap">
+                <input id="posX" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-field="x">
+                <span class="input-unit">m</span>
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label" for="posZ">Position Z</label>
+              <div class="input-wrap">
+                <input id="posZ" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-field="z">
+                <span class="input-unit">m</span>
+              </div>
+            </div>
+            <div class="field field-wide">
+              <label class="field-label" for="rotationY">Y rotation</label>
+              <div class="input-wrap">
+                <input id="rotationY" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-field="rotationY">
+                <span class="input-unit">°</span>
+              </div>
+            </div>
+          </div>
+
+          <p class="range-hint" id="rangeHint">Allowed ranges load with the scene.</p>
+          <p class="field-error" id="transformError" role="alert" aria-live="polite"></p>
+
+          <label class="toggle-row" for="visibilityToggle">
+            <span>
+              <strong>Visible in scene</strong>
+              <small>Applies to this node and its children</small>
+            </span>
+            <span class="switch">
+              <input id="visibilityToggle" type="checkbox" checked>
+              <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+            </span>
+          </label>
+          <p class="validation-note">Out-of-range entries are rejected; nothing is clamped.</p>
+        </section>
+
+        <section class="card" aria-labelledby="cameraHeading">
+          <div class="card-head">
+            <div>
+              <span class="section-number">03</span>
+              <h3 id="cameraHeading">Camera bookmarks</h3>
+            </div>
+            <span class="unit-pill">2 saved</span>
+          </div>
+          <div class="camera-grid">
+            <button type="button" class="camera-btn is-active" id="overviewBtn" data-camera="overview">
+              <span class="camera-icon" aria-hidden="true">
+                <svg viewBox="0 0 32 24" fill="none"><path d="M2 20 11 7l6 8 4-5 9 10H2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="24" cy="6" r="2" stroke="currentColor" stroke-width="1.5"/></svg>
+              </span>
+              <span><strong>Overview</strong><small>Elevated room survey</small></span>
+            </button>
+            <button type="button" class="camera-btn" id="personBtn" data-camera="person">
+              <span class="camera-icon" aria-hidden="true">
+                <svg viewBox="0 0 32 24" fill="none"><circle cx="16" cy="6" r="3.5" stroke="currentColor" stroke-width="1.5"/><path d="M9 22v-6c0-3.9 3.1-7 7-7s7 3.1 7 7v6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M3 22h26" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              </span>
+              <span><strong>Person</strong><small>Eye-level at 1.6 m</small></span>
+            </button>
+          </div>
+          <p class="microcopy" id="cameraStatus">Overview bookmark active.</p>
+        </section>
+
+        <section class="card" aria-labelledby="revisionHeading">
+          <div class="card-head">
+            <div>
+              <span class="section-number">04</span>
+              <h3 id="revisionHeading">Layout revisions</h3>
+            </div>
+            <span class="unit-pill" id="revisionCount">0 saved</span>
+          </div>
+
+          <label class="field-label" for="revisionName">Revision name</label>
+          <input class="text-input" id="revisionName" type="text" maxlength="40" placeholder="e.g. Opening night" autocomplete="off">
+
+          <label class="field-label" for="revisionSelect">Saved locally</label>
+          <div class="select-wrap">
+            <select id="revisionSelect" aria-label="Saved layout revision"></select>
+          </div>
+
+          <div class="button-row">
+            <button type="button" class="btn btn-primary" id="saveRevisionBtn">Save</button>
+            <button type="button" class="btn btn-secondary" id="loadRevisionBtn">Load</button>
+            <button type="button" class="btn btn-quiet" id="deleteRevisionBtn">Delete</button>
+          </div>
+          <button type="button" class="btn btn-outline btn-full" id="resetBtn">Reset to default layout</button>
+          <p class="microcopy" id="revisionStatus" aria-live="polite">Revisions are stored in this browser only.</p>
+          <div class="revision-list" id="revisionList" aria-live="polite"></div>
+        </section>
+
+        <section class="card" aria-labelledby="jsonHeading">
+          <div class="card-head">
+            <div>
+              <span class="section-number">05</span>
+              <h3 id="jsonHeading">JSON transfer</h3>
+            </div>
+            <span class="unit-pill">schema v1</span>
+          </div>
+          <div class="button-row">
+            <button type="button" class="btn btn-secondary" id="exportJsonBtn">Export JSON</button>
+            <button type="button" class="btn btn-secondary" id="importJsonBtn">Import file</button>
+            <input type="file" id="importFile" accept="application/json,.json" hidden>
+          </div>
+          <label class="field-label" for="jsonText">Paste a layout snapshot</label>
+          <textarea id="jsonText" rows="5" spellcheck="false" placeholder='{"format":"exhibit-layout-snapshot","version":1,...}'></textarea>
+          <button type="button" class="btn btn-primary btn-full" id="applyJsonBtn">Validate &amp; apply</button>
+          <p class="io-status" id="jsonStatus" role="status" aria-live="polite">Import is atomic: hierarchy, types and bounds are checked first.</p>
+        </section>
+
+        <footer class="panel-footer">
+          <span class="footer-mark">◈</span>
+          <span>Offline · localStorage revisions · Three.js 0.160.1</span>
+        </footer>
+      </div>
+    </aside>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

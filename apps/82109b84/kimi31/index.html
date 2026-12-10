@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#070b12" />
+    <meta name="description" content="A deterministic, interactive solar-system orbit timeline." />
+    <title>Orrery — Time, in orbit</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23070b12'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23b7f5d0'/%3E%3Cellipse cx='16' cy='16' rx='13' ry='5' fill='none' stroke='%23b7f5d0' transform='rotate(-25 16 16)'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="scene-container" aria-label="Interactive three-dimensional solar system"></div>
+    <div class="scene-shade" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Orrery home">
+        <span class="brand-mark" aria-hidden="true"><span></span></span>
+        <span class="brand-name">orrery<span class="brand-period">.</span></span>
+      </a>
+      <div class="topbar-center">SOLAR SYSTEM <span>/</span> ORBITAL STUDY 001</div>
+      <div class="live-status"><span class="status-dot" id="status-dot"></span><span id="playback-status">PAUSED</span><span class="status-divider"></span><span class="offline-label">LOCAL SIMULATION</span></div>
+    </header>
+
+    <main class="intro" aria-label="Scene introduction">
+      <p class="eyebrow"><span class="eyebrow-line"></span> A CLOCKWORK UNIVERSE</p>
+      <h1>Time,<br /><em>in orbit.</em></h1>
+      <p class="intro-copy">Eight worlds. One deterministic timeline.<br />Take control of the celestial dance.</p>
+      <div class="interaction-hint"><span class="mouse-icon" aria-hidden="true"></span><span>Drag to explore</span><span class="hint-dot">·</span><span>Scroll to zoom</span></div>
+    </main>
+
+    <aside class="system-note" aria-label="Simulation details">
+      <div class="note-topline"><span class="note-cross">+</span> SYSTEM OVERVIEW</div>
+      <div class="note-stats"><div><strong>08</strong><span>PLANETS</span></div><div><strong>01</strong><span>MONOLITH</span></div><div><strong>360°</strong><span>ORBITAL VIEW</span></div></div>
+      <p>Orbital paths are illustrative.<br />The timeline is exact.</p>
+    </aside>
+
+    <div class="scene-caption" aria-hidden="true"><span class="caption-line"></span><span>THE MONOLITH</span><span class="caption-coordinate">ORIGIN / 00</span></div>
+
+    <section class="control-deck" aria-label="Orbit timeline controls">
+      <div class="deck-header"><div class="deck-title"><span class="deck-index">01</span><h2>Orbit timeline</h2></div><div class="deck-meta"><span class="mini-dot"></span><span id="timeline-state">AT THE BEGINNING</span><span class="deck-meta-divider">/</span><span>120 SECONDS</span></div></div>
+      <div class="control-row">
+        <div class="transport-controls" aria-label="Playback controls">
+          <button class="icon-button reset-button" id="reset-button" type="button" aria-label="Reset timeline" title="Reset timeline"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.7 7.8M4 10V4m0 6h6" /></svg></button>
+          <button class="icon-button" id="step-back-button" type="button" aria-label="Step back" title="Step back 0.5 seconds"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M18 6l-8 6 8 6V6Z" /></svg></button>
+          <button class="play-button" id="play-button" type="button" aria-label="Play" title="Play timeline"><svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 11 7-11 7V5Z" /></svg><svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" /></svg><span id="play-label">Play</span></button>
+          <button class="icon-button" id="step-forward-button" type="button" aria-label="Step forward" title="Step forward 0.5 seconds"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M6 6l8 6-8 6V6Z" /></svg></button>
+        </div>
+
+        <div class="time-control"><label for="time-input">SIMULATION TIME <span class="label-unit">/ SEC</span></label><div class="time-input-wrap"><input id="time-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="0.0" aria-label="Simulation time in seconds" aria-describedby="time-error" /><span class="time-suffix">s</span><span class="time-limit">/ 120.0</span></div></div>
+
+        <div class="speed-control"><label for="speed-select">PLAYBACK SPEED</label><div class="speed-select-wrap"><select id="speed-select" aria-label="Playback speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select><span class="select-chevron" aria-hidden="true">⌄</span></div></div>
+      </div>
+
+      <div class="timeline-wrap"><div class="timeline-track-labels" aria-hidden="true"><span>START</span><span>ORBITAL TIME</span><span>END</span></div><input id="timeline-slider" class="timeline-slider" type="range" min="0" max="120" step="0.1" value="0" aria-label="Timeline position in seconds" /><div class="timeline-ticks" aria-hidden="true"><span>0:00</span><span>0:30</span><span>1:00</span><span>1:30</span><span>2:00</span></div></div>
+      <div class="deck-footer"><p id="time-error" class="time-error" role="alert" aria-live="polite"></p><p class="keyboard-hint"><kbd>SPACE</kbd> play / pause <span>·</span> <kbd>←</kbd><kbd>→</kbd> step</p><p class="step-note">STEP <strong>0.5s</strong></p></div>
+    </section>
+
+    <footer class="page-footer"><span>AN INTERACTIVE STUDY OF MOTION</span><span>THREE.JS <i>·</i> NO. 001</span></footer>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

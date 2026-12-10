@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Isosurface Laboratory — Marching Cubes Metaballs</title>
+<style>
+  :root {
+    --bg: #070b14;
+    --panel: rgba(15, 22, 38, 0.88);
+    --panel-border: rgba(120, 160, 220, 0.16);
+    --text: #dbe6f5;
+    --muted: #8294ad;
+    --accent: #37d6c3;
+    --accent-2: #f5a83c;
+    --danger: #ff6b7a;
+    --chip: rgba(55, 214, 195, 0.12);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    overflow: hidden;
+  }
+  header {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    padding: 12px 18px 10px;
+    border-bottom: 1px solid var(--panel-border);
+    background: linear-gradient(180deg, rgba(20,30,52,.9), rgba(10,15,28,.9));
+    flex-wrap: wrap;
+  }
+  header h1 {
+    font-size: 17px;
+    font-weight: 650;
+    letter-spacing: .4px;
+  }
+  header h1 span { color: var(--accent); }
+  header p {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  #stage {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 240px;
+    background:
+      radial-gradient(1100px 600px at 30% 20%, rgba(45, 80, 140, 0.25), transparent 60%),
+      radial-gradient(900px 500px at 80% 90%, rgba(55, 214, 195, 0.08), transparent 60%),
+      var(--bg);
+  }
+  #stage canvas { display: block; width: 100%; height: 100%; }
+  #stats {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 12px;
+    line-height: 1.75;
+    backdrop-filter: blur(6px);
+    pointer-events: none;
+    min-width: 172px;
+  }
+  #stats .row { display: flex; justify-content: space-between; gap: 16px; }
+  #stats .label { color: var(--muted); }
+  #stats .value { font-variant-numeric: tabular-nums; font-weight: 600; }
+  #stat-status.running { color: var(--accent); }
+  #stat-status.paused { color: var(--accent-2); }
+  #hint {
+    position: absolute;
+    bottom: 10px;
+    left: 12px;
+    font-size: 11px;
+    color: var(--muted);
+    background: rgba(10, 15, 28, 0.6);
+    padding: 4px 10px;
+    border-radius: 999px;
+    pointer-events: none;
+  }
+  #controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 10px;
+    padding: 12px 16px 14px;
+    border-top: 1px solid var(--panel-border);
+    background: linear-gradient(0deg, rgba(20,30,52,.92), rgba(10,15,28,.92));
+  }
+  .group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 12px;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+  }
+  .group > .group-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--muted);
+  }
+  .group .row { display: flex; align-items: center; gap: 8px; }
+  .group.transport { flex: 0 0 auto; }
+  .group.timeline { flex: 1 1 260px; min-width: 220px; }
+  .group.iso { flex: 0 1 250px; min-width: 210px; }
+  button {
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    background: rgba(70, 100, 150, 0.22);
+    border: 1px solid rgba(120, 160, 220, 0.3);
+    border-radius: 8px;
+    padding: 7px 14px;
+    cursor: pointer;
+    transition: background .15s, border-color .15s, transform .05s;
+  }
+  button:hover { background: rgba(90, 130, 190, 0.32); }
+  button:active { transform: translateY(1px); }
+  button:focus-visible, select:focus-visible, input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  #play-btn { min-width: 86px; background: var(--chip); border-color: rgba(55, 214, 195, 0.45); color: var(--accent); }
+  #play-btn.playing { background: rgba(245, 168, 60, 0.12); border-color: rgba(245, 168, 60, 0.5); color: var(--accent-2); }
+  #reset-btn { border-color: rgba(255, 107, 122, 0.35); color: #ffb3bc; }
+  select {
+    font: inherit;
+    font-size: 13px;
+    color: var(--text);
+    background: rgba(70, 100, 150, 0.22);
+    border: 1px solid rgba(120, 160, 220, 0.3);
+    border-radius: 8px;
+    padding: 6px 8px;
+    cursor: pointer;
+  }
+  select option { background: #101626; color: var(--text); }
+  input[type="range"] {
+    flex: 1;
+    accent-color: var(--accent);
+    cursor: pointer;
+    min-width: 100px;
+  }
+  #time-readout {
+    font-size: 12px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  input[type="number"] {
+    font: inherit;
+    font-size: 13px;
+    width: 84px;
+    color: var(--text);
+    background: rgba(70, 100, 150, 0.22);
+    border: 1px solid rgba(120, 160, 220, 0.3);
+    border-radius: 8px;
+    padding: 6px 8px;
+  }
+  input[type="number"][aria-invalid="true"] { border-color: var(--danger); }
+  #iso-range-hint { font-size: 11px; color: var(--muted); }
+  #iso-error {
+    font-size: 11px;
+    color: var(--danger);
+    min-height: 14px;
+    line-height: 1.2;
+  }
+  #fallback {
+    position: absolute; inset: 0;
+    display: none;
+    align-items: center; justify-content: center;
+    text-align: center; padding: 24px; color: var(--muted); font-size: 14px;
+  }
+  @media (max-width: 640px) {
+    header { padding: 10px 12px 8px; gap: 4px; flex-direction: column; }
+    header h1 { font-size: 15px; }
+    #controls { padding: 8px 8px 10px; gap: 6px; }
+    .group { padding: 6px 8px; }
+    .group.timeline, .group.iso { flex: 1 1 100%; min-width: 0; }
+    .group.transport { flex: 1 1 auto; }
+    .group.speed { flex: 0 0 auto; }
+    button { padding: 7px 10px; }
+    #stats { font-size: 11px; min-width: 150px; padding: 8px 10px; }
+    #hint { display: none; }
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "../../../vendor/three/build/three.module.js",
+    "three/addons/": "../../../vendor/three/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<header>
+  <h1>Isosurface <span>Laboratory</span></h1>
+  <p>Marching cubes · linear edge interpolation · orbital metaball density field (48³ bounded grid)</p>
+</header>
+
+<div id="stage">
+  <div id="stats" aria-live="off">
+    <div class="row"><span class="label">Status</span><span class="value paused" id="stat-status">Paused</span></div>
+    <div class="row"><span class="label">Triangles</span><span class="value" id="stat-tris">0</span></div>
+    <div class="row"><span class="label">Sim time</span><span class="value" id="stat-time">0.00 s</span></div>
+    <div class="row"><span class="label">Rebuild</span><span class="value" id="stat-build">0.0 ms</span></div>
+  </div>
+  <div id="hint">Drag to orbit · scroll to zoom · right-drag to pan</div>
+  <div id="fallback"><p>WebGL is unavailable in this browser, so the isosurface cannot be rendered.</p></div>
+</div>
+
+<div id="controls">
+  <div class="group transport">
+    <span class="group-label">Transport</span>
+    <div class="row">
+      <button id="play-btn" aria-pressed="false">▶ Play</button>
+      <button id="step-btn" title="Advance 0.1 s (pauses playback)">Step</button>
+      <button id="reset-btn" title="Restore defaults and camera">Reset</button>
+    </div>
+  </div>
+  <div class="group speed">
+    <span class="group-label">Speed</span>
+    <div class="row">
+      <select id="speed-select" aria-label="Simulation speed">
+        <option value="0.25">0.25×</option>
+        <option value="0.5">0.5×</option>
+        <option value="1" selected>1×</option>
+        <option value="2">2×</option>
+        <option value="4">4×</option>
+      </select>
+    </div>
+  </div>
+  <div class="group timeline">
+    <span class="group-label">Timeline · wraps at 24 s</span>
+    <div class="row">
+      <input type="range" id="timeline" min="0" max="24" step="0.01" value="0" aria-label="Simulation timeline">
+      <span id="time-readout">0.00 / 24.00 s</span>
+    </div>
+  </div>
+  <div class="group iso">
+    <span class="group-label">Isolevel</span>
+    <div class="row">
+      <input type="number" id="iso-input" min="10" max="200" step="1" value="80" inputmode="decimal" aria-label="Isolevel" aria-describedby="iso-range-hint iso-error">
+      <button id="iso-apply">Set</button>
+      <span id="iso-range-hint">range 10–200</span>
+    </div>
+    <span id="iso-error" role="alert" aria-live="polite"></span>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { MarchingCubes } from 'three/addons/objects/MarchingCubes.js';
+
+const DURATION = 24;
+const TAU = Math.PI * 2;
+const DEFAULTS = Object.freeze({ time: 0, isolevel: 80, speed: 1, paused: true });
+const ISO_MIN = 10;
+const ISO_MAX = 200;
+const STEP_SECONDS = 0.1;
+const RESOLUTION = 48;
+
+const BALLS = [
+  { rx: 0.24, ry: 0.15, rz: 0.22, kx: 1, ky: 2, kz: 1, px: 0.0, py: 1.3, pz: 2.1, strength: 0.95 },
+  { rx: 0.20, ry: 0.22, rz: 0.25, kx: 2, ky: 1, kz: 3, px: 1.1, py: 4.0, pz: 0.6, strength: 0.85 },
+  { rx: 0.26, ry: 0.18, rz: 0.18, kx: 1, ky: 3, kz: 2, px: 2.4, py: 0.7, pz: 5.2, strength: 0.90 },
+  { rx: 0.16, ry: 0.24, rz: 0.24, kx: 3, ky: 2, kz: 1, px: 3.6, py: 2.2, pz: 3.1, strength: 0.80 },
+  { rx: 0.22, ry: 0.20, rz: 0.15, kx: 2, ky: 1, kz: 2, px: 4.8, py: 5.1, pz: 1.7, strength: 0.85 },
+  { rx: 0.12, ry: 0.12, rz: 0.12, kx: 1, ky: 1, kz: 1, px: 0.5, py: 0.5, pz: 0.5, strength: 1.10 }
+];
+const SUBTRACT = 12;
+
+const state = {
+  time: DEFAULTS.time,
+  isolevel: DEFAULTS.isolevel,
+  speed: DEFAULTS.speed,
+  paused: DEFAULTS.paused
+};
+
+const stage = document.getElementById('stage');
+const playBtn = document.getElementById('play-btn');
+const stepBtn = document.getElementById('step-btn');
+const resetBtn = document.getElementById('reset-btn');
+const speedSelect = document.getElementById('speed-select');
+const timeline = document.getElementById('timeline');
+const timeReadout = document.getElementById('time-readout');
+const isoInput = document.getElementById('iso-input');
+const isoApply = document.getElementById('iso-apply');
+const isoError = document.getElementById('iso-error');
+const statStatus = document.getElementById('stat-status');
+const statTris = document.getElementById('stat-tris');
+const statTime = document.getElementById('stat-time');
+const statBuild = document.getElementById('stat-build');
+
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+} catch (error) {
+  document.getElementById('fallback').style.display = 'flex';
+  throw error;
+}
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.1;
+stage.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x070b14, 0.035);
+
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+const HOME_POSITION = new THREE.Vector3(3.6, 2.3, 4.4);
+const HOME_TARGET = new THREE.Vector3(0, 0, 0);
+camera.position.copy(HOME_POSITION);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.copy(HOME_TARGET);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.minDistance = 2;
+controls.maxDistance = 16;
+controls.update();
+
+scene.add(new THREE.HemisphereLight(0x9db8e8, 0x1a2233, 0.9));
+const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
+keyLight.position.set(4, 6, 3);
+scene.add(keyLight);
+const rimLight = new THREE.DirectionalLight(0x37d6c3, 1.1);
+rimLight.position.set(-5, 2, -4);
+scene.add(rimLight);
+const warmFill = new THREE.PointLight(0xf5a83c, 14, 20, 2);
+warmFill.position.set(-2.5, -1.5, 3.5);
+scene.add(warmFill);
+
+const grid = new THREE.GridHelper(10, 20, 0x2a3b58, 0x18233a);
+grid.position.y = -1.9;
+scene.add(grid);
+
+const material = new THREE.MeshPhysicalMaterial({
+  color: 0x3fc9b8,
+  roughness: 0.28,
+  metalness: 0.2,
+  clearcoat: 0.6,
+  clearcoatRoughness: 0.35,
+  side: THREE.DoubleSide
+});
+
+const effect = new MarchingCubes(RESOLUTION, material, false, false, 60000);
+effect.isolation = state.isolevel;
+
+const surface = new THREE.Mesh(new THREE.BufferGeometry(), material);
+surface.scale.setScalar(1.55);
+scene.add(surface);
+
+let triangleCount = 0;
+let lastBuildMs = 0;
+
+function ballCenter(ball, time) {
+  const phase = (TAU * time) / DURATION;
+  const clamp = (value) => Math.min(0.88, Math.max(0.12, value));
+  return [
+    clamp(0.5 + ball.rx * Math.cos(ball.kx * phase + ball.px)),
+    clamp(0.5 + ball.ry * Math.sin(ball.ky * phase + ball.py)),
+    clamp(0.5 + ball.rz * Math.cos(ball.kz * phase + ball.pz))
+  ];
+}
+
+function rebuild() {
+  const start = performance.now();
+  effect.reset();
+  for (const ball of BALLS) {
+    const [cx, cy, cz] = ballCenter(ball, state.time);
+    effect.addBall(cx, cy, cz, ball.strength, SUBTRACT);
+  }
+  effect.isolation = state.isolevel;
+  effect.update();
+
+  const vertexCount = effect.count;
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(effect.positionArray.slice(0, vertexCount * 3), 3));
+  geometry.setAttribute('normal', new THREE.BufferAttribute(effect.normalArray.slice(0, vertexCount * 3), 3));
+  geometry.computeBoundingSphere();
+
+  const superseded = surface.geometry;
+  surface.geometry = geometry;
+  superseded.dispose();
+
+  triangleCount = Math.floor(vertexCount / 3);
+  lastBuildMs = performance.now() - start;
+  updateStats();
+}
+
+function updateStats() {
+  statTris.textContent = triangleCount.toLocaleString('en-US');
+  statTime.textContent = state.time.toFixed(2) + ' s';
+  statBuild.textContent = lastBuildMs.toFixed(1) + ' ms';
+  timeReadout.textContent = state.time.toFixed(2) + ' / ' + DURATION.toFixed(2) + ' s';
+}
+
+function setPaused(paused) {
+  state.paused = paused;
+  playBtn.textContent = paused ? '▶ Play' : '⏸ Pause';
+  playBtn.classList.toggle('playing', !paused);
+  playBtn.setAttribute('aria-pressed', String(!paused));
+  statStatus.textContent = paused ? 'Paused' : 'Running';
+  statStatus.className = 'value ' + (paused ? 'paused' : 'running');
+}
+
+function wrapTime(time) {
+  return ((time % DURATION) + DURATION) % DURATION;
+}
+
+function setTime(time) {
+  state.time = wrapTime(time);
+  timeline.value = state.time;
+  rebuild();
+}
+
+playBtn.addEventListener('click', () => setPaused(!state.paused));
+
+stepBtn.addEventListener('click', () => {
+  setPaused(true);
+  setTime(state.time + STEP_SECONDS);
+});
+
+speedSelect.addEventListener('change', () => {
+  state.speed = Number(speedSelect.value);
+});
+
+timeline.addEventListener('input', () => {
+  setTime(Number(timeline.value));
+});
+
+function applyIsolevel() {
+  const raw = isoInput.value.trim();
+  const value = Number(raw);
+  if (raw === '' || !Number.isFinite(value) || value < ISO_MIN || value > ISO_MAX) {
+    isoError.textContent = 'Rejected: enter a number between ' + ISO_MIN + ' and ' + ISO_MAX + '.';
+    isoInput.setAttribute('aria-invalid', 'true');
+    isoInput.value = state.isolevel;
+    return;
+  }
+  isoError.textContent = '';
+  isoInput.removeAttribute('aria-invalid');
+  state.isolevel = value;
+  isoInput.value = value;
+  rebuild();
+}
+
+isoApply.addEventListener('click', applyIsolevel);
+isoInput.addEventListener('change', applyIsolevel);
+isoInput.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter') {
+    event.preventDefault();
+    applyIsolevel();
+  }
+});
+
+resetBtn.addEventListener('click', () => {
+  state.speed = DEFAULTS.speed;
+  speedSelect.value = String(DEFAULTS.speed);
+  state.isolevel = DEFAULTS.isolevel;
+  isoInput.value = DEFAULTS.isolevel;
+  isoInput.removeAttribute('aria-invalid');
+  isoError.textContent = '';
+  setPaused(DEFAULTS.paused);
+  controls.reset();
+  setTime(DEFAULTS.time);
+});
+
+function resize() {
+  const width = stage.clientWidth;
+  const height = stage.clientHeight;
+  if (width === 0 || height === 0) return;
+  renderer.setSize(width, height, false);
+  camera.aspect = width / height;
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stage);
+resize();
+
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const delta = Math.min(clock.getDelta(), 0.1);
+  if (!state.paused) {
+    state.time = wrapTime(state.time + delta * state.speed);
+    timeline.value = state.time;
+    rebuild();
+  }
+  controls.update();
+  renderer.render(scene, camera);
+});
+
+setPaused(DEFAULTS.paused);
+rebuild();
+</script>
+</body>
+</html>

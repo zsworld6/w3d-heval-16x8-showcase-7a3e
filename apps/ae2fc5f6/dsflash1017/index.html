@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Robot Queue Studio</title>
+  <meta name="description" content="A self-contained Three.js studio for programming a robot with a queue of move, turn, and jump instructions." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a1724'/%3E%3Ccircle cx='32' cy='32' r='15' fill='none' stroke='%233fd8ff' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%233fd8ff'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../../../vendor/three/build/three.module.js",
+        "three/addons/": "../../../vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <main id="stage" aria-label="Robot arena">
+      <div id="canvas-wrap"></div>
+
+      <header class="hud hud-top">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <span class="brand-eye"></span>
+          </div>
+          <div class="brand-text">
+            <h1>Robot Queue Studio</h1>
+            <p>Sequential motion lab</p>
+          </div>
+        </div>
+        <div class="arena-chip" id="arena-chip">
+          <span class="dot"></span>
+          <span>ARENA</span>
+          <strong>10 &times; 10</strong>
+        </div>
+      </header>
+
+      <section class="pose-card hud" aria-label="Robot pose">
+        <div class="pose-label">ROBOT POSE</div>
+        <div class="pose-grid">
+          <div class="pose-item"><span>X</span><strong id="pose-x">0.00</strong></div>
+          <div class="pose-item"><span>Z</span><strong id="pose-z">0.00</strong></div>
+          <div class="pose-item"><span>HDG</span><strong id="pose-h">0&deg;</strong></div>
+        </div>
+        <div class="pose-status" id="pose-status"><span class="status-dot idle"></span><span id="pose-status-text">Idle &middot; ready</span></div>
+      </section>
+
+      <div class="orbit-hint hud" id="orbit-hint">
+        <span class="mouse-icon" aria-hidden="true"></span>
+        Drag to orbit &middot; scroll to zoom
+      </div>
+
+      <div class="stage-flash" id="stage-flash" aria-live="polite"></div>
+    </main>
+
+    <aside id="panel" aria-label="Queue editor">
+      <div class="panel-scroll">
+        <div class="panel-header">
+          <div>
+            <div class="eyebrow">PROGRAM</div>
+            <h2>Instruction Queue</h2>
+            <p id="queue-meta">0 steps</p>
+          </div>
+          <button class="ghost-btn" id="clear-btn" type="button" title="Remove every instruction from the queue">Clear</button>
+        </div>
+
+        <div id="error-banner" class="error-banner" role="alert" hidden>
+          <div class="error-icon" aria-hidden="true">!</div>
+          <div class="error-copy">
+            <strong id="error-title">Step blocked</strong>
+            <span id="error-message"></span>
+          </div>
+          <button class="error-dismiss" id="error-dismiss" type="button" aria-label="Dismiss error">&times;</button>
+        </div>
+
+        <div class="queue-wrap">
+          <ol id="queue-list" class="queue-list" aria-label="Queued instructions"></ol>
+          <div id="queue-empty" class="queue-empty">
+            <div class="queue-empty-icon" aria-hidden="true">+</div>
+            <p>Queue is empty</p>
+            <span>Append a move, turn, or jump below.</span>
+          </div>
+        </div>
+
+        <div class="legend-card" id="path-legend">
+          <div class="legend-head">
+            <span class="eyebrow">PATH PREVIEW</span>
+            <span class="legend-limit" id="legend-limit">SAFE ZONE</span>
+          </div>
+          <div class="legend-row">
+            <span class="legend-item"><i class="swatch move"></i>Move</span>
+            <span class="legend-item"><i class="swatch turn"></i>Turn</span>
+            <span class="legend-item"><i class="swatch jump"></i>Jump</span>
+            <span class="legend-item legend-blocked"><i class="swatch blocked"></i>Blocked</span>
+          </div>
+          <p>Instructions that would cross the arena edge stop the run at the last valid pose.</p>
+        </div>
+
+        <div class="append-card">
+          <div class="append-head">
+            <span class="eyebrow">APPEND STEP</span>
+            <span class="append-count" id="append-count">4 / 64</span>
+          </div>
+          <div class="type-tabs" role="group" aria-label="Instruction type">
+            <button type="button" class="type-tab active" data-type="move">
+              <span class="tab-glyph">&#8594;</span><span>Move</span>
+            </button>
+            <button type="button" class="type-tab" data-type="turn">
+              <span class="tab-glyph">&#8635;</span><span>Turn</span>
+            </button>
+            <button type="button" class="type-tab" data-type="jump">
+              <span class="tab-glyph">&#10514;</span><span>Jump</span>
+            </button>
+          </div>
+          <div class="append-row">
+            <label class="number-field" for="append-value">
+              <input id="append-value" type="number" value="2" step="0.1" min="0.1" max="10" inputmode="decimal" />
+              <span id="append-unit">m</span>
+            </label>
+            <button id="append-btn" class="add-btn" type="button">
+              <span class="plus" aria-hidden="true">+</span> Add step
+            </button>
+          </div>
+          <p class="append-help" id="append-help">Move 0.1&ndash;10 m forward along the current heading.</p>
+        </div>
+      </div>
+
+      <div class="panel-footer">
+        <div class="run-bar">
+          <button id="play-btn" class="play-btn" type="button">
+            <span class="play-icon" aria-hidden="true">&#9654;</span>
+            <span class="play-label">Play</span>
+          </button>
+          <div class="small-actions">
+            <button id="sample-btn" class="tool-btn" type="button" title="Load the bundled sample program">Load Sample</button>
+            <button id="save-btn" class="tool-btn" type="button" title="Save to localStorage and download a JSON snapshot">Save</button>
+            <label id="load-label" class="tool-btn file-btn" for="file-input" tabindex="0" role="button" title="Load a JSON snapshot from disk">
+              Load JSON
+            </label>
+            <input id="file-input" type="file" accept="application/json,.json" hidden />
+            <button id="reset-btn" class="tool-btn" type="button" title="Return the robot to the start pad">Reset</button>
+          </div>
+        </div>
+        <div class="footer-status">
+          <span class="status-dot idle" id="footer-dot"></span>
+          <span id="footer-status-text">Robot at start pose &middot; 4 steps queued</span>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

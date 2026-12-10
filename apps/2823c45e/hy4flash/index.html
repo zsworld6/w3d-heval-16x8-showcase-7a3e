@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#101b20" />
+    <title>Machine Room · Network Flow Player</title>
+    <link rel="icon" href="./public/favicon.ico" />
+    <style>
+      @font-face {
+        font-family: "RoomHei";
+        src: url("./public/fontFamily/simhei.ttf") format("truetype");
+        font-display: swap;
+      }
+
+      :root {
+        color-scheme: dark;
+        --ink: #e8f4f4;
+        --muted: #8aa4a8;
+        --line: rgba(128, 219, 219, 0.22);
+        --panel: rgba(11, 24, 28, 0.82);
+        --accent: #61e6d7;
+        --accent-2: #f4b56e;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: #192327;
+        color: var(--ink);
+        font-family: "RoomHei", "Microsoft YaHei", "PingFang SC", sans-serif;
+      }
+
+      #app {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        isolation: isolate;
+      }
+
+      #canvas-frame {
+        position: absolute;
+        inset: 0;
+      }
+
+      #canvas-frame canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+      }
+
+      .hud {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        pointer-events: none;
+      }
+
+      .topbar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 18px;
+        padding: 22px 26px;
+        background: linear-gradient(180deg, rgba(8, 17, 20, 0.82), rgba(8, 17, 20, 0));
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+      }
+
+      .brand-mark {
+        width: 38px;
+        height: 38px;
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        display: grid;
+        place-items: center;
+        background: rgba(97, 230, 215, 0.08);
+        box-shadow: inset 0 0 18px rgba(97, 230, 215, 0.12);
+      }
+
+      .brand-mark::before {
+        content: "";
+        width: 15px;
+        height: 15px;
+        border: 2px solid var(--accent);
+        border-radius: 50%;
+        box-shadow: 0 0 12px rgba(97, 230, 215, 0.7);
+      }
+
+      .brand h1 {
+        margin: 0;
+        font-size: 18px;
+        line-height: 1.2;
+        letter-spacing: 0.08em;
+        font-weight: 600;
+      }
+
+      .brand p {
+        margin: 4px 0 0;
+        font-size: 10px;
+        letter-spacing: 0.22em;
+        color: var(--muted);
+        text-transform: uppercase;
+      }
+
+      .status-card {
+        min-width: 268px;
+        padding: 12px 14px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--panel);
+        backdrop-filter: blur(12px);
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 9px;
+      }
+
+      .status-cell span {
+        display: block;
+        font-size: 9px;
+        letter-spacing: 0.14em;
+        color: var(--muted);
+        text-transform: uppercase;
+      }
+
+      .status-cell strong {
+        display: block;
+        margin-top: 4px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--ink);
+        white-space: nowrap;
+      }
+
+      #stateValue {
+        color: var(--accent);
+      }
+
+      .edge-note {
+        position: absolute;
+        left: 26px;
+        bottom: 116px;
+        max-width: 280px;
+        padding: 12px 14px;
+        border-left: 2px solid var(--accent-2);
+        background: rgba(11, 24, 28, 0.66);
+        color: #c7d9da;
+        font-size: 11px;
+        line-height: 1.7;
+        letter-spacing: 0.03em;
+        backdrop-filter: blur(8px);
+      }
+
+      .edge-note b {
+        display: block;
+        font-size: 10px;
+        letter-spacing: 0.2em;
+        color: var(--accent-2);
+      }
+
+      .control-dock {
+        position: absolute;
+        left: 50%;
+        bottom: 24px;
+        transform: translateX(-50%);
+        pointer-events: auto;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        max-width: calc(100% - 32px);
+        padding: 11px 13px;
+        border: 1px solid var(--line);
+        border-radius: 15px;
+        background: rgba(9, 20, 24, 0.9);
+        box-shadow: 0 18px 45px rgba(0, 0, 0, 0.42), inset 0 1px rgba(255, 255, 255, 0.04);
+        backdrop-filter: blur(14px);
+      }
+
+      .dock-group {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+
+      .divider {
+        width: 1px;
+        height: 28px;
+        background: var(--line);
+      }
+
+      button,
+      select {
+        font: inherit;
+        color: var(--ink);
+      }
+
+      button {
+        cursor: pointer;
+        border: 1px solid rgba(128, 219, 219, 0.18);
+        border-radius: 9px;
+        background: rgba(255, 255, 255, 0.05);
+        padding: 9px 13px;
+        font-size: 12px;
+        letter-spacing: 0.04em;
+        transition: background 150ms ease, border-color 150ms ease, transform 150ms ease;
+      }
+
+      button:hover {
+        border-color: rgba(97, 230, 215, 0.55);
+        background: rgba(97, 230, 215, 0.12);
+      }
+
+      button:active {
+        transform: translateY(1px);
+      }
+
+      button:focus-visible,
+      select:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      #playPause {
+        min-width: 104px;
+        border-color: rgba(97, 230, 215, 0.6);
+        background: rgba(97, 230, 215, 0.16);
+        color: #d7fff9;
+      }
+
+      .symbol {
+        margin-right: 7px;
+        font-family: Arial, sans-serif;
+        font-size: 11px;
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+
+      .field label {
+        font-size: 9px;
+        letter-spacing: 0.16em;
+        color: var(--muted);
+        text-transform: uppercase;
+      }
+
+      select {
+        min-width: 96px;
+        border: 1px solid rgba(128, 219, 219, 0.18);
+        border-radius: 8px;
+        background: #13262b;
+        padding: 7px 24px 7px 9px;
+        font-size: 12px;
+      }
+
+      #reloadData {
+        border-color: rgba(244, 181, 110, 0.4);
+        color: #ffdfb9;
+      }
+
+      .data-line {
+        position: absolute;
+        left: 50%;
+        bottom: 96px;
+        transform: translateX(-50%);
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: rgba(9, 20, 24, 0.82);
+        border: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 10px;
+        letter-spacing: 0.08em;
+        white-space: nowrap;
+      }
+
+      .data-line.error {
+        border-color: rgba(255, 120, 120, 0.6);
+        color: #ffb4b4;
+      }
+
+      .data-line.success {
+        border-color: rgba(97, 230, 215, 0.55);
+        color: var(--accent);
+      }
+
+      .loading {
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+        display: grid;
+        place-items: center;
+        background: #101b20;
+        color: var(--muted);
+        font-size: 12px;
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+        transition: opacity 500ms ease;
+      }
+
+      .loading.hidden {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      @media (max-width: 860px) {
+        .topbar {
+          padding: 14px;
+        }
+
+        .brand h1 {
+          font-size: 15px;
+        }
+
+        .status-card {
+          min-width: 0;
+          grid-template-columns: repeat(2, 1fr);
+          gap: 8px 12px;
+          padding: 9px 11px;
+        }
+
+        .edge-note {
+          display: none;
+        }
+
+        .control-dock {
+          bottom: max(14px, env(safe-area-inset-bottom));
+          flex-wrap: wrap;
+          justify-content: center;
+          gap: 8px;
+          padding: 9px;
+        }
+
+        .divider {
+          display: none;
+        }
+
+        button,
+        select {
+          padding: 8px 10px;
+          font-size: 11px;
+        }
+
+        #playPause {
+          min-width: 88px;
+        }
+
+        .field select {
+          min-width: 80px;
+        }
+
+        .data-line {
+          bottom: 158px;
+          max-width: calc(100% - 24px);
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+      }
+
+      @media (max-width: 440px) {
+        .brand p {
+          display: none;
+        }
+
+        .status-card {
+          width: 176px;
+        }
+
+        .status-cell strong {
+          font-size: 11px;
+        }
+
+        .control-dock {
+          width: calc(100% - 20px);
+        }
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="app">
+      <div id="canvas-frame" aria-label="Interactive 3D machine room network map"></div>
+
+      <div class="hud">
+        <div class="topbar">
+          <div class="brand">
+            <div class="brand-mark" aria-hidden="true"></div>
+            <div>
+              <h1>机房网络流量播放器</h1>
+              <p>Deterministic flow · v4-vue scene</p>
+            </div>
+          </div>
+          <div class="status-card" aria-live="polite">
+            <div class="status-cell"><span>State</span><strong id="stateValue">Loading</strong></div>
+            <div class="status-cell"><span>Frame</span><strong id="frameValue">0</strong></div>
+            <div class="status-cell"><span>Direction</span><strong id="directionValue">Forward</strong></div>
+            <div class="status-cell"><span>Speed</span><strong id="speedValue">1×</strong></div>
+          </div>
+        </div>
+
+        <div class="edge-note">
+          <b>FLOW SOURCE</b>
+          <span id="rateSummary">public/data/flow-rates.json</span>
+        </div>
+
+        <div id="dataMessage" class="data-line" aria-live="polite">Reading flow configuration…</div>
+
+        <div class="control-dock" role="group" aria-label="Network flow playback controls">
+          <div class="dock-group">
+            <button id="playPause" type="button" aria-label="Play or pause flow">
+              <span class="symbol" id="playPauseIcon" aria-hidden="true">▶</span><span id="playPauseText">Play</span>
+            </button>
+            <button id="step" type="button" title="Advance one frame while paused">Step</button>
+            <button id="reset" type="button" title="Restore initial offsets and pause">Reset</button>
+          </div>
+
+          <div class="divider" aria-hidden="true"></div>
+
+          <div class="field">
+            <label for="direction">Direction</label>
+            <select id="direction">
+              <option value="1" selected>Forward</option>
+              <option value="-1">Reverse</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="speed">Speed</label>
+            <select id="speed">
+              <option value="0.25">0.25×</option>
+              <option value="0.5">0.5×</option>
+              <option value="1" selected>1×</option>
+              <option value="2">2×</option>
+              <option value="4">4×</option>
+            </select>
+          </div>
+
+          <button id="reloadData" type="button" title="Reload flow rates and initial offsets">Reload Data</button>
+        </div>
+      </div>
+
+      <div id="loading" class="loading">Initializing scene</div>
+
+      <script type="x-shader/x-vertex" id="vertexshader">
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      </script>
+      <script type="x-shader/x-fragment" id="fragmentshader">
+        uniform sampler2D baseTexture;
+        uniform sampler2D bloomTexture;
+        varying vec2 vUv;
+        void main() {
+          gl_FragColor = texture2D(baseTexture, vUv) + vec4(1.0) * texture2D(bloomTexture, vUv);
+        }
+      </script>
+
+      <script type="module" src="./src/main.js"></script>
+    </div>
+  </body>
+</html>

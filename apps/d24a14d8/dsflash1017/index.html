@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#05070a" />
+    <meta
+      name="description"
+      content="An interactive marching cubes laboratory for exploring a dynamic implicit metaball isosurface."
+    />
+    <title>Isosurface Laboratory</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2305080c'/%3E%3Cpath d='M16 5 25 10.5v11L16 27l-9-5.5v-11L16 5Z' fill='none' stroke='%2356f2cf' stroke-width='1.5'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%2356f2cf'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <a class="brand" href="./index.html" aria-label="Isosurface Laboratory home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 44 44" fill="none">
+              <path d="M22 3.5 38.5 13v18L22 40.5 5.5 31V13L22 3.5Z" stroke="currentColor" stroke-width="1.2" />
+              <path d="m5.9 13.2 16.1 9.3 16.1-9.3M22 22.5v17.6" stroke="currentColor" stroke-width="0.8" opacity=".5" />
+              <circle cx="22" cy="22" r="6.5" fill="currentColor" opacity=".16" />
+              <circle cx="22" cy="22" r="3.2" fill="currentColor" />
+            </svg>
+          </span>
+          <span class="brand-copy">
+            <strong>ISO<span>/</span>LAB</strong>
+            <small>Isosurface Laboratory</small>
+          </span>
+        </a>
+
+        <div class="mode-chip" aria-label="Active algorithm">
+          <span class="mode-chip__line"></span>
+          <span>Marching Cubes</span>
+          <span class="mode-chip__sep">/</span>
+          <span>Linear Interpolation</span>
+        </div>
+
+        <div class="live-status" id="liveStatus">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span id="statusText">Simulation live</span>
+        </div>
+      </header>
+
+      <main class="laboratory">
+        <section class="viewport" id="viewport" aria-label="Interactive isosurface viewport">
+          <canvas id="scene" aria-label="Dynamic metaball isosurface rendered with marching cubes"></canvas>
+
+          <div class="viewport-heading">
+            <div class="eyebrow"><span>Field study</span><span class="eyebrow-index">No. 07</span></div>
+            <h1>Orbital<br /><em>Density Field</em></h1>
+            <p>Four moving density sources, sampled on a bounded lattice.</p>
+          </div>
+
+          <aside class="readout-card" aria-label="Live mesh statistics">
+            <div class="readout-card__head">
+              <span>Extraction</span>
+              <span class="micro-tag">LIVE</span>
+            </div>
+            <div class="triangle-readout">
+              <span class="readout-label">Triangles</span>
+              <strong id="triangleCount">0</strong>
+            </div>
+            <div class="stat-grid">
+              <div class="stat">
+                <span>Build</span>
+                <strong><span id="buildTime">0.0</span><small>ms</small></strong>
+              </div>
+              <div class="stat">
+                <span>Lattice</span>
+                <strong><span id="gridResolution">40</span><sup>3</sup></strong>
+              </div>
+              <div class="stat">
+                <span>Isolevel</span>
+                <strong id="isoStat">1.00</strong>
+              </div>
+            </div>
+          </aside>
+
+          <div class="time-code" aria-live="off">
+            <span class="time-code__label">Simulation time</span>
+            <span class="time-code__value"><span class="time-prefix">T+</span><span id="viewportTime">04.80</span><span class="time-unit">s</span></span>
+          </div>
+
+          <div class="axis-indicator" aria-hidden="true">
+            <span class="axis axis-x">X</span>
+            <span class="axis axis-y">Y</span>
+            <span class="axis axis-z">Z</span>
+          </div>
+
+          <div class="orbit-hint">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M5 8.5a8 8 0 0 1 13.8-2M19 15.5a8 8 0 0 1-13.8 2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+              <path d="m18.9 3.3.1 3.4-3.4-.1M5.1 20.7 5 17.3l3.4.1" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>Drag to orbit <i></i> Scroll to zoom</span>
+          </div>
+
+          <div class="corner corner-tl" aria-hidden="true"></div>
+          <div class="corner corner-tr" aria-hidden="true"></div>
+          <div class="corner corner-bl" aria-hidden="true"></div>
+          <div class="corner corner-br" aria-hidden="true"></div>
+        </section>
+
+        <aside class="control-deck" aria-label="Simulation controls">
+          <div class="deck-head">
+            <div>
+              <span class="deck-kicker">Control deck</span>
+              <h2>Field Parameters</h2>
+            </div>
+            <span class="deck-version">v. 0.160</span>
+          </div>
+
+          <section class="control-section transport-section">
+            <div class="section-label-row">
+              <span class="section-label">Transport</span>
+              <span class="shortcut-note"><kbd>Space</kbd> play / pause</span>
+            </div>
+            <div class="transport-row">
+              <button class="button button-primary" id="playButton" type="button" aria-pressed="false">
+                <span class="button-icon" id="playIcon" aria-hidden="true">
+                  <svg class="icon-pause" viewBox="0 0 20 20" fill="currentColor"><rect x="4.5" y="3.5" width="3.5" height="13" rx="1" /><rect x="12" y="3.5" width="3.5" height="13" rx="1" /></svg>
+                  <svg class="icon-play" viewBox="0 0 20 20" fill="currentColor"><path d="M6.2 3.7a1 1 0 0 1 1.5-.86l8.1 6.3a1 1 0 0 1 0 1.72l-8.1 6.3a1 1 0 0 1-1.5-.86V3.7Z" /></svg>
+                </span>
+                <span id="playLabel">Pause</span>
+              </button>
+              <button class="button button-secondary" id="stepButton" type="button" title="Advance one frame">
+                <span class="button-icon" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" fill="currentColor"><path d="M5 4.7a.8.8 0 0 1 1.22-.68l6.4 4.5a1.2 1.2 0 0 1 0 1.96l-6.4 4.5A.8.8 0 0 1 5 14.3V4.7Z" /><rect x="14" y="3.5" width="2.2" height="13" rx=".7" /></svg>
+                </span>
+                <span>Step</span>
+              </button>
+              <button class="icon-button" id="resetTopButton" type="button" aria-label="Reset all parameters and camera" title="Reset laboratory">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3.5 6.8A7 7 0 1 1 3.1 11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /><path d="M3.5 3.1v3.9h3.9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </button>
+            </div>
+          </section>
+
+          <section class="control-section">
+            <div class="section-label-row">
+              <label class="section-label" for="timeline">Timeline</label>
+              <output class="value-readout" id="timelineReadout" for="timeline">04.80 / 20.00 s</output>
+            </div>
+            <div class="timeline-shell">
+              <input id="timeline" class="range-input" type="range" min="0" max="20" step="0.01" value="4.8" aria-label="Simulation timeline, loops every twenty seconds" />
+              <div class="timeline-scale" aria-hidden="true"><span>00s</span><span>05</span><span>10</span><span>15</span><span>20s</span></div>
+            </div>
+          </section>
+
+          <section class="control-section">
+            <div class="section-label-row">
+              <span class="section-label" id="speedLabel">Time multiplier</span>
+              <span class="section-meta" id="speedReadout">1.00×</span>
+            </div>
+            <div class="segmented" role="group" aria-labelledby="speedLabel">
+              <button type="button" class="speed-option" data-speed="0.5" aria-pressed="false">0.5×</button>
+              <button type="button" class="speed-option is-active" data-speed="1" aria-pressed="true">1×</button>
+              <button type="button" class="speed-option" data-speed="2" aria-pressed="false">2×</button>
+              <button type="button" class="speed-option" data-speed="4" aria-pressed="false">4×</button>
+            </div>
+          </section>
+
+          <section class="control-section iso-section">
+            <div class="section-label-row">
+              <label class="section-label" for="isoInput">Isolevel threshold</label>
+              <span class="section-meta">ρ = value</span>
+            </div>
+            <form class="iso-form" id="isoForm" novalidate>
+              <div class="iso-input-wrap" id="isoInputWrap">
+                <span class="input-prefix" aria-hidden="true">ρ</span>
+                <input id="isoInput" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="1.00" aria-describedby="isoHelp isoError" />
+                <span class="input-unit">iso</span>
+              </div>
+              <button class="set-button" type="submit">Set</button>
+            </form>
+            <div class="hint-row">
+              <span id="isoHelp">Accepted range <strong>0.50–3.00</strong></span>
+              <span id="isoError" class="input-error" role="alert" aria-live="polite"></span>
+            </div>
+          </section>
+
+          <div class="deck-spacer"></div>
+
+          <section class="algorithm-note">
+            <span class="algorithm-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="m12 2.7 8.1 4.7v9.2L12 21.3l-8.1-4.7V7.4L12 2.7Z" stroke="currentColor" stroke-width="1" /><path d="m4.2 7.6 7.8 4.5 7.8-4.5M12 12.1v8.8" stroke="currentColor" stroke-width=".8" opacity=".55" /></svg>
+            </span>
+            <div>
+              <strong>Scalar field · 4 orbital sources</strong>
+              <span>Each edge crossing is resolved by linear interpolation. Old GPU buffers are disposed before every rebuild.</span>
+            </div>
+          </section>
+
+          <button class="reset-button" id="resetButton" type="button">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3.5 6.8A7 7 0 1 1 3.1 11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /><path d="M3.5 3.1v3.9h3.9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            <span>Reset simulation &amp; camera</span>
+          </button>
+        </aside>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

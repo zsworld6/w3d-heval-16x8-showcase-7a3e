@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#03060f">
+  <link rel="icon" href="data:,">
+  <title>The Truth · Orbit Timeline</title>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --panel: rgba(8, 14, 28, 0.82);
+      --border: rgba(150, 184, 255, 0.22);
+      --text: #eaf1ff;
+      --muted: #9fb1d0;
+      --accent: #8ad7ff;
+      --error: #ffb3b3;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #03060f;
+      color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    canvas {
+      position: fixed;
+      inset: 0;
+      display: block;
+      z-index: 0;
+    }
+
+    .scene-title {
+      position: fixed;
+      top: 22px;
+      left: 26px;
+      z-index: 1;
+      pointer-events: none;
+      text-transform: uppercase;
+      letter-spacing: 0.3em;
+      font-size: 12px;
+      font-weight: 700;
+      color: rgba(234, 241, 255, 0.78);
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.85);
+    }
+
+    .scene-title span {
+      display: block;
+      margin-top: 6px;
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      color: rgba(159, 177, 208, 0.8);
+    }
+
+    .hud {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      z-index: 2;
+      width: min(1080px, calc(100% - 40px));
+      padding: 14px 18px 16px;
+      transform: translateX(-50%);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .hud-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 22px;
+      margin-bottom: 10px;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #64748b;
+      box-shadow: 0 0 0 3px rgba(100, 116, 139, 0.18);
+    }
+
+    .status[data-playing="true"] .status-dot {
+      background: #6ee7b7;
+      box-shadow: 0 0 0 3px rgba(110, 231, 183, 0.2);
+    }
+
+    .status[data-playing="true"] {
+      color: #bff7e2;
+    }
+
+    .time-error {
+      margin: 0;
+      min-height: 1em;
+      font-size: 12px;
+      color: var(--error);
+      text-align: right;
+    }
+
+    .transport {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    button,
+    select,
+    input[type="text"] {
+      font: inherit;
+    }
+
+    button {
+      min-height: 38px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: rgba(30, 43, 70, 0.72);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 120ms ease, border-color 120ms ease, transform 120ms ease;
+    }
+
+    button:hover {
+      background: rgba(51, 72, 110, 0.9);
+      border-color: rgba(138, 215, 255, 0.5);
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    #play-button {
+      background: rgba(30, 121, 158, 0.82);
+      border-color: rgba(138, 215, 255, 0.58);
+    }
+
+    #reset-button {
+      background: rgba(74, 47, 76, 0.72);
+    }
+
+    .scrubber {
+      display: grid;
+      grid-template-columns: minmax(180px, 1fr) auto auto;
+      align-items: end;
+      gap: 16px;
+    }
+
+    .slider-field {
+      min-width: 0;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      margin: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .time-field,
+    .speed-field {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    input[type="text"],
+    select {
+      height: 36px;
+      padding: 0 9px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: rgba(5, 11, 24, 0.85);
+      color: var(--text);
+      outline: none;
+    }
+
+    input[type="text"] {
+      width: 86px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="text"]:focus,
+    select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(138, 215, 255, 0.2);
+    }
+
+    input[type="text"][aria-invalid="true"] {
+      border-color: var(--error);
+      box-shadow: 0 0 0 2px rgba(255, 179, 179, 0.18);
+    }
+
+    .unit {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    select {
+      min-width: 92px;
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    @media (max-width: 720px) {
+      .scene-title {
+        top: 14px;
+        left: 16px;
+        font-size: 10px;
+        letter-spacing: 0.2em;
+      }
+
+      .hud {
+        bottom: 10px;
+        width: calc(100% - 20px);
+        padding: 11px 12px 13px;
+        border-radius: 13px;
+      }
+
+      .hud-header {
+        margin-bottom: 8px;
+      }
+
+      .time-error {
+        font-size: 11px;
+        line-height: 1.25;
+      }
+
+      .transport {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 5px;
+        margin-bottom: 10px;
+      }
+
+      button {
+        min-height: 36px;
+        padding: 7px 3px;
+        font-size: 11px;
+      }
+
+      .scrubber {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px 12px;
+      }
+
+      .slider-field {
+        grid-column: 1 / -1;
+      }
+
+      input[type="text"] {
+        width: 100%;
+      }
+
+      .input-wrap {
+        width: 100%;
+      }
+
+      select {
+        width: 100%;
+        min-width: 0;
+      }
+    }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../../../vendor/three/build/three.module.js",
+        "three/addons/": "../../../vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+
+<body>
+  <div class="scene-title">The Truth<span>Orbit Timeline</span></div>
+
+  <main class="hud" aria-label="Orbit timeline controls">
+    <div class="hud-header">
+      <div class="status" id="playback-status" data-playing="false">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="playback-status-text">Paused</span>
+      </div>
+      <p class="time-error" id="time-error" role="alert" aria-live="polite"></p>
+    </div>
+
+    <div class="transport" role="group" aria-label="Playback">
+      <button type="button" id="step-back-button" title="Step back 1 second" aria-label="Step Back">Step Back</button>
+      <button type="button" id="play-button" aria-label="Play">Play</button>
+      <button type="button" id="pause-button" aria-label="Pause">Pause</button>
+      <button type="button" id="step-forward-button" title="Step forward 1 second" aria-label="Step Forward">Step Forward</button>
+      <button type="button" id="reset-button" aria-label="Reset">Reset</button>
+    </div>
+
+    <div class="scrubber">
+      <div class="slider-field">
+        <label for="timeline-slider">Timeline</label>
+        <input type="range" id="timeline-slider" min="0" max="100" step="0.01" value="0" aria-label="Timeline">
+      </div>
+
+      <div class="time-field">
+        <label for="time-input">Time</label>
+        <div class="input-wrap">
+          <input type="text" id="time-input" inputmode="decimal" autocomplete="off" spellcheck="false"
+            value="0.00" aria-describedby="time-error" aria-invalid="false" aria-label="Time in seconds">
+          <span class="unit" aria-hidden="true">s</span>
+        </div>
+      </div>
+
+      <div class="speed-field">
+        <label for="speed-select">Speed</label>
+        <select id="speed-select" aria-label="Playback speed">
+          <option value="0.25">0.25×</option>
+          <option value="0.5">0.5×</option>
+          <option value="1" selected>1×</option>
+          <option value="2">2×</option>
+          <option value="4">4×</option>
+        </select>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+
+</html>

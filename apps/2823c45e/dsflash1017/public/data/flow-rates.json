@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "tubes": [
+    { "id": "line-1", "rate": 1.32, "initialOffset": 0 },
+    { "id": "line-2", "rate": 1.2, "initialOffset": 0.17 },
+    { "id": "line-3", "rate": 1.14, "initialOffset": 0.34 },
+    { "id": "line-4", "rate": 1.32, "initialOffset": 0.51 },
+    { "id": "line-5", "rate": 1.2, "initialOffset": 0.68 },
+    { "id": "mobile-1", "rate": 1.32, "initialOffset": 0.85 },
+    { "id": "mobile-2", "rate": 1.2, "initialOffset": 0.02 }
+  ]
+}

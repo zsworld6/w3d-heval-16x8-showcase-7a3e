@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta
+            name="description"
+            content="Web Render Engine — a deterministic keyframe route player for 3D models."
+        />
+        <title>Web Render Engine · Keyframe Routes</title>
+        <link
+            rel="icon"
+            href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070b13'/%3E%3Cpath d='M32 8 54 20.8v22.4L32 56 10 43.2V20.8L32 8Z' fill='none' stroke='%23ffb15f' stroke-width='3'/%3E%3Cpath d='m13 22 19 11 19-11M32 33v20' fill='none' stroke='%2363e6d0' stroke-width='2.5'/%3E%3C/svg%3E"
+        />
+        <link rel="stylesheet" href="./styles.css" />
+        <script type="importmap">
+            {
+                "imports": {
+                    "three": "../../../vendor/three/build/three.module.js",
+                    "three/addons/": "../../../vendor/three/examples/jsm/"
+                }
+            }
+        </script>
+    </head>
+    <body data-theme="dark">
+        <main id="app">
+            <div id="viewport" aria-label="Interactive 3D viewport"></div>
+            <div class="scene-vignette" aria-hidden="true"></div>
+
+            <header class="topbar">
+                <div class="brand">
+                    <div class="brand-mark" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" role="presentation">
+                            <path d="M12 2.8 20 7.4v9.2l-8 4.6-8-4.6V7.4l8-4.6Z" />
+                            <path d="m4.4 7.7 7.6 4.4 7.6-4.4M12 12.1v8.5" />
+                        </svg>
+                    </div>
+                    <div class="brand-copy">
+                        <div class="brand-line">
+                            <h1>Web Render Engine</h1>
+                            <span class="edition-pill">ROUTE LAB</span>
+                        </div>
+                        <p>Linear keyframe translation · independent model timelines</p>
+                    </div>
+                </div>
+                <div class="top-actions">
+                    <button id="theme-toggle" class="icon-button" type="button" title="Switch theme">
+                        <svg class="theme-icon moon-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M20.2 15.4A8.2 8.2 0 0 1 8.6 3.8 8.2 8.2 0 1 0 20.2 15.4Z" />
+                        </svg>
+                        <svg class="theme-icon sun-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="12" cy="12" r="4" />
+                            <path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6" />
+                        </svg>
+                        <span id="theme-label">Dark</span>
+                    </button>
+                    <button id="screenshot-button" class="icon-button" type="button">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M4 7.5h3.1l1.2-2h7.4l1.2 2H20v11H4v-11Z" />
+                            <circle cx="12" cy="13" r="3.4" />
+                        </svg>
+                        <span>Screenshot</span>
+                    </button>
+                </div>
+            </header>
+
+            <aside class="panel source-panel" aria-label="Model sources">
+                <div class="source-heading">
+                    <span class="eyebrow">Scene</span>
+                    <span id="model-count" class="count-badge">0 models</span>
+                </div>
+                <button id="load-demo-button" class="action-button action-primary" type="button">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M5 5.5h5.5v5.5H5zM13.5 5.5H19V11h-5.5zM5 13.5h5.5V19H5z" />
+                        <path d="M16.2 13.3v6.2M13.1 16.4h6.2" />
+                    </svg>
+                    <span>Load route demo</span>
+                </button>
+                <div class="source-divider"><span>or</span></div>
+                <button id="browse-model-button" class="action-button action-secondary" type="button">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M4 7.5h6l1.5 2H20v9H4v-11Z" />
+                        <path d="M12 12.4v3.4M10.3 14.1h3.4" />
+                    </svg>
+                    <span>Load local model</span>
+                </button>
+                <input
+                    id="model-file-input"
+                    class="visually-hidden"
+                    type="file"
+                    accept=".glb,.gltf,.obj,.fbx"
+                    aria-label="Choose a local 3D model"
+                />
+                <p id="source-status" class="status-line" role="status">Preparing demo routes…</p>
+                <div class="nav-hint">
+                    <span>Drag</span> orbit
+                    <span>Right-drag</span> pan
+                    <span>Scroll</span> zoom
+                </div>
+            </aside>
+
+            <section class="panel route-panel" aria-labelledby="route-title">
+                <div class="panel-heading">
+                    <div>
+                        <span class="eyebrow">Route editor</span>
+                        <h2 id="route-title">Keyframe JSON</h2>
+                    </div>
+                    <span id="selected-model-badge" class="model-badge">demo-cube</span>
+                </div>
+                <label class="visually-hidden" for="route-json">Route JSON</label>
+                <textarea
+                    id="route-json"
+                    spellcheck="false"
+                    autocomplete="off"
+                    autocapitalize="off"
+                    aria-describedby="route-feedback"
+                ></textarea>
+                <div class="route-actions">
+                    <button id="apply-route-button" class="small-button" type="button">
+                        Apply route
+                    </button>
+                    <span id="route-feedback" class="route-feedback" role="alert" aria-live="polite"></span>
+                </div>
+                <p class="helper-text">
+                    <code>position</code> keyframes are interpolated linearly. Rotation and scale are
+                    left untouched.
+                </p>
+            </section>
+
+            <section class="panel player-panel" aria-label="Timeline player">
+                <div class="player-heading">
+                    <div class="selector-group">
+                        <label for="model-select">Model timeline</label>
+                        <select id="model-select" aria-label="Select animated model"></select>
+                    </div>
+                    <div class="time-group">
+                        <span id="play-state" class="play-state">PAUSED</span>
+                        <span id="time-readout" class="time-readout">0.00s / 8.00s</span>
+                    </div>
+                </div>
+                <div class="scrubber-row">
+                    <span id="start-time" class="edge-time">0s</span>
+                    <input
+                        id="time-slider"
+                        type="range"
+                        min="0"
+                        max="8"
+                        step="0.01"
+                        value="0"
+                        aria-label="Route time"
+                    />
+                    <span id="end-time" class="edge-time">8s</span>
+                </div>
+                <div class="transport-row">
+                    <button id="play-button" class="transport-button transport-primary" type="button">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8.5 5.8 9.2 6.2-9.2 6.2V5.8Z" /></svg>
+                        Play
+                    </button>
+                    <button id="pause-button" class="transport-button" type="button">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 5.8h3v12.4h-3zM13.5 5.8h3v12.4h-3z" /></svg>
+                        Pause
+                    </button>
+                    <button id="restart-button" class="transport-button" type="button">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M6.2 8.2V4.5M6.2 8.2h3.7" />
+                            <path d="M6.7 8A7.1 7.1 0 1 1 5 13.1" />
+                        </svg>
+                        Restart
+                    </button>
+                    <span id="keyframe-count" class="keyframe-count">4 keyframes</span>
+                </div>
+            </section>
+
+            <div id="toast" class="toast" role="status" aria-live="polite"></div>
+        </main>
+        <script type="module" src="./app.js"></script>
+    </body>
+</html>

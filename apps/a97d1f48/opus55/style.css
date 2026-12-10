@@ -1,0 +1,38 @@
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#07090d;color:#dfe6ef;font:13px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+#viewport{position:fixed;inset:0}
+#viewport canvas{display:block;touch-action:none}
+#title{position:fixed;top:14px;left:16px;display:flex;align-items:center;gap:10px;pointer-events:none}
+h1{margin:0;font-size:18px;font-weight:600;letter-spacing:.02em}
+.badge{font-size:11px;padding:2px 8px;border-radius:10px;background:#1c2533;border:1px solid #2e3b50;color:#9fb3cc}
+.badge.on{background:#3a2a10;border-color:#a8771f;color:#ffcf7a}
+#panel{position:fixed;top:14px;right:14px;width:270px;background:rgba(14,18,26,.88);border:1px solid #243044;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:12px;backdrop-filter:blur(6px)}
+.row{display:flex;justify-content:space-between;gap:8px}
+.lbl{color:#8a9ab0;font-size:12px}
+.val{font-weight:600;font-variant-numeric:tabular-nums}
+.dim{color:#7f8da2;font-weight:400}
+label{display:block;color:#8a9ab0;font-size:12px;margin-bottom:4px}
+input{width:100%;padding:7px 9px;border-radius:6px;border:1px solid #33435c;background:#0b0f16;color:#fff;font:inherit}
+input.bad{border-color:#e0545c}
+.error{margin-top:5px;color:#ff8a8f;font-size:12px}
+.palette{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 8px}
+button{font:inherit;color:#e6edf6;background:#1a2230;border:1px solid #2f3d54;border-radius:6px;padding:6px 8px;cursor:pointer}
+button:hover:not(:disabled){background:#243045}
+button:disabled{opacity:.45;cursor:not-allowed}
+.swatch{display:flex;align-items:center;gap:6px;justify-content:center}
+.swatch i{width:12px;height:12px;border-radius:50%;display:inline-block;border:1px solid rgba(255,255,255,.3)}
+.swatch.current{outline:2px solid #fff;outline-offset:-1px}
+.wide{width:100%}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#inspectBtn[aria-pressed="true"]{background:#5a3c0c;border-color:#d39a32;color:#ffe2a8}
+kbd{font-size:10px;padding:0 4px;border:1px solid #4a5a72;border-radius:3px;margin-left:3px}
+@media (max-width:640px){
+  #title{top:10px;left:12px}
+  h1{font-size:15px}
+  #panel{top:auto;bottom:8px;left:8px;right:8px;width:auto;padding:9px;gap:8px;max-height:52vh;overflow:auto}
+  .info{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
+  .palette{grid-template-columns:repeat(6,1fr);gap:4px;margin:4px 0 6px}
+  .swatch span{display:none}
+  .swatch{padding:7px 0}
+  .swatch i{width:16px;height:16px}
+}

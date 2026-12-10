@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="initial-scale=1.0, user-scalable=no">
+        <title>Three.js Ocean Scene - Seabed Trench</title>
+        <link rel="icon" href="#">
+        <link rel="stylesheet" href="./style.css">
+        <script type="importmap">
+            {
+                "imports":
+                {
+                    "three": "../../../vendor/three/build/three.module.min.js",
+                    "three/addons/": "../../../vendor/three/examples/jsm/"
+                }
+            }
+        </script>
+    </head>
+    <body>
+        <section id="trenchPanel" class="trenchPanel" data-state="idle" aria-label="Seabed Trench">
+            <button id="trenchToggle" class="trenchToggle" type="button" aria-expanded="true" aria-controls="trenchBody">
+                <span class="trenchToggleTitle">Seabed Trench</span>
+                <span class="trenchToggleIcon" aria-hidden="true"></span>
+            </button>
+            <div id="trenchBody" class="trenchBody">
+                <div class="trenchFields">
+                    <label class="trenchField">
+                        <span class="trenchLabel">Center X (m)</span>
+                        <input id="trenchCenterX" class="trenchInput" name="centerX" data-key="centerX" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="0">
+                    </label>
+                    <label class="trenchField">
+                        <span class="trenchLabel">Center Z (m)</span>
+                        <input id="trenchCenterZ" class="trenchInput" name="centerZ" data-key="centerZ" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="-40">
+                    </label>
+                    <label class="trenchField">
+                        <span class="trenchLabel">Length (m)</span>
+                        <input id="trenchLength" class="trenchInput" name="length" data-key="length" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="160">
+                    </label>
+                    <label class="trenchField">
+                        <span class="trenchLabel">Width (m)</span>
+                        <input id="trenchWidth" class="trenchInput" name="width" data-key="width" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="48">
+                    </label>
+                    <label class="trenchField">
+                        <span class="trenchLabel">Depth (m)</span>
+                        <input id="trenchDepth" class="trenchInput" name="depth" data-key="depth" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="30">
+                    </label>
+                    <label class="trenchField">
+                        <span class="trenchLabel">Heading (deg)</span>
+                        <input id="trenchHeading" class="trenchInput" name="heading" data-key="heading" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="20">
+                    </label>
+                </div>
+                <div class="trenchActions">
+                    <button id="trenchApply" class="trenchButton trenchApply" type="button">Apply Trench</button>
+                    <button id="trenchReset" class="trenchButton trenchReset" type="button">Reset Terrain</button>
+                </div>
+                <p id="trenchStatus" class="trenchStatus" role="status" aria-live="polite">No trench applied.</p>
+                <p id="trenchError" class="trenchError" role="alert" hidden></p>
+                <p class="trenchHint">
+                    <span id="trenchCamera">Camera at X 0, Z 0.</span>
+                    <span>Heading turns the long axis clockwise from +X. Dive below the surface to see the cut.</span>
+                </p>
+            </div>
+        </section>
+        <script type="module" src="./script.js"></script>
+    </body>
+</html>

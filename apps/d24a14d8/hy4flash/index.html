@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#060a18" />
+    <title>Isosurface Laboratory — Marching Cubes Metaballs</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="scene" aria-label="Interactive three-dimensional metaball isosurface"></canvas>
+      <div class="vignette" aria-hidden="true"></div>
+
+      <header class="masthead">
+        <div class="eyebrow"><span class="pulse" aria-hidden="true"></span> Real-time field study</div>
+        <h1>Isosurface <span>Laboratory</span></h1>
+        <p>Marching cubes · linear edge interpolation · implicit metaballs</p>
+      </header>
+
+      <aside class="method-card" aria-label="Simulation method">
+        <div class="method-row"><span>Field</span><strong id="grid-readout">—</strong></div>
+        <div class="method-row"><span>Extract</span><strong>Marching cubes</strong></div>
+        <div class="method-row"><span>Surface</span><strong>Lit · double-sided</strong></div>
+        <div class="method-hint"><kbd>Space</kbd> play/pause <span>·</span> <kbd>→</kbd> step <span>·</span> <kbd>R</kbd> reset</div>
+      </aside>
+
+      <section class="control-panel" aria-label="Simulation controls">
+        <div class="panel-title">
+          <div>
+            <span class="panel-kicker">Control deck</span>
+            <h2>Shape the field</h2>
+          </div>
+          <span id="state-badge" class="state-badge">Running</span>
+        </div>
+
+        <div class="stats" aria-label="Simulation telemetry">
+          <div class="stat">
+            <span class="stat-label">Triangles</span>
+            <output id="triangle-count" aria-live="off">0</output>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Simulation time</span>
+            <output id="sim-time" aria-live="off">0.00 s</output>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Rebuild</span>
+            <output id="rebuild-time" aria-live="off">0.0 ms</output>
+          </div>
+        </div>
+
+        <div class="timeline-block">
+          <div class="row-label">
+            <label for="timeline">Timeline <span class="wrap-tag">↻ wraps</span></label>
+            <output id="time-readout" for="timeline">0.00 / 12.00 s</output>
+          </div>
+          <input id="timeline" type="range" min="0" max="12" step="0.01" value="0" aria-label="Wrapping simulation timeline" />
+          <div class="range-ends" aria-hidden="true"><span>0 s</span><span>12 s</span></div>
+        </div>
+
+        <form id="control-form" novalidate>
+          <div class="transport">
+            <button id="play-pause" class="button button-primary" type="button" title="Play / Pause" aria-label="Play / Pause simulation">
+              <span class="button-icon" id="play-icon" aria-hidden="true">Ⅱ</span>
+              <span id="play-label">Pause</span>
+            </button>
+            <button id="step" class="button" type="button" title="Step forward 0.25 seconds">
+              <span class="button-icon" aria-hidden="true">→</span>
+              <span>Step</span>
+            </button>
+            <button id="reset" class="button button-quiet" type="button" title="Reset all defaults">
+              <span class="button-icon" aria-hidden="true">↺</span>
+              <span>Reset</span>
+            </button>
+          </div>
+
+          <div class="settings">
+            <div class="setting">
+              <label for="isolevel">Isolevel <span id="iso-range" class="range-hint">0.60–1.55</span></label>
+              <input
+                id="isolevel"
+                type="number"
+                min="0.60"
+                max="1.55"
+                step="0.01"
+                value="1.12"
+                inputmode="decimal"
+                aria-describedby="iso-range iso-feedback"
+                autocomplete="off"
+              />
+            </div>
+            <div class="setting">
+              <label for="speed">Speed</label>
+              <select id="speed" aria-label="Simulation speed">
+                <option value="0.25">0.25×</option>
+                <option value="0.5">0.5×</option>
+                <option value="1" selected>1×</option>
+                <option value="2">2×</option>
+              </select>
+            </div>
+          </div>
+        </form>
+
+        <p id="iso-feedback" class="feedback" role="status" aria-live="polite"></p>
+      </section>
+
+      <div id="webgl-error" class="webgl-error" hidden>
+        <strong>WebGL is unavailable.</strong>
+        <span>The control deck remains usable, but the surface cannot be rendered in this browser.</span>
+      </div>
+    </div>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

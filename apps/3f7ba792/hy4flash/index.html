@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="initial-scale=1.0, user-scalable=no">
+        <base href="./source/">
+        <link rel="icon" href="#">
+        <link rel="stylesheet" href="./style.css">
+        <script type="importmap">
+            {
+                "imports":
+                {
+                    "three": "../../../../vendor/three/build/three.module.js",
+                    "three/addons/": "../../../../vendor/three/examples/jsm/"
+                }
+            }
+        </script>
+    </head>
+    <body>
+        <button id="trench-panel-toggle" type="button" aria-controls="trench-panel" aria-expanded="true">Seabed Trench</button>
+
+        <section id="trench-panel" aria-labelledby="trench-panel-title">
+            <h2 id="trench-panel-title">Seabed Trench</h2>
+            <p class="trench-hint">Carve a flat-floored trench into the seabed. Values are in metres.</p>
+
+            <form id="trench-form" novalidate>
+                <div class="trench-grid">
+                    <label for="trench-center-x">
+                        <span>Center X</span>
+                        <input id="trench-center-x" name="centerX" type="text" inputmode="decimal" autocomplete="off" value="0">
+                        <small>-512 to 512</small>
+                    </label>
+
+                    <label for="trench-center-z">
+                        <span>Center Z</span>
+                        <input id="trench-center-z" name="centerZ" type="text" inputmode="decimal" autocomplete="off" value="-40">
+                        <small>-512 to 512</small>
+                    </label>
+
+                    <label for="trench-length">
+                        <span>Length</span>
+                        <input id="trench-length" name="length" type="text" inputmode="decimal" autocomplete="off" value="60">
+                        <small>1 to 1024</small>
+                    </label>
+
+                    <label for="trench-width">
+                        <span>Width</span>
+                        <input id="trench-width" name="width" type="text" inputmode="decimal" autocomplete="off" value="20">
+                        <small>1 to 1024</small>
+                    </label>
+
+                    <label for="trench-depth">
+                        <span>Depth</span>
+                        <input id="trench-depth" name="depth" type="text" inputmode="decimal" autocomplete="off" value="35">
+                        <small>1 to 1000</small>
+                    </label>
+
+                    <label for="trench-heading">
+                        <span>Heading</span>
+                        <input id="trench-heading" name="heading" type="text" inputmode="decimal" autocomplete="off" value="0">
+                        <small>-360 to 360 degrees</small>
+                    </label>
+                </div>
+
+                <div class="trench-actions">
+                    <button id="trench-apply" type="submit">Apply Trench</button>
+                    <button id="trench-reset" type="button">Reset Terrain</button>
+                </div>
+
+                <output id="trench-status" role="status" aria-live="polite">No trench applied.</output>
+            </form>
+        </section>
+
+        <script type="module" src="./script.js"></script>
+    </body>
+</html>

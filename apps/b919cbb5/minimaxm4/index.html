@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Browser workbench for editing and rehearsing two satellite solar-wing transforms on a linear keyframe timeline." />
+    <title>Array Deployment Choreographer</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./css/styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#wing-select">Skip to controls</a>
+
+    <noscript>
+      <p class="noscript">This workbench needs JavaScript and WebGL to show the 3D assembly and edit the timeline.</p>
+    </noscript>
+
+    <div class="app">
+      <header class="topbar">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div class="brand-text">
+          <h1>Array Deployment Choreographer</h1>
+          <p class="tagline">Procedural Three.js workbench for editing and rehearsing two solar-wing transforms</p>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="stage" id="stage" aria-label="3D assembly view">
+          <canvas
+            id="scene-canvas"
+            role="img"
+            aria-label="Satellite bus on a cylindrical pedestal with two solar wings, wing-left and wing-right"
+          ></canvas>
+          <div class="wing-tags" aria-hidden="true">
+            <span class="wing-tag" data-label="wing-left"><i></i>wing-left</span>
+            <span class="wing-tag" data-label="wing-right"><i></i>wing-right</span>
+          </div>
+          <button type="button" class="stage-button" id="frame-view">Frame view</button>
+          <p class="stage-hint">
+            <span>Drag to orbit · scroll to zoom · right-drag to pan</span>
+            <span class="hint-keys">Keys: Space play or pause · R restart · Left and Right arrows step time</span>
+          </p>
+          <p class="stage-fallback" id="stage-fallback" role="alert" hidden>
+            WebGL could not be started in this browser, so the 3D view is unavailable. The timeline editor still works.
+          </p>
+        </section>
+
+        <section class="timeline" aria-labelledby="timeline-heading">
+          <div class="timeline-head">
+            <h2 id="timeline-heading">Deployment Timeline</h2>
+            <p class="time-readout">
+              <span class="time-label">Timeline time</span>
+              <span id="time-display">0.00 s / 10.00 s</span>
+            </p>
+            <div class="transport">
+              <button type="button" class="btn btn-primary" id="play-pause">
+                <span class="btn-icon" aria-hidden="true" id="play-pause-icon"></span>
+                <span id="play-pause-label">Play</span>
+              </button>
+              <button type="button" class="btn" id="restart">Restart</button>
+              <button type="button" class="btn" id="delete-keyframe">Delete keyframe</button>
+            </div>
+          </div>
+
+          <div class="scrub" id="scrub">
+            <div class="scrub-row">
+              <span class="lane-name lane-heading">Scrub</span>
+              <div class="rail">
+                <input
+                  type="range"
+                  id="timeline"
+                  min="0"
+                  max="10"
+                  step="0.01"
+                  value="0"
+                  aria-label="Timeline scrubber"
+                />
+              </div>
+            </div>
+            <div class="lanes">
+              <div class="scrub-row lane" data-wing="wing-left">
+                <span class="lane-name"><i class="chip"></i>wing-left</span>
+                <div class="rail lane-rail" id="lane-wing-left"></div>
+              </div>
+              <div class="scrub-row lane" data-wing="wing-right">
+                <span class="lane-name"><i class="chip"></i>wing-right</span>
+                <div class="rail lane-rail" id="lane-wing-right"></div>
+              </div>
+              <div class="playhead" aria-hidden="true"></div>
+            </div>
+            <div class="scrub-row ticks-row" aria-hidden="true">
+              <span class="lane-name"></span>
+              <div class="rail ticks" id="timeline-ticks"></div>
+            </div>
+          </div>
+          <p class="timeline-status" id="timeline-status" role="status"></p>
+        </section>
+
+        <aside class="panel" aria-label="Workbench controls">
+          <section class="card" aria-labelledby="wing-heading">
+            <h2 id="wing-heading">Wing selector</h2>
+            <label class="field-label" for="wing-select">Wing</label>
+            <select id="wing-select" name="wing">
+              <option value="wing-left">wing-left</option>
+              <option value="wing-right">wing-right</option>
+            </select>
+            <p class="hint" id="wing-hint"></p>
+          </section>
+
+          <section class="card" aria-labelledby="transform-heading">
+            <h2 id="transform-heading">Transform</h2>
+            <form id="transform-form" novalidate>
+              <div class="group" role="group" aria-labelledby="position-label">
+                <h3 id="position-label">Position <span class="unit">metres · -10 to 10</span></h3>
+                <div class="grid-3">
+                  <div class="field">
+                    <label for="pos-x">Position X</label>
+                    <input id="pos-x" name="pos-x" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" role="spinbutton" aria-valuemin="-10" aria-valuemax="10" aria-describedby="transform-error" />
+                  </div>
+                  <div class="field">
+                    <label for="pos-y">Position Y</label>
+                    <input id="pos-y" name="pos-y" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" role="spinbutton" aria-valuemin="-10" aria-valuemax="10" aria-describedby="transform-error" />
+                  </div>
+                  <div class="field">
+                    <label for="pos-z">Position Z</label>
+                    <input id="pos-z" name="pos-z" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" role="spinbutton" aria-valuemin="-10" aria-valuemax="10" aria-describedby="transform-error" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="group" role="group" aria-labelledby="rotation-label">
+                <h3 id="rotation-label">Rotation <span class="unit">degrees · -360 to 360</span></h3>
+                <div class="grid-3">
+                  <div class="field">
+                    <label for="rot-x">Rotation X</label>
+                    <input id="rot-x" name="rot-x" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" role="spinbutton" aria-valuemin="-360" aria-valuemax="360" aria-describedby="transform-error" />
+                  </div>
+                  <div class="field">
+                    <label for="rot-y">Rotation Y</label>
+                    <input id="rot-y" name="rot-y" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" role="spinbutton" aria-valuemin="-360" aria-valuemax="360" aria-describedby="transform-error" />
+                  </div>
+                  <div class="field">
+                    <label for="rot-z">Rotation Z</label>
+                    <input id="rot-z" name="rot-z" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" role="spinbutton" aria-valuemin="-360" aria-valuemax="360" aria-describedby="transform-error" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="apply-row">
+                <div class="field scale-field">
+                  <label for="scale">Uniform scale <span class="unit">0.1 to 5</span></label>
+                  <input id="scale" name="scale" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" role="spinbutton" aria-valuemin="0.1" aria-valuemax="5" aria-describedby="transform-error" />
+                </div>
+                <button type="submit" class="btn btn-primary" id="apply-transform">Apply Transform</button>
+              </div>
+              <p class="hint">Applies now and stores a keyframe at the current time.</p>
+              <p class="msg msg-error" id="transform-error" role="alert" hidden></p>
+              <p class="msg msg-ok" id="transform-status" role="status" hidden></p>
+            </form>
+          </section>
+
+          <section class="card" aria-labelledby="data-heading">
+            <h2 id="data-heading">Timeline JSON</h2>
+            <div class="button-row">
+              <button type="button" class="btn" id="export-json">Export JSON</button>
+              <button type="button" class="btn" id="import-json">Import JSON</button>
+            </div>
+            <label class="field-label" for="import-file">Load JSON file</label>
+            <input type="file" id="import-file" accept=".json,application/json" />
+            <label class="field-label" for="timeline-json">Timeline JSON</label>
+            <textarea
+              id="timeline-json"
+              rows="4"
+              spellcheck="false"
+              placeholder='Export writes the current keyframes here. Paste JSON here and choose "Import JSON" to restore them.'
+            ></textarea>
+            <p class="msg msg-error" id="data-error" role="alert" hidden></p>
+            <p class="msg msg-ok" id="data-status" role="status" hidden></p>
+
+            <div class="scene-row">
+              <button type="button" class="btn" id="reset-scene">Reset Scene</button>
+              <p class="hint">Restores the initial geometry, keyframes, selection and start time.</p>
+            </div>
+            <p class="msg msg-ok" id="scene-status" role="status" hidden></p>
+          </section>
+
+        </aside>
+      </main>
+    </div>
+
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>

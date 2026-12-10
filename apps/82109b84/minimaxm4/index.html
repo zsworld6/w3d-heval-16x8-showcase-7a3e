@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <title>The Truth · Deterministic Orbit Timeline</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./css/styles.css">
+
+  <!-- three.js 0.160.1 is preinstalled in ./node_modules (see package.json). -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../../../vendor/three/build/three.module.js",
+        "three/addons/": "../../../vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="scene" role="img" aria-label="A black monolith orbited by the eight planets of the solar system">
+    Your browser does not support the canvas element.
+  </canvas>
+
+  <header class="hud">
+    <h1>The Truth</h1>
+    <p>Deterministic orbit timeline</p>
+  </header>
+
+  <section class="panel" id="timeline-panel" aria-label="Orbit timeline"
+           data-time="0.000" data-playing="false" data-speed="1">
+    <div class="slider-row">
+      <span class="bound" id="time-start">0.000 s</span>
+      <input class="slider" type="range" id="timeline-slider" min="0" max="120" step="0.001" value="0"
+             aria-label="Timeline position in seconds">
+      <span class="bound bound-end" id="time-end">120.000 s</span>
+    </div>
+
+    <div class="controls-row">
+      <div class="group transport" role="group" aria-label="Playback">
+        <button class="btn" type="button" id="btn-step-back" title="Step back 0.5 seconds">
+          <svg class="icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 2.5h2.2v11H3zM13 2.5v11L5.8 8z"/></svg>
+          <span>Step Back</span>
+        </button>
+        <button class="btn btn-primary" type="button" id="btn-play" aria-pressed="false" title="Play or pause the timeline">
+          <svg class="icon icon-play" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 2.5v11l9-5.5z"/></svg>
+          <svg class="icon icon-pause" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 2.5h3v11H4zM9 2.5h3v11H9z"/></svg>
+          <span id="btn-play-label">Play</span>
+        </button>
+        <button class="btn" type="button" id="btn-step-forward" title="Step forward 0.5 seconds">
+          <span>Step Forward</span>
+          <svg class="icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M10.8 2.5H13v11h-2.2zM3 2.5v11L10.2 8z"/></svg>
+        </button>
+        <button class="btn" type="button" id="btn-reset" title="Pause and return to the start">Reset</button>
+      </div>
+
+      <form class="group seek" id="seek-form" novalidate>
+        <label for="time-input">Time <span class="unit">(s)</span></label>
+        <input class="field" type="text" id="time-input" value="0.000" inputmode="decimal"
+               autocomplete="off" spellcheck="false" aria-invalid="false" aria-describedby="time-error">
+        <button class="btn" type="submit" id="btn-seek" title="Jump to the time in the field">Seek</button>
+      </form>
+
+      <div class="group speed">
+        <label for="speed-select">Speed</label>
+        <select class="field" id="speed-select">
+          <option value="0.25">0.25×</option>
+          <option value="0.5">0.5×</option>
+          <option value="1" selected>1×</option>
+          <option value="2">2×</option>
+          <option value="4">4×</option>
+          <option value="8">8×</option>
+          <option value="16">16×</option>
+        </select>
+      </div>
+
+      <output class="status" id="status" aria-live="off">
+        <span id="status-state">Paused</span>
+        <span aria-hidden="true">·</span>
+        <span id="status-detail">1× · 0.000 s</span>
+      </output>
+    </div>
+
+    <p class="error" id="time-error" role="alert" hidden></p>
+    <p class="error" id="fatal-error" role="alert" hidden></p>
+  </section>
+
+  <noscript><p class="noscript">This scene needs JavaScript to run.</p></noscript>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

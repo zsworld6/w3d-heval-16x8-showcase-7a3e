@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ribbon Field Inspector</title>
+  <meta name="description" content="Inspect, recolor and isolate a deterministic field of procedural 3D polyline ribbons.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23070a12'/%3E%3Cpath d='M5 22c6-14 8 4 14-8s5 2 8-4' fill='none' stroke='%23ffb020' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "../../../vendor/three/build/three.module.min.js",
+      "three/addons/": "../../../vendor/three/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <div id="viewport">
+      <canvas id="scene" aria-label="3D view of the ribbon field"></canvas>
+      <div class="vignette" aria-hidden="true"></div>
+
+      <header id="title-block">
+        <svg class="logo" viewBox="0 0 28 28" aria-hidden="true" focusable="false">
+          <path d="M2 8c6-7 8 7 14 0s6-5 10-2" stroke="#ffb020"/>
+          <path d="M2 14c6-7 8 7 14 0s6-5 10-2" stroke="#4da3ff"/>
+          <path d="M2 20c6-7 8 7 14 0s6-5 10-2" stroke="#55e6b0"/>
+        </svg>
+        <div>
+          <h1>Ribbon Field Inspector</h1>
+          <p id="subtitle">Procedural polyline ribbons</p>
+        </div>
+      </header>
+
+      <div id="inspect-badge" hidden>
+        <strong>Isolated view</strong>
+        <span>side orthographic</span>
+      </div>
+
+      <div id="hover-chip" hidden>
+        <span class="dot" aria-hidden="true"></span>
+        <span>Hover</span>
+        <b id="hover-chip-id">#1</b>
+      </div>
+
+      <div id="scale-bar" hidden>
+        <div id="scale-line"></div>
+        <span id="scale-label">1 unit</span>
+      </div>
+
+      <p id="view-hint">Drag to orbit · scroll to zoom · click a ribbon to select</p>
+      <button id="reset-camera" type="button">Reset Camera</button>
+
+      <div id="webgl-fallback" hidden>
+        <strong>3D view unavailable</strong>
+        <p>WebGL could not be started in this browser. The inspector controls still work.</p>
+      </div>
+    </div>
+
+    <aside id="panel" aria-label="Ribbon inspector controls">
+      <section id="selection-section">
+        <div class="section-head">
+          <h2>Selection</h2>
+          <span id="hover-readout" class="readout">Hover <b id="hover-readout-id">—</b></span>
+        </div>
+        <div class="stats" aria-live="polite">
+          <div class="stat">
+            <span class="stat-label">ID</span>
+            <span class="stat-value" id="selected-id">—</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Polyline length</span>
+            <span class="stat-value" id="selected-length">—</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Color</span>
+            <span class="stat-value"><i id="selected-swatch" class="swatch" aria-hidden="true"></i><span id="selected-color">—</span></span>
+          </div>
+        </div>
+        <p id="selection-meta" class="meta"><span id="selection-meta-text">No ribbon selected. Click a ribbon or enter an ID.</span><i id="default-swatch" class="swatch" hidden aria-hidden="true"></i></p>
+      </section>
+
+      <section id="id-section">
+        <form id="id-form" novalidate>
+          <label for="ribbon-id" class="h2">Ribbon ID</label>
+          <input id="ribbon-id" name="ribbon-id" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="1–30" aria-invalid="false" aria-describedby="id-hint id-error">
+          <button type="submit" id="id-go">Select</button>
+        </form>
+        <p id="id-hint" class="meta">Whole numbers 1–30 · press Enter to select.</p>
+        <p id="id-error" class="error" role="alert" aria-live="assertive"></p>
+      </section>
+
+      <section id="palette-section">
+        <div class="section-head">
+          <h2 id="palette-label">Recolor selected ribbon</h2>
+        </div>
+        <div id="palette" role="group" aria-labelledby="palette-label"></div>
+        <button type="button" id="clear-colors" class="btn">Clear all colors</button>
+      </section>
+
+      <section id="ribbons-section">
+        <div class="section-head">
+          <h2 id="ribbons-label">Ribbons</h2>
+          <span id="ribbons-count" class="readout">30</span>
+        </div>
+        <div id="ribbon-list" role="group" aria-labelledby="ribbons-label"></div>
+      </section>
+
+      <section id="view-section">
+        <button type="button" id="inspect-toggle" role="switch" aria-checked="false">
+          <span class="switch-label">Inspect Mode</span>
+          <span class="switch-controls">
+            <kbd aria-hidden="true">I</kbd>
+            <span class="track" aria-hidden="true"><span class="knob"></span></span>
+          </span>
+        </button>
+        <p id="status" class="meta" role="status" aria-live="polite"></p>
+      </section>
+    </aside>
+  </div>
+
+  <noscript>
+    <p class="noscript">Ribbon Field Inspector needs JavaScript to render the 3D ribbon field.</p>
+  </noscript>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

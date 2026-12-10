@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="A local Three.js inspector for a deterministic field of procedural 3D polyline ribbons.">
+  <title>Ribbon Field Inspector</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../../../vendor/three/build/three.module.js",
+        "three/addons/": "../../../vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body data-selected-id="" data-hover-id="" data-inspect="false" data-camera="perspective">
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div class="brand-copy">
+          <h1>Ribbon Field Inspector</h1>
+          <p>Deterministic procedural polyline study</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="header-pill"><span class="header-dot"></span> 20 ribbons</span>
+        <span class="header-pill header-pill--quiet">Local WebGL</span>
+        <button type="button" id="reset-camera" class="reset-button" aria-label="Reset camera to the default oblique view">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.8 7.1A6.5 6.5 0 1 0 16 11M16 3.7v3.7h-3.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Reset Camera
+        </button>
+      </div>
+    </header>
+
+    <aside class="sidebar" aria-label="Inspector controls">
+      <section class="panel selection-panel" aria-labelledby="selection-heading">
+        <div class="panel-heading">
+          <div>
+            <span class="eyebrow">01 / Target</span>
+            <h2 id="selection-heading">Selection</h2>
+          </div>
+          <span id="selection-state" class="state-pill">No active ribbon</span>
+        </div>
+
+        <form id="id-form" class="id-form" novalidate>
+          <label for="ribbon-id">Ribbon ID</label>
+          <div class="id-input-row">
+            <input id="ribbon-id" name="ribbon-id" type="number" step="1" min="1" max="20" inputmode="numeric"
+                   placeholder="1–20" aria-describedby="id-hint id-error" autocomplete="off">
+            <kbd>Enter</kbd>
+          </div>
+          <p id="id-hint" class="field-hint">Type a whole number, then press Enter.</p>
+          <p id="id-error" class="field-error" role="alert" hidden></p>
+        </form>
+
+        <div class="metric-grid" aria-live="polite">
+          <div class="metric"><span>ID</span><strong id="selected-id">—</strong></div>
+          <div class="metric"><span>Polyline length</span><strong id="selected-length">—</strong></div>
+          <div class="metric metric--wide">
+            <span>Color name</span>
+            <strong id="selected-color" class="color-value"><i id="selected-swatch" class="color-swatch"></i>—</strong>
+          </div>
+        </div>
+
+        <div class="hover-readout">
+          <span>Hover ID</span>
+          <strong id="hover-id">—</strong>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="palette-heading">
+        <div class="panel-heading">
+          <div>
+            <span class="eyebrow">02 / Appearance</span>
+            <h2 id="palette-heading">Palette</h2>
+          </div>
+          <span class="panel-note">Applies to selection</span>
+        </div>
+        <div id="palette-buttons" class="palette-grid" role="group" aria-label="Palette colors"></div>
+        <button type="button" id="clear-colors" class="utility-button">Clear all colors</button>
+      </section>
+
+      <section class="panel" aria-labelledby="view-heading">
+        <div class="panel-heading">
+          <div>
+            <span class="eyebrow">03 / Isolation</span>
+            <h2 id="view-heading">View</h2>
+          </div>
+        </div>
+        <button type="button" id="inspect-toggle" class="inspect-toggle" role="switch" aria-checked="false" disabled>
+          <span class="toggle-copy">
+            <strong>Inspect Mode</strong>
+            <small>Side orthographic isolation</small>
+          </span>
+          <span class="toggle-control"><kbd>I</kbd><span class="track"><span class="thumb"></span></span></span>
+        </button>
+        <p class="panel-footnote">Press <kbd>I</kbd> with a ribbon selected. Turns off orbit controls and hides the rest of the field.</p>
+      </section>
+
+      <section class="panel register-panel" aria-labelledby="register-heading">
+        <div class="panel-heading">
+          <div>
+            <span class="eyebrow">04 / Index</span>
+            <h2 id="register-heading">Field register</h2>
+          </div>
+          <span class="panel-note">ID · length</span>
+        </div>
+        <div id="register-list" class="register-list" aria-label="Ribbon register"></div>
+      </section>
+
+      <p class="sidebar-footer">Drag to orbit · Scroll to zoom · Click a ribbon to select</p>
+    </aside>
+
+    <main class="viewport" id="viewport" aria-label="Three.js ribbon field viewport">
+      <div id="canvas-host" class="canvas-host"></div>
+      <div class="viewport-vignette" aria-hidden="true"></div>
+      <div class="scene-label" aria-hidden="true">
+        <span class="scene-label__line"></span>
+        <span>FIELD / PROCEDURAL-20</span>
+      </div>
+      <div id="mode-badge" class="mode-badge"><span id="mode-dot"></span><span id="mode-text">Perspective · Orbit</span></div>
+      <div id="inspect-frame" class="inspect-frame" hidden aria-hidden="true">
+        <span class="frame-corner frame-corner--tl"></span>
+        <span class="frame-corner frame-corner--tr"></span>
+        <span class="frame-corner frame-corner--bl"></span>
+        <span class="frame-corner frame-corner--br"></span>
+        <span class="frame-center"></span>
+        <div id="inspect-banner" class="inspect-banner">Inspect mode</div>
+      </div>
+      <div class="viewport-bottom">
+        <p id="viewport-selection" class="viewport-selection">Click a ribbon to inspect its geometry</p>
+        <p class="viewport-help" id="viewport-help">Click background to clear · I to inspect</p>
+      </div>
+      <div id="hover-tag" class="hover-tag" hidden>Hover</div>
+      <noscript><p class="noscript">JavaScript is required to render the ribbon field.</p></noscript>
+    </main>
+  </div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

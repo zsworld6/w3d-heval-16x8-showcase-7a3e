@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Web Render Engine · keyframe route player</title>
+    <meta
+      name="description"
+      content="Offline WebGL viewer with a deterministic keyframe route player: linear translation between keyframes, per-model timelines, local model loading and screenshots."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cpath d='M16 6l9 5v10l-9 5-9-5V11z' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M16 16v10M16 16l9-5M16 16L7 11' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./css/styles.css" />
+  </head>
+  <body>
+    <div class="app" id="app">
+      <header class="topbar">
+        <div class="brand">
+          <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="32" height="32" rx="8" fill="currentColor" />
+            <path
+              d="M16 6l9 5v10l-9 5-9-5V11z"
+              fill="none"
+              stroke="#fff"
+              stroke-width="2.2"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M16 16v10M16 16l9-5M16 16L7 11"
+              fill="none"
+              stroke="#fff"
+              stroke-width="2.2"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <div class="brand__text">
+            <h1 class="brand__title">Web Render Engine</h1>
+            <p class="brand__subtitle">Deterministic keyframe route player</p>
+          </div>
+        </div>
+
+        <div class="toolbar" role="toolbar" aria-label="Viewport tools">
+          <button
+            type="button"
+            class="tool"
+            id="toggle-skybox"
+            aria-pressed="true"
+            title="Toggle skybox"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M3 17.5l5.2-6.4a1 1 0 011.56 0l3 3.7 1.9-2.3a1 1 0 011.55 0L21 17.5M4 20h16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <circle cx="8.5" cy="8" r="2.4" fill="none" stroke="currentColor" stroke-width="1.7" />
+            </svg>
+            <span class="tool__label">Skybox</span>
+          </button>
+          <button
+            type="button"
+            class="tool"
+            id="toggle-grid"
+            aria-pressed="true"
+            title="Toggle ground grid"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M3 9h18M3 15h18M9 3v18M15 3v18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+              />
+            </svg>
+            <span class="tool__label">Grid</span>
+          </button>
+          <button type="button" class="tool" id="toggle-theme" title="Switch light / dark theme">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-moon">
+              <path
+                d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-sun">
+              <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.7" />
+              <path
+                d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+              />
+            </svg>
+            <span class="tool__label">Theme</span>
+          </button>
+          <button type="button" class="tool" id="screenshot-btn" title="Save a PNG screenshot">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M4 8h3.2l1.4-2h6.8l1.4 2H20a1 1 0 011 1v9a1 1 0 01-1 1H4a1 1 0 01-1-1V9a1 1 0 011-1z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linejoin="round"
+              />
+              <circle cx="12" cy="13.5" r="3.2" fill="none" stroke="currentColor" stroke-width="1.7" />
+            </svg>
+            <span class="tool__label">Screenshot</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="stage" id="stage">
+        <div class="viewport" id="viewport">
+          <canvas id="scene-canvas" aria-label="3D viewport"></canvas>
+
+          <div class="boot" id="boot-loader" role="status">
+            <span class="boot__spinner" aria-hidden="true"></span>
+            <span id="boot-status">Loading the render engine…</span>
+          </div>
+
+          <div class="empty-state" id="empty-state" hidden>
+            <p class="empty-state__title">No models loaded</p>
+            <p class="empty-state__hint">
+              Press <strong>Load route demo</strong> to add <code>demo-cube</code> and
+              <code>demo-pyramid</code>, or load a local model file.
+            </p>
+          </div>
+
+          <p class="viewport-hint" id="viewport-hint">
+            Drag to orbit · right-drag or two-finger drag to pan · scroll to zoom · click a model to
+            select it
+          </p>
+        </div>
+      </main>
+
+      <aside class="panel" id="panel" aria-label="Engine controls">
+        <button
+          type="button"
+          class="panel__handle"
+          id="panel-toggle"
+          aria-expanded="true"
+          aria-controls="panel-scroll"
+        >
+          <span class="panel__handle-bar" aria-hidden="true"></span>
+          <span class="panel__handle-text">Controls</span>
+        </button>
+
+        <div class="panel__scroll" id="panel-scroll">
+          <!-- ───────────── Route player ───────────── -->
+          <section class="card" id="route-card" aria-labelledby="route-title">
+            <header class="card__head">
+              <h2 class="card__title" id="route-title">Route player</h2>
+              <span class="badge" id="route-badge">No model</span>
+            </header>
+
+            <button type="button" class="btn btn--primary btn--block" id="load-route-demo">
+              Load route demo
+            </button>
+
+            <div class="field">
+              <label class="field__label" for="model-select">Model selector</label>
+              <div class="row">
+                <select id="model-select" class="select">
+                  <option value="">No models loaded</option>
+                </select>
+                <button
+                  type="button"
+                  class="btn btn--ghost"
+                  id="remove-model-btn"
+                  title="Remove the selected model"
+                  disabled
+                >
+                  Remove
+                </button>
+              </div>
+            </div>
+
+            <div class="timeline" id="timeline">
+              <input
+                id="time-slider"
+                class="slider"
+                type="range"
+                min="0"
+                max="1"
+                step="0.01"
+                value="0"
+                aria-label="Timeline position in seconds"
+                disabled
+              />
+              <div class="timeline__meta">
+                <output id="time-readout" class="readout readout--time" for="time-slider">
+                  0.00 s / 0.00 s
+                </output>
+                <span class="muted" id="segment-readout">—</span>
+              </div>
+
+              <div class="row row--wrap transport" role="group" aria-label="Playback">
+                <button
+                  type="button"
+                  class="btn btn--primary"
+                  id="play-btn"
+                  title="Play the selected timeline"
+                  disabled
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
+                  </svg>
+                  Play
+                </button>
+                <button
+                  type="button"
+                  class="btn"
+                  id="pause-btn"
+                  title="Pause the selected timeline"
+                  disabled
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" />
+                  </svg>
+                  Pause
+                </button>
+                <button
+                  type="button"
+                  class="btn"
+                  id="restart-btn"
+                  title="Jump back to t = 0 and stop"
+                  disabled
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d="M12 5a7 7 0 107 7"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                    />
+                    <path d="M12 2.5v5l-4-2.5z" fill="currentColor" />
+                  </svg>
+                  Restart
+                </button>
+              </div>
+
+              <div class="row row--wrap toggles">
+                <label class="check">
+                  <input type="checkbox" id="loop-toggle" disabled />
+                  <span>Loop timeline</span>
+                </label>
+                <label class="check">
+                  <input type="checkbox" id="play-all-toggle" />
+                  <span>Play all timelines</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="route-json">
+                Route JSON <span class="muted">(translation keyframes)</span>
+              </label>
+              <textarea
+                id="route-json"
+                class="textarea"
+                rows="5"
+                spellcheck="false"
+                autocapitalize="off"
+                autocomplete="off"
+                placeholder="Select a model to edit its route…"
+              ></textarea>
+            </div>
+
+            <div class="row row--wrap">
+              <button type="button" class="btn btn--primary" id="apply-route">Apply route</button>
+              <button
+                type="button"
+                class="btn btn--ghost"
+                id="revert-route"
+                title="Discard edits and restore the applied route"
+              >
+                Revert
+              </button>
+            </div>
+
+            <p class="error" id="route-error" role="alert" hidden></p>
+            <p class="success" id="route-success" role="status" hidden></p>
+
+            <p class="readout readout--transform" id="transform-readout">
+              position (0.00, 0.00, 0.00) · rotation (0.00, 0.00, 0.00) · scale (1.00, 1.00, 1.00)
+            </p>
+            <p class="hint">
+              Translation only — rotation and scale never change. Each model keeps its own timeline.
+            </p>
+          </section>
+
+          <!-- ───────────── Models ───────────── -->
+          <section class="card" id="models-card" aria-labelledby="models-title">
+            <header class="card__head">
+              <h2 class="card__title" id="models-title">Models</h2>
+              <span class="badge" id="model-count">0 loaded</span>
+            </header>
+
+            <div class="field">
+              <label class="field__label" for="model-file">
+                Load a local model <span class="muted">(.glb, .gltf, .obj, .fbx, .splat)</span>
+              </label>
+              <input
+                id="model-file"
+                class="file"
+                type="file"
+                accept=".glb,.gltf,.obj,.fbx,.splat"
+                multiple
+              />
+            </div>
+
+            <div class="row row--wrap">
+              <button
+                type="button"
+                class="btn"
+                id="sample-model-btn"
+                title="Load the bundled duck model (works offline)"
+              >
+                Sample model
+              </button>
+            </div>
+
+            <details class="advanced" id="url-details">
+              <summary>Load from a URL</summary>
+              <div class="row">
+                <input
+                  id="model-url"
+                  class="input"
+                  type="url"
+                  inputmode="url"
+                  placeholder="https://example.com/model.glb"
+                />
+                <button type="button" class="btn" id="load-url-btn">Load</button>
+              </div>
+            </details>
+
+            <p class="status" id="models-status" role="status" aria-live="polite"></p>
+          </section>
+        </div>
+      </aside>
+
+      <div class="toasts" id="toast-host" aria-live="polite"></div>
+    </div>
+
+    <script>
+      (function () {
+        var state = { booted: false };
+        window.__wre = { boot: state };
+        window.__wreShowBootError = function (message) {
+          var loader = document.getElementById('boot-loader');
+          var status = document.getElementById('boot-status');
+          if (status) status.textContent = message;
+          if (loader) {
+            loader.hidden = false;
+            loader.classList.add('boot--error');
+          }
+        };
+        window.addEventListener('error', function (event) {
+          if (state.booted) return;
+          window.__wreShowBootError(
+            'The render engine could not start: ' + (event && event.message ? event.message : 'unknown error'),
+          );
+        });
+        window.addEventListener('unhandledrejection', function (event) {
+          if (state.booted) return;
+          var reason = event && event.reason;
+          window.__wreShowBootError(
+            'The render engine could not start: ' +
+              (reason && reason.message ? reason.message : String(reason)),
+          );
+        });
+      })();
+    </script>
+
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>

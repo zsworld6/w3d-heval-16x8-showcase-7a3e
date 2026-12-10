@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#080d15" />
+    <title>Periodic Centroid Cell Workbench</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body data-mode="periodic">
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <i class="mark-face mark-a"></i>
+            <i class="mark-face mark-b"></i>
+            <i class="mark-face mark-c"></i>
+            <i class="mark-core"></i>
+          </span>
+          <div class="brand-copy">
+            <p class="eyebrow">Computational geometry · Three.js</p>
+            <h1>Periodic Centroid Cell <span>Workbench</span></h1>
+          </div>
+        </div>
+
+        <div class="topbar-meta">
+          <div class="mode-pill" id="modePill">
+            <span class="mode-pulse" aria-hidden="true"></span>
+            <span id="modeStatus">Periodic · minimum image</span>
+          </div>
+          <div class="topbar-stat">
+            <strong id="pointCount">8</strong>
+            <span>vertices</span>
+          </div>
+          <div class="topbar-stat">
+            <strong id="tetCount">6</strong>
+            <span>tets</span>
+          </div>
+          <div class="topbar-stat">
+            <strong id="linkCount">6</strong>
+            <span>dual links</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="stage" id="stage" aria-label="Interactive tetrahedral cell viewport">
+        <canvas id="sceneCanvas"></canvas>
+
+        <div class="stage-chrome">
+          <div class="stage-kicker">
+            <span class="kicker-line"></span>
+            <span>Unit cell · domain 0–1</span>
+          </div>
+          <div class="stage-help">
+            <span>Drag to orbit</span>
+            <span class="help-separator"></span>
+            <span>Scroll to zoom</span>
+          </div>
+
+          <div class="stage-note" id="sceneNote">
+            Minimum-image barycenters are measured from each tetrahedron's first vertex.
+          </div>
+
+          <div class="stage-legend" aria-hidden="true">
+            <span class="legend-item">
+              <i class="legend-dot is-point"></i>
+              Points
+            </span>
+            <span class="legend-item">
+              <i class="legend-dot is-bary"></i>
+              Barycenters
+            </span>
+            <span class="legend-item">
+              <i class="legend-line"></i>
+              Centroid dual
+            </span>
+          </div>
+        </div>
+      </main>
+
+      <aside class="panel" aria-label="Workbench controls">
+        <div class="panel-scroll">
+          <section class="panel-section">
+            <div class="section-heading">
+              <span>01</span>
+              <h2>Cell mode</h2>
+            </div>
+            <label class="mode-card">
+              <input type="checkbox" id="periodicToggle" checked />
+              <span class="mode-glyph" aria-hidden="true"><i></i></span>
+              <span class="mode-copy">
+                <strong>Periodic boundaries</strong>
+                <small id="modeHelp">Minimum-image centroids across the torus</small>
+              </span>
+              <span class="switch-track" aria-hidden="true">
+                <i class="switch-thumb"></i>
+              </span>
+            </label>
+          </section>
+
+          <section class="panel-section">
+            <div class="section-heading">
+              <span>02</span>
+              <h2>Scene layers</h2>
+            </div>
+            <div class="layer-grid">
+              <label class="layer-card">
+                <input type="checkbox" id="showPoints" checked />
+                <span class="layer-ui">
+                  <span class="layer-top">
+                    <i class="layer-swatch swatch-point"></i>
+                    <i class="mini-check"></i>
+                  </span>
+                  <span class="layer-label">Points</span>
+                  <span class="layer-meta">8 vertices</span>
+                </span>
+              </label>
+
+              <label class="layer-card">
+                <input type="checkbox" id="showTets" checked />
+                <span class="layer-ui">
+                  <span class="layer-top">
+                    <i class="layer-swatch swatch-tet"></i>
+                    <i class="mini-check"></i>
+                  </span>
+                  <span class="layer-label">Tetrahedra</span>
+                  <span class="layer-meta">translucent</span>
+                </span>
+              </label>
+
+              <label class="layer-card">
+                <input type="checkbox" id="showLinks" checked />
+                <span class="layer-ui">
+                  <span class="layer-top">
+                    <i class="layer-swatch swatch-link"></i>
+                    <i class="mini-check"></i>
+                  </span>
+                  <span class="layer-label">Dual links</span>
+                  <span class="layer-meta">6 links</span>
+                </span>
+              </label>
+            </div>
+          </section>
+
+          <section class="panel-section point-section">
+            <div class="section-heading">
+              <span>03</span>
+              <h2>Point inspector</h2>
+            </div>
+
+            <div class="point-select-row">
+              <span class="point-badge" id="pointBadge">P0</span>
+              <span class="select-shell">
+                <select id="pointSelect" aria-label="Select a point to edit"></select>
+              </span>
+            </div>
+
+            <div class="coordinate-grid">
+              <label class="coord-field coord-x">
+                <span class="coord-label"><b>X</b><small>axis</small></span>
+                <input class="coord-input" id="coordX" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Point X coordinate" />
+              </label>
+              <label class="coord-field coord-y">
+                <span class="coord-label"><b>Y</b><small>axis</small></span>
+                <input class="coord-input" id="coordY" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Point Y coordinate" />
+              </label>
+              <label class="coord-field coord-z">
+                <span class="coord-label"><b>Z</b><small>axis</small></span>
+                <input class="coord-input" id="coordZ" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Point Z coordinate" />
+              </label>
+            </div>
+
+            <button class="apply-button" id="applyBtn" type="button">
+              Apply coordinate
+              <span class="button-key" aria-hidden="true">↵</span>
+            </button>
+
+            <p class="form-error" id="formError" role="alert" hidden></p>
+            <p class="field-note">Coordinates must stay inside the closed unit cube [0, 1].</p>
+          </section>
+
+          <section class="panel-section actions-section">
+            <div class="section-heading">
+              <span>04</span>
+              <h2>Cell data</h2>
+            </div>
+            <div class="action-stack">
+              <button class="action-button is-export" id="exportBtn" type="button">
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M10 2.5v9.2m0 0 3.2-3.2M10 11.7 6.8 8.5M4 13.2v2.1c0 1.2 1 2.2 2.2 2.2h7.6c1.2 0 2.2-1 2.2-2.2v-2.1" />
+                </svg>
+                Export JSON
+              </button>
+              <button class="action-button" id="resetBtn" type="button">
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M4.1 7.1A6.4 6.4 0 1 1 3.7 12M4.1 7.1V3.4m0 3.7h3.7" />
+                </svg>
+                Reset workbench
+              </button>
+            </div>
+            <p class="field-note reset-note">Reset restores defaults and visibility without moving the camera.</p>
+          </section>
+        </div>
+      </aside>
+
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </div>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

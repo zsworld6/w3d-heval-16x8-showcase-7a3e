@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="color-scheme" content="dark light" />
+        <title>Web Render Engine · Keyframe Route Studio</title>
+        <link rel="stylesheet" href="./styles.css" />
+        <script type="importmap">
+            {
+                "imports": {
+                    "three": "../../../vendor/three/build/three.module.js",
+                    "three/addons/": "../../../vendor/three/examples/jsm/"
+                }
+            }
+        </script>
+    </head>
+    <body>
+        <div class="app-shell">
+            <header class="topbar">
+                <div class="brand">
+                    <div class="brand-mark" aria-hidden="true">
+                        <svg viewBox="0 0 32 32" fill="none">
+                            <path d="M16 3 28 9.5v13L16 29 4 22.5v-13L16 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+                            <path d="M4 9.5 16 16l12-6.5M16 16v13" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+                            <circle cx="16" cy="16" r="2.4" fill="currentColor" />
+                        </svg>
+                    </div>
+                    <div class="brand-copy">
+                        <h1>Web Render Engine</h1>
+                        <p>Keyframe route studio</p>
+                    </div>
+                </div>
+                <div class="topbar-actions">
+                    <button id="load-demo" class="btn btn-primary" type="button">
+                        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+                        <span>Load route demo</span>
+                    </button>
+                    <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch to light theme" title="Switch theme">
+                        <svg class="icon-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="4" stroke="currentColor" stroke-width="1.8" /><path d="M10 1.5v2M10 16.5v2M1.5 10h2M16.5 10h2M4 4l1.4 1.4M14.6 14.6 16 16M16 4l-1.4 1.4M5.4 14.6 4 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+                        <svg class="icon-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M16.5 12.3A7 7 0 0 1 7.7 3.5a7 7 0 1 0 8.8 8.8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" /></svg>
+                    </button>
+                    <button id="screenshot" class="btn" type="button">
+                        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6.5h3l1.2-2h5.6l1.2 2h3v9H3v-9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" /><circle cx="10" cy="11" r="2.6" stroke="currentColor" stroke-width="1.7" /></svg>
+                        <span>Screenshot</span>
+                    </button>
+                </div>
+            </header>
+
+            <main class="workspace">
+                <aside class="sidebar" aria-label="Scene and route controls">
+                    <section class="panel">
+                        <div class="panel-heading">
+                            <h2>Scene</h2>
+                            <span id="model-count" class="pill">0 models</span>
+                        </div>
+                        <label id="dropzone" class="dropzone" for="file-input">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v4h16v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                            <span><strong>Open a local model</strong><small>GLB · glTF · OBJ · FBX · SPLAT</small></span>
+                            <input id="file-input" type="file" accept=".glb,.gltf,.obj,.fbx,.splat" hidden />
+                        </label>
+                        <label class="field-label" for="model-select">Model selector</label>
+                        <select id="model-select" aria-label="Model selector"></select>
+                        <dl id="model-meta" class="model-meta"></dl>
+                    </section>
+
+                    <section class="panel route-panel">
+                        <div class="panel-heading">
+                            <h2>Route editor</h2>
+                            <span id="route-status" class="pill">No route</span>
+                        </div>
+                        <label class="field-label" for="route-json">Keyframes JSON</label>
+                        <textarea id="route-json" spellcheck="false" aria-describedby="route-hint route-error"></textarea>
+                        <p id="route-hint" class="hint">Time in seconds · position [x, y, z] · linear translation only</p>
+                        <div id="route-error" class="error" role="alert" hidden></div>
+                        <button id="apply-route" class="btn btn-primary btn-block" type="button">Apply route</button>
+                    </section>
+                </aside>
+
+                <section class="viewport-wrap" aria-label="3D viewport">
+                    <div id="viewport"></div>
+
+                    <div class="viewport-toolbar">
+                        <div class="segmented" role="group" aria-label="Navigation mode">
+                            <button type="button" data-mode="orbit" aria-pressed="true">Orbit</button>
+                            <button type="button" data-mode="pan" aria-pressed="false">Pan</button>
+                            <button type="button" data-mode="translate" aria-pressed="false">Translate</button>
+                        </div>
+                        <button id="grid-toggle" class="tool-btn" type="button" aria-pressed="true">Grid</button>
+                        <button id="reset-view" class="tool-btn" type="button">Reset view</button>
+                    </div>
+
+                    <div class="scene-badge">
+                        <span id="scene-title">Loading scene</span>
+                        <span id="scene-status" class="scene-status">Initializing</span>
+                    </div>
+
+                    <div class="playback-dock">
+                        <div class="playback-head">
+                            <div class="playback-model">
+                                <span id="playback-model">No model</span>
+                                <span id="playback-state" class="state-badge">Paused</span>
+                            </div>
+                            <output id="time-readout" for="time-slider">0.00 / 0.00 s</output>
+                        </div>
+                        <input id="time-slider" type="range" min="0" max="0" step="0.01" value="0" disabled aria-label="Route time" />
+                        <div class="playback-controls">
+                            <button id="play" class="btn btn-primary" type="button" disabled>
+                                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5-9-5.5Z" fill="currentColor" /></svg>
+                                <span>Play</span>
+                            </button>
+                            <button id="pause" class="btn" type="button" disabled>
+                                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" fill="currentColor" /></svg>
+                                <span>Pause</span>
+                            </button>
+                            <button id="restart" class="btn" type="button" disabled>
+                                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.6-3.7M3 2.5V5h2.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                                <span>Restart</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <p class="nav-hint">Drag to orbit · Right-drag to pan · Scroll to zoom</p>
+                    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+                </section>
+            </main>
+        </div>
+
+        <script type="module" src="./app.js"></script>
+    </body>
+</html>

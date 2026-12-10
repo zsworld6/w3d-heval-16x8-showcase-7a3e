@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f4f1ea" />
+    <title>Exhibit Layout Snapshot Studio</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <header class="app-header">
+      <a class="brand" href="./" aria-label="Form and Field studio home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M5 27V5h22v22H5Z" stroke="currentColor" stroke-width="2" />
+            <path d="M5 16h11V5M16 16v11" stroke="currentColor" stroke-width="2" />
+            <circle cx="22" cy="22" r="3" fill="currentColor" />
+          </svg>
+        </span>
+        <span class="brand-name">Form <span>&amp;</span> Field</span>
+      </a>
+      <div class="header-title">
+        <span class="eyebrow">Offline snapshot studio</span>
+        <h1>Exhibit Layout Snapshot Studio</h1>
+      </div>
+      <div class="header-actions">
+        <span class="local-status"><span class="status-dot"></span>Local workspace</span>
+        <button class="button button-quiet" id="import-button" type="button">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 13V3m0 0L6 7m4-4 4 4M4 12v4h12v-4" /></svg>
+          <span>Import JSON</span>
+        </button>
+        <button class="button button-primary" id="export-button" type="button">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10m0 0 4-4m-4 4L6 9M4 12v4h12v-4" /></svg>
+          <span>Export JSON</span>
+        </button>
+        <input id="import-file" type="file" accept=".json,application/json" hidden />
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="panel inspector" aria-label="Scene inspector">
+        <div class="panel-heading">
+          <div>
+            <span class="eyebrow">Scene inspector</span>
+            <h2>Arrange the room</h2>
+          </div>
+          <span class="count-badge">2 movable</span>
+        </div>
+
+        <section class="inspector-section">
+          <label class="field-label" for="element-select">Selected element</label>
+          <div class="select-wrap">
+            <select id="element-select">
+              <option value="exhibit">Exhibit group</option>
+              <option value="bench">Gallery bench</option>
+            </select>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5" /></svg>
+          </div>
+          <p class="field-help" id="selected-description">Nested plinth and display panel move as one top-level group.</p>
+        </section>
+
+        <section class="inspector-section transform-section" aria-labelledby="transform-heading">
+          <div class="section-title-row">
+            <h3 id="transform-heading">Transform</h3>
+            <span class="unit-note">metres / degrees</span>
+          </div>
+          <div class="field-grid">
+            <div class="field">
+              <label class="field-label" for="position-x">X position</label>
+              <div class="input-wrap">
+                <input id="position-x" type="number" step="0.05" inputmode="decimal" autocomplete="off" />
+                <span class="input-unit">m</span>
+              </div>
+              <span class="range-hint" id="range-x"></span>
+            </div>
+            <div class="field">
+              <label class="field-label" for="position-z">Z position</label>
+              <div class="input-wrap">
+                <input id="position-z" type="number" step="0.05" inputmode="decimal" autocomplete="off" />
+                <span class="input-unit">m</span>
+              </div>
+              <span class="range-hint" id="range-z"></span>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="rotation-y">Rotation around Y</label>
+            <div class="input-wrap">
+              <input id="rotation-y" type="number" step="1" min="-180" max="180" inputmode="decimal" autocomplete="off" />
+              <span class="input-unit">°</span>
+            </div>
+            <span class="range-hint">−180° to 180° · footprint is checked after rotation</span>
+          </div>
+          <p class="transform-error" id="transform-error" role="alert" hidden></p>
+          <div class="visibility-row">
+            <div>
+              <span class="field-label">Visibility</span>
+              <span class="field-help" id="visibility-help">Shown in the gallery</span>
+            </div>
+            <label class="switch">
+              <input id="visibility-toggle" type="checkbox" checked />
+              <span class="switch-track" aria-hidden="true"></span>
+              <span class="sr-only">Toggle selected element visibility</span>
+            </label>
+          </div>
+        </section>
+
+        <section class="inspector-section hierarchy-section" aria-labelledby="hierarchy-heading">
+          <div class="section-title-row">
+            <h3 id="hierarchy-heading">Object hierarchy</h3>
+            <span class="unit-note">fixed shell</span>
+          </div>
+          <div class="hierarchy-tree" id="hierarchy-tree">
+            <div class="tree-node fixed-node">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7 10 3l7 4v8l-7 4-7-4V7Zm0 0 7 4m7-4-7 4m0 8v-8" /></svg>
+              <span>Room shell</span><span class="tree-badge">Fixed</span>
+            </div>
+            <div class="tree-children">
+              <div class="tree-node fixed-node"><span class="tree-dot"></span><span>Ground floor</span><span class="tree-type">Mesh</span></div>
+              <div class="tree-node fixed-node"><span class="tree-dot"></span><span>Rear walls</span><span class="tree-type">Group</span></div>
+            </div>
+            <button class="tree-node movable-node" type="button" data-select="exhibit">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7 10 3l7 4v8l-7 4-7-4V7Zm0 0 7 4m7-4-7 4m0 8v-8" /></svg>
+              <span>Exhibit group</span><span class="tree-type">Group</span>
+            </button>
+            <div class="tree-children">
+              <div class="tree-node fixed-node"><span class="tree-dot"></span><span>Plinth assembly</span><span class="tree-type">Group</span></div>
+              <div class="tree-node fixed-node"><span class="tree-dot"></span><span>Display panel</span><span class="tree-type">Group</span></div>
+            </div>
+            <button class="tree-node movable-node" type="button" data-select="bench">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9h14v3H3V9Zm2 3v4m10-4v4M5 9V6h10v3" /></svg>
+              <span>Gallery bench</span><span class="tree-type">Group</span>
+            </button>
+          </div>
+        </section>
+
+        <div class="inspector-note">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2 3 5v5c0 4 3 6 7 8 4-2 7-4 7-8V5l-7-3Zm-3 8 2 2 4-4" /></svg>
+          <p>Top-level objects stay inside the room. Out-of-range values are rejected, never clamped.</p>
+        </div>
+      </aside>
+
+      <section class="viewport-panel" aria-label="Gallery viewport">
+        <div class="viewport-header">
+          <div class="viewport-title">
+            <span class="room-index">01</span>
+            <div><h2>Open gallery room</h2><span>12 × 10 m · rear walls · open front</span></div>
+          </div>
+          <span class="live-badge"><span class="status-dot"></span>Live scene</span>
+        </div>
+        <div class="canvas-wrap">
+          <div id="canvas-host" aria-label="Interactive three-dimensional gallery. Drag to orbit, scroll to zoom, click an exhibit or bench to select it."></div>
+          <div class="scene-loading" id="scene-loading"><span class="loading-mark"></span>Preparing gallery…</div>
+          <div class="selection-chip" id="selection-chip">
+            <span class="selection-swatch"></span>
+            <div><strong id="selection-name">Exhibit group</strong><span id="selection-meta">Top-level group · 2 nested assemblies</span></div>
+          </div>
+          <div class="camera-bookmarks" role="group" aria-label="Camera bookmarks">
+            <button class="camera-button is-active" id="camera-overview" type="button" aria-pressed="true">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7 10 3l7 4v8l-7 4-7-4V7Zm0 0 7 4m7-4-7 4m0 8v-8" /></svg>
+              Overview
+            </button>
+            <button class="camera-button" id="camera-person" type="button" aria-pressed="false">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="5" r="2.5" /><path d="M6 17v-5a4 4 0 0 1 8 0v5M8 17v-4m4 4v-4" /></svg>
+              Person view
+            </button>
+          </div>
+          <div class="orbit-hint"><span>Drag to orbit</span><span class="hint-divider"></span><span>Scroll to zoom</span><span class="hint-divider"></span><span>Click to select</span></div>
+          <div class="north-indicator" aria-hidden="true"><span>N</span><svg viewBox="0 0 24 24"><path d="M12 3 7 17l5-3 5 3-5-14Z" /></svg></div>
+        </div>
+      </section>
+
+      <aside class="panel revisions" aria-label="Layout revisions">
+        <div class="panel-heading">
+          <div>
+            <span class="eyebrow">Local library</span>
+            <h2>Layout revisions</h2>
+          </div>
+          <span class="count-badge" id="revision-count">0</span>
+        </div>
+
+        <form class="save-form" id="save-form">
+          <label class="field-label" for="revision-name">Revision name</label>
+          <div class="save-row">
+            <input id="revision-name" type="text" maxlength="48" placeholder="e.g. Opening night" autocomplete="off" />
+            <button class="button button-primary" type="submit">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3h10l3 3v11H4V3Zm3 0v5h7V3M6 17v-6h8v6" /></svg>
+              Save
+            </button>
+          </div>
+          <p class="field-help">Saved in this browser. No account or network needed.</p>
+        </form>
+
+        <div class="revision-list-wrap">
+          <div class="revision-list" id="revision-list"></div>
+          <div class="empty-state" id="revision-empty">
+            <span class="empty-icon">
+              <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 5h14l4 4v18H7V5Zm14 0v5h5M11 15h10M11 20h10M11 10h5" /></svg>
+            </span>
+            <strong>No revisions yet</strong>
+            <p>Name the current arrangement and save it. Load it again anytime.</p>
+          </div>
+        </div>
+
+        <div class="revision-actions">
+          <button class="button button-outline button-wide" id="reset-button" type="button">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 8a6.5 6.5 0 1 1-.5 5M4 3v5h5" /></svg>
+            Reset layout
+          </button>
+          <div class="atomic-note">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2 3 5v5c0 4 3 6 7 8 4-2 7-4 7-8V5l-7-3Zm-3 8 2 2 4-4" /></svg>
+            <div><strong>Atomic import</strong><p>Hierarchy, types, and bounds are checked before the scene changes.</p></div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="app-footer">
+      <span>Form &amp; Field · Layout Snapshot Studio</span>
+      <span>Three.js r160 · Offline-ready</span>
+      <span>Room bounds enforced · Metres</span>
+    </footer>
+
+    <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="false"></div>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

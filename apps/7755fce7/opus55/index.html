@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terrain Survey Editor</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: #fff; }
+  #viewport { position: fixed; inset: 0; }
+  #viewport canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  #panel {
+    position: fixed; top: 12px; left: 12px; width: 290px; max-height: calc(100vh - 24px); overflow-y: auto;
+    box-sizing: border-box; padding: 12px 14px; background: rgba(250, 252, 248, 0.94); color: #1d2a17;
+    border: 1px solid #c7d4bb; border-radius: 10px; box-shadow: 0 4px 18px rgba(0,0,0,0.12); font-size: 14px;
+  }
+  #panel h1 { font-size: 17px; margin: 0 0 8px; }
+  #panel h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #4b5d3f; margin: 12px 0 6px; }
+  .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; }
+  label { display: flex; align-items: center; gap: 4px; }
+  input[type=text] { width: 72px; padding: 4px 6px; font-size: 14px; border: 1px solid #9fb08f; border-radius: 5px; }
+  button { padding: 5px 10px; font-size: 14px; border: 1px solid #5f7a4b; background: #eef5e7; color: #1d2a17; border-radius: 6px; cursor: pointer; }
+  button:hover { background: #dcebcf; }
+  button:focus-visible, input:focus-visible { outline: 2px solid #2f6fd0; outline-offset: 1px; }
+  #post-list { list-style: none; margin: 0; padding: 0; }
+  #post-list li { margin: 0 0 4px; }
+  #post-list button { width: 100%; text-align: left; font-variant-numeric: tabular-nums; display: flex; justify-content: space-between; gap: 8px; }
+  #post-list button[aria-pressed=true] { background: #2f5d1e; color: #fff; border-color: #2f5d1e; font-weight: 600; }
+  #post-list button[aria-pressed=true]::before { content: "\25B6"; margin-right: 2px; }
+  #status { font-variant-numeric: tabular-nums; color: #33452a; }
+  #error { min-height: 1.2em; color: #a3170f; font-weight: 600; margin-top: 4px; }
+  #error:empty { display: none; }
+  #message { color: #2f5d1e; min-height: 1.2em; }
+  #message:empty { display: none; }
+  .hint { color: #5d6b55; font-size: 12px; margin-top: 8px; }
+  @media (max-width: 640px) {
+    #panel { top: auto; bottom: 8px; left: 8px; right: 8px; width: auto; max-height: 46vh; padding: 10px; font-size: 13px; }
+    #panel h1 { font-size: 15px; margin-bottom: 4px; }
+    #panel h2 { margin: 8px 0 4px; }
+    #post-list { display: flex; gap: 4px; }
+    #post-list li { flex: 1; margin: 0; }
+    #post-list button { flex-direction: column; gap: 0; font-size: 12px; padding: 4px 6px; }
+    .hint { display: none; }
+  }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "../../../vendor/three/build/three.module.js",
+  "three/addons/": "../../../vendor/three/examples/jsm/"
+} }
+</script>
+<script src="js/perlin.js"></script>
+</head>
+<body>
+<div id="viewport"></div>
+<aside id="panel" aria-label="Terrain survey controls">
+  <h1>Terrain Survey Editor</h1>
+  <h2>Time</h2>
+  <div class="row">
+    <button id="pause-btn" type="button">Pause</button>
+    <span id="status">t = 0.00 s · running</span>
+  </div>
+  <div class="row">
+    <label for="time-input">Time (s)</label>
+    <input id="time-input" type="text" inputmode="decimal" autocomplete="off" value="0">
+    <button id="apply-time-btn" type="button">Apply Time</button>
+  </div>
+  <h2>Survey posts</h2>
+  <ul id="post-list"></ul>
+  <h2>Move selected (<span id="selected-label">survey-1</span>)</h2>
+  <div class="row">
+    <label for="move-x">x</label><input id="move-x" type="text" inputmode="decimal" autocomplete="off">
+    <label for="move-y">y</label><input id="move-y" type="text" inputmode="decimal" autocomplete="off">
+  </div>
+  <div class="row">
+    <button id="move-btn" type="button">Move Selected</button>
+    <button id="reset-btn" type="button">Reset Survey</button>
+  </div>
+  <div id="error" role="alert" aria-live="assertive"></div>
+  <div id="message" aria-live="polite"></div>
+  <div class="hint">Local x, y ∈ [−10, 10]; posts must be ≥ 2 units apart. Click a post in the scene to select it. Drag to orbit.</div>
+</aside>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const NOISE_SEED = 1337;
+const HALF_SIZE = 10;
+const MIN_SEPARATION = 2;
+const POST_OFFSET = 0.6;
+const INITIAL_POSTS = [
+  { id: 'survey-1', x: -5, y: -3 },
+  { id: 'survey-2', x: 4, y: -4 },
+  { id: 'survey-3', x: 1, y: 5 },
+];
+
+window.noise.seed(NOISE_SEED);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 10000);
+camera.position.set(0, 20, 22);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setClearColor(0xffffff);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+document.getElementById('viewport').appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 3, 0);
+controls.update();
+
+const geometry = new THREE.PlaneGeometry(HALF_SIZE * 2, HALF_SIZE * 2, 100, 100);
+const material = new THREE.MeshStandardMaterial({ color: 0x77aa33, side: THREE.DoubleSide, wireframe: false });
+const terrainMesh = new THREE.Mesh(geometry, material);
+terrainMesh.name = 'terrain';
+// Heights are along local +z; this orientation points them up toward the camera.
+terrainMesh.rotation.x = -Math.PI / 2;
+scene.add(terrainMesh);
+
+const pointLight = new THREE.PointLight(0xdddddd, 0.5, 0, 0);
+pointLight.position.set(70, 70, 0);
+scene.add(pointLight);
+const hemisphereLight = new THREE.HemisphereLight(0x8899cc, 0x334455);
+scene.add(hemisphereLight);
+
+let controlledTime = 0;
+let paused = false;
+
+function sampleHeightAt(x, y, t) {
+  const noiseOctaves = 5;
+  let a = 0.0;
+  let scale = 2.0;
+  let freq = 0.05;
+  for (let n = 0; n < noiseOctaves; n++) {
+    a += Math.abs(scale * window.noise.simplex3(x * freq + 2.4, y * freq - 1.3, t * 0.2));
+    scale *= 0.5;
+    freq *= 2.0;
+  }
+  return 3.5 * Math.pow(Math.sin(a * 4) + 1.5, 0.2);
+}
+function sampleHeight(x, y) { return sampleHeightAt(Number(x), Number(y), controlledTime); }
+
+const positions = geometry.attributes.position;
+function updateTerrain() {
+  for (let i = 0; i < positions.count; i++) {
+    positions.setZ(i, sampleHeight(positions.getX(i), positions.getY(i)));
+  }
+  positions.needsUpdate = true;
+  geometry.computeVertexNormals();
+  geometry.computeBoundingSphere();
+}
+
+// Markers live in terrain-local space so (x, y, z) match sampleHeight coordinates.
+const markerGroup = new THREE.Group();
+markerGroup.name = 'survey-markers';
+terrainMesh.add(markerGroup);
+
+const poleGeo = new THREE.CylinderGeometry(0.09, 0.09, 1.6, 12).rotateX(Math.PI / 2).translate(0, 0, 0.8);
+const capGeo = new THREE.SphereGeometry(0.28, 16, 12).translate(0, 0, 1.7);
+const selectedCapGeo = new THREE.ConeGeometry(0.42, 0.9, 4).rotateX(Math.PI / 2).translate(0, 0, 2.05);
+const ringGeo = new THREE.TorusGeometry(0.6, 0.08, 8, 32);
+const pickGeo = new THREE.CylinderGeometry(0.45, 0.45, 2.6, 8).rotateX(Math.PI / 2).translate(0, 0, 1.2);
+const postColors = [0xd2452b, 0x2b62d2, 0xd29a2b];
+
+const posts = INITIAL_POSTS.map((p, i) => {
+  const color = postColors[i];
+  const group = new THREE.Group();
+  group.name = p.id;
+  group.userData.surveyId = p.id;
+  const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.5 });
+  const pole = new THREE.Mesh(poleGeo, mat);
+  const cap = new THREE.Mesh(capGeo, mat);
+  const selCap = new THREE.Mesh(selectedCapGeo, mat);
+  const ring = new THREE.Mesh(ringGeo, new THREE.MeshStandardMaterial({ color: 0x111111 }));
+  const pick = new THREE.Mesh(pickGeo, new THREE.MeshBasicMaterial({ visible: false }));
+  for (const m of [pole, cap, selCap, ring, pick]) m.userData.surveyId = p.id;
+  group.add(pole, cap, selCap, ring, pick);
+  markerGroup.add(group);
+  return { id: p.id, x: p.x, y: p.y, group, cap, selCap, ring };
+});
+let selectedId = 'survey-1';
+
+function updateMarkers() {
+  for (const p of posts) {
+    p.group.position.set(p.x, p.y, sampleHeight(p.x, p.y) + POST_OFFSET);
+    const sel = p.id === selectedId;
+    p.cap.visible = !sel;
+    p.selCap.visible = sel;
+    p.ring.visible = sel;
+    p.group.scale.setScalar(sel ? 1.35 : 1);
+    p.group.userData.selected = sel;
+  }
+}
+
+function refreshScene() { updateTerrain(); updateMarkers(); }
+
+// UI
+const $ = (id) => document.getElementById(id);
+const listEl = $('post-list');
+const errorEl = $('error');
+const messageEl = $('message');
+const listButtons = new Map();
+for (const p of posts) {
+  const li = document.createElement('li');
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.dataset.postId = p.id;
+  btn.addEventListener('click', () => selectPost(p.id));
+  li.appendChild(btn);
+  listEl.appendChild(li);
+  listButtons.set(p.id, btn);
+}
+
+const fmt = (v) => v.toFixed(2);
+function renderList() {
+  for (const p of posts) {
+    const btn = listButtons.get(p.id);
+    btn.setAttribute('aria-pressed', String(p.id === selectedId));
+    btn.innerHTML = '';
+    const name = document.createElement('span'); name.textContent = p.id;
+    const coords = document.createElement('span'); coords.textContent = `(${fmt(p.x)}, ${fmt(p.y)})`;
+    btn.append(name, coords);
+  }
+  $('selected-label').textContent = selectedId;
+}
+function renderStatus() {
+  $('status').textContent = `t = ${controlledTime.toFixed(2)} s · ${paused ? 'paused' : 'running'}`;
+  $('pause-btn').textContent = paused ? 'Resume' : 'Pause';
+}
+function fillMoveInputs() {
+  const p = posts.find((q) => q.id === selectedId);
+  $('move-x').value = String(p.x);
+  $('move-y').value = String(p.y);
+}
+function setError(msg) { errorEl.textContent = msg; if (msg) messageEl.textContent = ''; }
+function setMessage(msg) { messageEl.textContent = msg; if (msg) errorEl.textContent = ''; }
+
+function selectPost(id) {
+  if (!posts.some((p) => p.id === id)) return false;
+  selectedId = id;
+  setError('');
+  setMessage('');
+  updateMarkers();
+  renderList();
+  fillMoveInputs();
+  return true;
+}
+
+function parseNumber(raw) {
+  const s = String(raw).trim();
+  if (s === '') return NaN;
+  const v = Number(s);
+  return Number.isFinite(v) ? v : NaN;
+}
+
+function moveSelected(rawX, rawY) {
+  const x = parseNumber(rawX);
+  const y = parseNumber(rawY);
+  if (Number.isNaN(x) || Number.isNaN(y)) {
+    return { ok: false, error: 'Move rejected: x and y must both be numbers.' };
+  }
+  if (x < -HALF_SIZE || x > HALF_SIZE || y < -HALF_SIZE || y > HALF_SIZE) {
+    return { ok: false, error: `Move rejected: (${x}, ${y}) is outside the terrain bounds [−${HALF_SIZE}, ${HALF_SIZE}].` };
+  }
+  for (const other of posts) {
+    if (other.id === selectedId) continue;
+    const d = Math.hypot(other.x - x, other.y - y);
+    if (d < MIN_SEPARATION) {
+      return { ok: false, error: `Move rejected: too close to ${other.id} (${d.toFixed(2)} < ${MIN_SEPARATION} units).` };
+    }
+  }
+  const p = posts.find((q) => q.id === selectedId);
+  p.x = x; p.y = y;
+  updateMarkers();
+  renderList();
+  return { ok: true, id: p.id, x, y };
+}
+
+$('move-btn').addEventListener('click', () => {
+  const res = moveSelected($('move-x').value, $('move-y').value);
+  if (res.ok) setMessage(`Moved ${res.id} to (${fmt(res.x)}, ${fmt(res.y)}).`);
+  else setError(res.error);
+});
+
+$('pause-btn').addEventListener('click', () => {
+  paused = !paused;
+  renderStatus();
+});
+
+$('apply-time-btn').addEventListener('click', () => {
+  const t = parseNumber($('time-input').value);
+  if (Number.isNaN(t)) { setError('Time rejected: enter a numeric time in seconds.'); return; }
+  controlledTime = t;
+  refreshScene();
+  renderStatus();
+  setMessage(`Time set to ${t.toFixed(2)} s.`);
+});
+
+function resetSurvey() {
+  posts.forEach((p, i) => { p.x = INITIAL_POSTS[i].x; p.y = INITIAL_POSTS[i].y; });
+  selectedId = 'survey-1';
+  controlledTime = 0;
+  paused = false;
+  $('time-input').value = '0';
+  refreshScene();
+  renderList();
+  renderStatus();
+  fillMoveInputs();
+  setError('');
+  setMessage('Survey reset.');
+}
+$('reset-btn').addEventListener('click', resetSurvey);
+
+// Raycast selection (click without dragging)
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+let downAt = null;
+renderer.domElement.addEventListener('pointerdown', (e) => { downAt = { x: e.clientX, y: e.clientY }; });
+renderer.domElement.addEventListener('pointerup', (e) => {
+  if (!downAt) return;
+  const moved = Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y);
+  downAt = null;
+  if (moved > 5) return;
+  const rect = renderer.domElement.getBoundingClientRect();
+  pointer.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+  raycaster.setFromCamera(pointer, camera);
+  const hits = raycaster.intersectObjects([terrainMesh], true);
+  const hit = hits.find((h) => h.object.userData.surveyId);
+  if (hit) selectPost(hit.object.userData.surveyId);
+});
+
+function getState() {
+  terrainMesh.updateMatrixWorld(true);
+  return {
+    time: controlledTime,
+    controlledTime,
+    paused,
+    selectedId,
+    minSeparation: MIN_SEPARATION,
+    postOffset: POST_OFFSET,
+    bounds: { minX: -HALF_SIZE, maxX: HALF_SIZE, minY: -HALF_SIZE, maxY: HALF_SIZE },
+    noiseSeed: NOISE_SEED,
+    posts: posts.map((p) => {
+      const w = p.group.getWorldPosition(new THREE.Vector3());
+      return {
+        id: p.id, x: p.x, y: p.y, z: p.group.position.z,
+        terrainHeight: sampleHeight(p.x, p.y),
+        selected: p.id === selectedId,
+        world: { x: w.x, y: w.y, z: w.z },
+      };
+    }),
+  };
+}
+
+window.terrainSurvey = {
+  scene, camera, renderer, controls, terrainMesh, markerGroup,
+  getState, sampleHeight,
+  selectPost, moveSelected, resetSurvey,
+};
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+refreshScene();
+renderList();
+renderStatus();
+fillMoveInputs();
+
+let last = performance.now();
+function render(now) {
+  requestAnimationFrame(render);
+  const dt = Math.min(Math.max((now - last) / 1000, 0), 0.1);
+  last = now;
+  controls.update();
+  if (!paused) {
+    controlledTime += dt;
+    refreshScene();
+    renderStatus();
+  }
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(render);
+</script>
+</body>
+</html>

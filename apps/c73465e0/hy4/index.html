@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b1020" />
+    <meta name="description" content="Vibe Draw — sketch, build, save, and export 3D worlds offline." />
+    <title>Vibe Draw — Cursor for 3D Modeling</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1020'/%3E%3Cpath d='M32 10 52 21v22L32 54 12 43V21z' fill='none' stroke='%2368a8ff' stroke-width='4'/%3E%3Cpath d='M12 21l20 11 20-11M32 32v22' fill='none' stroke='%23ff79a8' stroke-width='4'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <div class="brand" aria-label="Vibe Draw">
+          <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M24 5 42 15v18L24 43 6 33V15z" />
+            <path d="M6 15l18 10 18-10M24 25v18" />
+          </svg>
+          <div class="brand-copy">
+            <strong>Vibe Draw</strong>
+            <span>Cursor for 3D modeling</span>
+          </div>
+        </div>
+
+        <nav class="tab-group" role="tablist" aria-label="Workspace">
+          <button id="tab-canvas" class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="canvas-tab" data-tab="canvas">2D Canvas</button>
+          <button id="tab-world" class="tab-button active" type="button" role="tab" aria-selected="true" aria-controls="world-tab" data-tab="world">3D World</button>
+        </nav>
+
+        <div class="offline-badge" title="No backend or network calls required">
+          <span class="status-dot"></span> Offline ready
+        </div>
+      </header>
+
+      <main class="editor">
+        <section id="canvas-tab" class="tab-panel" role="tabpanel" aria-labelledby="tab-canvas" hidden>
+          <div class="sketch-surface">
+            <canvas id="sketch-canvas" aria-label="2D drawing canvas"></canvas>
+            <div class="sketch-toolbar panel-light" aria-label="Drawing tools">
+              <button class="tool-button active" type="button" data-tool="pen" aria-label="Pen tool">✎ <span>Pen</span></button>
+              <button class="tool-button" type="button" data-tool="eraser" aria-label="Eraser tool">⌫ <span>Erase</span></button>
+              <div class="swatches" aria-label="Pen color">
+                <button class="swatch active" type="button" data-color="#2563eb" style="--swatch:#2563eb" aria-label="Blue"></button>
+                <button class="swatch" type="button" data-color="#ec4899" style="--swatch:#ec4899" aria-label="Pink"></button>
+                <button class="swatch" type="button" data-color="#16a34a" style="--swatch:#16a34a" aria-label="Green"></button>
+                <button class="swatch" type="button" data-color="#111827" style="--swatch:#111827" aria-label="Black"></button>
+              </div>
+              <button id="clear-sketch" class="tool-button" type="button">Clear</button>
+            </div>
+            <div class="sketch-actions">
+              <button id="make-3d" class="primary-button" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg>
+                Make 3D
+              </button>
+            </div>
+            <p class="sketch-hint">Sketch freely. Make 3D turns your drawing into an offline primitive.</p>
+          </div>
+        </section>
+
+        <section id="world-tab" class="tab-panel" role="tabpanel" aria-labelledby="tab-world">
+          <div id="world-viewport" aria-label="Interactive 3D world"></div>
+          <div class="world-vignette" aria-hidden="true"></div>
+
+          <aside class="panel tools-panel" aria-label="World tools">
+            <div class="panel-heading">
+              <span class="eyebrow">Build</span>
+              <h2>World tools</h2>
+            </div>
+            <div class="shape-grid">
+              <button class="shape-button" type="button" data-shape="box">◻ <span>Cube</span></button>
+              <button class="shape-button" type="button" data-shape="sphere">◯ <span>Sphere</span></button>
+              <button class="shape-button" type="button" data-shape="cylinder">▣ <span>Cylinder</span></button>
+              <button class="shape-button" type="button" data-shape="cone">△ <span>Cone</span></button>
+              <button class="shape-button" type="button" data-shape="torus">◎ <span>Torus</span></button>
+              <button class="shape-button" type="button" data-shape="group">⊞ <span>Group</span></button>
+              <button class="shape-button wide" type="button" data-shape="object">◇ <span>Object3D hierarchy</span></button>
+            </div>
+            <label class="color-control" for="shape-color">
+              <span>New object color</span>
+              <input id="shape-color" type="color" value="#ff6b8b" />
+            </label>
+            <div class="mode-row" role="group" aria-label="Transform mode">
+              <button class="mode-button active" type="button" data-mode="translate">Move</button>
+              <button class="mode-button" type="button" data-mode="rotate">Rotate</button>
+              <button class="mode-button" type="button" data-mode="scale">Scale</button>
+            </div>
+            <div class="object-list-wrap">
+              <div class="list-heading"><span>Scene objects</span><span id="object-count" class="count-pill">0</span></div>
+              <ul id="object-list" class="object-list" aria-label="User-created objects"></ul>
+            </div>
+            <button id="delete-selected" class="danger-button" type="button" disabled>Delete selected</button>
+          </aside>
+
+          <aside class="panel save-panel" aria-label="Offline world persistence">
+            <div class="panel-heading">
+              <span class="eyebrow">Local storage</span>
+              <h2>Saved world</h2>
+            </div>
+            <p class="panel-note">Scenes stay in this browser. No backend, account, or network is used.</p>
+            <div class="save-actions">
+              <button id="save-world" data-testid="save-world" class="primary-button compact" type="button">Save World</button>
+              <button id="load-world" data-testid="load-world" class="secondary-button" type="button">Load World</button>
+              <button id="clear-saved-world" data-testid="clear-saved-world" class="ghost-button" type="button">Clear Saved World</button>
+            </div>
+            <div id="world-status" data-testid="world-status" class="world-status" role="status" aria-live="polite" aria-atomic="true" data-state="idle">Checking local storage…</div>
+            <div class="storage-meta">
+              <span>Key: <code>vibe-draw-world</code></span>
+              <span id="last-saved">Not saved yet</span>
+            </div>
+          </aside>
+
+          <div class="world-bottom-bar">
+            <button id="export-scene" class="export-button" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v3h16v-3"/></svg>
+              Export Scene
+              <span class="format-chip">glTF</span>
+            </button>
+            <div class="camera-hint">Drag to orbit · Scroll to zoom · Click an object to edit</div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

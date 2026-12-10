@@ -1,0 +1,1331 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <title>Ribbon Field Inspector</title>
+    <style>
+      :root {
+        --bg: #070b12;
+        --panel: rgba(14, 21, 34, 0.92);
+        --border: rgba(150, 178, 226, 0.17);
+        --border-strong: rgba(150, 178, 226, 0.34);
+        --text: #eef4ff;
+        --muted: #8798b5;
+        --dim: #5d6c85;
+        --accent: #8fb7ff;
+        --error: #ff8f8f;
+      }
+
+      * { box-sizing: border-box; }
+
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--text);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      button,
+      input {
+        font: inherit;
+      }
+
+      button {
+        cursor: pointer;
+      }
+
+      #viewport {
+        position: fixed;
+        inset: 0;
+        background:
+          radial-gradient(circle at 62% 38%, rgba(35, 56, 93, 0.34), transparent 48%),
+          linear-gradient(160deg, #0a101b 0%, #060910 100%);
+      }
+
+      #scene-canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+      }
+
+      .vignette {
+        position: fixed;
+        inset: 0;
+        z-index: 2;
+        pointer-events: none;
+        background: radial-gradient(circle at 55% 45%, transparent 38%, rgba(2, 5, 12, 0.56) 100%);
+      }
+
+      .topbar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 22px 28px;
+        pointer-events: none;
+      }
+
+      .topbar > * { pointer-events: auto; }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        min-width: 0;
+      }
+
+      .brand-mark {
+        position: relative;
+        flex: 0 0 auto;
+        width: 40px;
+        height: 40px;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        border-radius: 12px;
+        background: linear-gradient(135deg, #f5b347 0%, #ff6b6b 42%, #b18cff 70%, #6ee7b7 100%);
+        box-shadow: 0 8px 24px rgba(120, 112, 255, 0.22);
+      }
+
+      .brand-mark::before,
+      .brand-mark::after {
+        content: "";
+        position: absolute;
+        border: 2px solid rgba(255, 255, 255, 0.62);
+        border-radius: 50%;
+        transform: rotate(-28deg);
+      }
+
+      .brand-mark::before {
+        inset: 7px -10px;
+      }
+
+      .brand-mark::after {
+        inset: 16px -12px;
+        opacity: 0.55;
+      }
+
+      .brand h1 {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 650;
+        letter-spacing: -0.02em;
+        white-space: nowrap;
+      }
+
+      .brand p {
+        margin: 3px 0 0;
+        color: var(--muted);
+        font-size: 11px;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+      }
+
+      .top-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .hover-chip {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 38px;
+        padding: 0 13px;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        background: rgba(10, 15, 25, 0.72);
+        backdrop-filter: blur(12px);
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 650;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+      }
+
+      .hover-chip strong {
+        color: var(--text);
+        font-size: 13px;
+        letter-spacing: 0;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .ghost-btn {
+        height: 38px;
+        padding: 0 15px;
+        border: 1px solid var(--border-strong);
+        border-radius: 999px;
+        background: rgba(15, 22, 36, 0.82);
+        color: var(--text);
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+        backdrop-filter: blur(12px);
+        transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+      }
+
+      .ghost-btn:hover {
+        border-color: rgba(143, 183, 255, 0.62);
+        background: rgba(27, 39, 62, 0.92);
+      }
+
+      .ghost-btn:active { transform: translateY(1px); }
+
+      .panel {
+        position: fixed;
+        top: 104px;
+        left: 28px;
+        z-index: 10;
+        width: 316px;
+        max-height: calc(100vh - 154px);
+        overflow-y: auto;
+        padding: 18px;
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        background: linear-gradient(155deg, rgba(20, 29, 46, 0.94), rgba(10, 15, 25, 0.9));
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+        backdrop-filter: blur(16px);
+        scrollbar-width: thin;
+        scrollbar-color: rgba(143, 183, 255, 0.28) transparent;
+      }
+
+      .panel-section + .panel-section {
+        margin-top: 16px;
+        padding-top: 16px;
+        border-top: 1px solid rgba(148, 176, 224, 0.11);
+      }
+
+      .section-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 12px;
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+      }
+
+      .section-heading .aside {
+        color: var(--dim);
+        font-weight: 600;
+        letter-spacing: 0.08em;
+      }
+
+      .selection-card {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px;
+        border: 1px solid rgba(148, 176, 224, 0.12);
+        border-radius: 13px;
+        background: rgba(6, 10, 18, 0.5);
+        transition: border-color 180ms ease, background 180ms ease;
+      }
+
+      .selection-card.has-selection {
+        border-color: rgba(143, 183, 255, 0.38);
+        background: rgba(28, 41, 66, 0.5);
+      }
+
+      .id-badge {
+        display: grid;
+        flex: 0 0 auto;
+        width: 54px;
+        height: 54px;
+        place-items: center;
+        border: 1px solid rgba(143, 183, 255, 0.3);
+        border-radius: 12px;
+        background: linear-gradient(145deg, rgba(143, 183, 255, 0.18), rgba(143, 183, 255, 0.04));
+        color: var(--accent);
+        font-size: 21px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.04em;
+      }
+
+      .selection-meta {
+        min-width: 0;
+      }
+
+      .selection-title {
+        display: block;
+        font-size: 14px;
+        font-weight: 650;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .selection-subtitle {
+        display: block;
+        margin-top: 4px;
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.35;
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin: 10px 0 0;
+      }
+
+      .stats > div {
+        min-width: 0;
+        padding: 10px 11px;
+        border: 1px solid rgba(148, 176, 224, 0.1);
+        border-radius: 11px;
+        background: rgba(6, 10, 18, 0.36);
+      }
+
+      .stats dt {
+        color: var(--dim);
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .stats dd {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 6px 0 0;
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .color-dot {
+        display: inline-block;
+        flex: 0 0 auto;
+        width: 10px;
+        height: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.45);
+        border-radius: 50%;
+        background: var(--color, transparent);
+      }
+
+      .field-label {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 600;
+      }
+
+      .id-input-row {
+        display: flex;
+        gap: 8px;
+      }
+
+      .id-input-row input {
+        min-width: 0;
+        flex: 1 1 auto;
+        height: 38px;
+        padding: 0 12px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        outline: none;
+        background: rgba(5, 9, 16, 0.72);
+        color: var(--text);
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+        transition: border-color 150ms ease, box-shadow 150ms ease;
+      }
+
+      .id-input-row input::placeholder { color: #53627a; }
+
+      .id-input-row input[type="number"] {
+        -moz-appearance: textfield;
+        appearance: textfield;
+      }
+
+      .id-input-row input::-webkit-inner-spin-button,
+      .id-input-row input::-webkit-outer-spin-button {
+        margin: 0;
+        -webkit-appearance: none;
+      }
+
+      .id-input-row input:focus {
+        border-color: rgba(143, 183, 255, 0.72);
+        box-shadow: 0 0 0 3px rgba(143, 183, 255, 0.12);
+      }
+
+      .id-input-row input.invalid {
+        border-color: rgba(255, 143, 143, 0.86);
+        box-shadow: 0 0 0 3px rgba(255, 143, 143, 0.1);
+      }
+
+      .select-btn,
+      .wide-btn {
+        border: 1px solid var(--border-strong);
+        border-radius: 10px;
+        background: rgba(31, 44, 68, 0.72);
+        color: var(--text);
+        font-size: 12px;
+        font-weight: 650;
+        transition: background 150ms ease, border-color 150ms ease, opacity 150ms ease, transform 150ms ease;
+      }
+
+      .select-btn {
+        flex: 0 0 auto;
+        height: 38px;
+        padding: 0 13px;
+      }
+
+      .select-btn:hover,
+      .wide-btn:hover:not(:disabled) {
+        border-color: rgba(143, 183, 255, 0.62);
+        background: rgba(43, 60, 91, 0.86);
+      }
+
+      .select-btn:active,
+      .wide-btn:active:not(:disabled) { transform: translateY(1px); }
+
+      .error {
+        min-height: 16px;
+        margin: 7px 0 0;
+        color: var(--error);
+        font-size: 11px;
+        line-height: 1.35;
+      }
+
+      .palette {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 7px;
+      }
+
+      .swatch-btn {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        min-width: 0;
+        height: 34px;
+        padding: 0 8px;
+        border: 1px solid rgba(148, 176, 224, 0.14);
+        border-radius: 9px;
+        background: rgba(6, 10, 18, 0.45);
+        color: #c9d5e8;
+        font-size: 10px;
+        font-weight: 650;
+        text-transform: lowercase;
+        transition: border-color 150ms ease, background 150ms ease, transform 150ms ease;
+      }
+
+      .swatch-btn:hover {
+        border-color: rgba(143, 183, 255, 0.55);
+        background: rgba(26, 38, 60, 0.74);
+      }
+
+      .swatch-btn:active { transform: translateY(1px); }
+
+      .swatch {
+        flex: 0 0 auto;
+        width: 14px;
+        height: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        border-radius: 4px;
+        background: var(--swatch);
+        box-shadow: 0 0 12px color-mix(in srgb, var(--swatch) 45%, transparent);
+      }
+
+      .wide-btn {
+        width: 100%;
+        height: 38px;
+        margin-top: 8px;
+      }
+
+      .inspect-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 8px;
+      }
+
+      .inspect-btn kbd {
+        padding: 2px 6px;
+        border: 1px solid rgba(148, 176, 224, 0.25);
+        border-radius: 5px;
+        background: rgba(5, 9, 16, 0.55);
+        color: var(--muted);
+        font-family: inherit;
+        font-size: 10px;
+        font-weight: 700;
+      }
+
+      .inspect-btn.active {
+        border-color: rgba(110, 231, 183, 0.6);
+        background: rgba(110, 231, 183, 0.14);
+        color: #c8ffe9;
+      }
+
+      .wide-btn:disabled,
+      .inspect-btn:disabled {
+        cursor: not-allowed;
+        border-color: rgba(148, 176, 224, 0.1);
+        background: rgba(16, 23, 36, 0.5);
+        color: #62718a;
+        opacity: 0.75;
+      }
+
+      .hint {
+        position: fixed;
+        right: 28px;
+        bottom: 24px;
+        z-index: 10;
+        color: rgba(142, 159, 187, 0.62);
+        font-size: 10px;
+        font-weight: 650;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        pointer-events: none;
+      }
+
+      .mode-badge {
+        position: fixed;
+        top: 82px;
+        left: 50%;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 13px;
+        border: 1px solid rgba(110, 231, 183, 0.42);
+        border-radius: 999px;
+        background: rgba(10, 28, 28, 0.82);
+        color: #c8ffe9;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+        opacity: 0;
+        transform: translate(-50%, -6px);
+        transition: opacity 180ms ease, transform 180ms ease;
+        pointer-events: none;
+        backdrop-filter: blur(12px);
+      }
+
+      .mode-badge.visible {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+
+      .mode-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #6ee7b7;
+        box-shadow: 0 0 12px #6ee7b7;
+      }
+
+      .hover-tooltip {
+        position: fixed;
+        z-index: 20;
+        display: none;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 10px;
+        border: 1px solid rgba(143, 183, 255, 0.42);
+        border-radius: 9px;
+        background: rgba(8, 13, 22, 0.94);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.38);
+        color: var(--text);
+        font-size: 11px;
+        font-weight: 650;
+        white-space: nowrap;
+        pointer-events: none;
+      }
+
+      .hover-tooltip.visible { display: flex; }
+
+      .tooltip-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--color, #8fb7ff);
+      }
+
+      @media (max-width: 700px) {
+        .topbar {
+          padding: 14px 16px;
+          gap: 10px;
+        }
+
+        .brand { gap: 10px; }
+
+        .brand-mark {
+          width: 34px;
+          height: 34px;
+          border-radius: 10px;
+        }
+
+        .brand h1 {
+          font-size: 15px;
+          letter-spacing: -0.03em;
+        }
+
+        .brand p { display: none; }
+
+        .hover-chip { display: none; }
+
+        .ghost-btn {
+          height: 34px;
+          padding: 0 11px;
+          font-size: 11px;
+        }
+
+        .panel {
+          top: auto;
+          right: 12px;
+          bottom: 12px;
+          left: 12px;
+          width: auto;
+          max-height: 50vh;
+          padding: 14px;
+          border-radius: 16px;
+        }
+
+        .panel-section + .panel-section {
+          margin-top: 12px;
+          padding-top: 12px;
+        }
+
+        .section-heading { margin-bottom: 10px; }
+
+        .selection-card { padding: 9px; }
+
+        .id-badge {
+          width: 46px;
+          height: 46px;
+          font-size: 18px;
+        }
+
+        .stats { gap: 6px; margin-top: 8px; }
+
+        .stats > div { padding: 8px 9px; }
+
+        .stats dd { font-size: 12px; }
+
+        .hint { display: none; }
+
+        .mode-badge {
+          top: 61px;
+          font-size: 9px;
+          padding: 7px 10px;
+        }
+
+        .hover-tooltip { font-size: 10px; }
+      }
+
+      @media (max-width: 400px) {
+        .brand h1 { font-size: 14px; }
+
+        .swatch-btn {
+          gap: 5px;
+          padding: 0 6px;
+          font-size: 9px;
+        }
+
+        .swatch { width: 12px; height: 12px; }
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="viewport">
+      <canvas id="scene-canvas" aria-label="Interactive 3D ribbon field"></canvas>
+    </div>
+    <div class="vignette"></div>
+
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"></div>
+        <div>
+          <h1>Ribbon Field Inspector</h1>
+          <p>Deterministic procedural polylines · 18 ribbons</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <div class="hover-chip" aria-label="Hover ID">
+          <span>Hover ID</span>
+          <strong id="hover-id">—</strong>
+        </div>
+        <button id="reset-camera" class="ghost-btn" type="button">Reset Camera</button>
+      </div>
+    </header>
+
+    <div id="mode-badge" class="mode-badge" role="status">
+      <span class="mode-dot"></span>
+      <span>Inspect Mode · Orthographic side view</span>
+    </div>
+
+    <aside class="panel" aria-label="Ribbon inspector controls">
+      <section class="panel-section" aria-live="polite">
+        <div class="section-heading">
+          <span>Selection</span>
+          <span class="aside">ID 1–18</span>
+        </div>
+        <div id="selection-card" class="selection-card">
+          <div id="selected-id" class="id-badge">—</div>
+          <div class="selection-meta">
+            <span id="selection-title" class="selection-title">No ribbon selected</span>
+            <span id="selection-subtitle" class="selection-subtitle">Click a ribbon or enter its ID</span>
+          </div>
+        </div>
+        <dl class="stats">
+          <div>
+            <dt>Polyline length</dt>
+            <dd id="selected-length">—</dd>
+          </div>
+          <div>
+            <dt>Color</dt>
+            <dd>
+              <span id="selected-dot" class="color-dot" aria-hidden="true"></span>
+              <span id="selected-color">—</span>
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="panel-section">
+        <label class="field-label" for="id-input">Jump to ribbon ID</label>
+        <div class="id-input-row">
+          <input
+            id="id-input"
+            type="number"
+            inputmode="numeric"
+            autocomplete="off"
+            spellcheck="false"
+            min="1"
+            max="18"
+            step="1"
+            placeholder="Enter 1–18"
+            aria-describedby="id-error"
+          />
+          <button id="select-id" class="select-btn" type="button">Select</button>
+        </div>
+        <p id="id-error" class="error" role="alert"></p>
+      </section>
+
+      <section class="panel-section">
+        <div class="section-heading">
+          <span>Palette</span>
+          <span class="aside">Recolor selected</span>
+        </div>
+        <div id="palette" class="palette">
+          <button class="swatch-btn" type="button" data-color="amber" style="--swatch: #f5b347"><span class="swatch"></span><span>amber</span></button>
+          <button class="swatch-btn" type="button" data-color="coral" style="--swatch: #ff6b6b"><span class="swatch"></span><span>coral</span></button>
+          <button class="swatch-btn" type="button" data-color="sky" style="--swatch: #55b7ff"><span class="swatch"></span><span>sky</span></button>
+          <button class="swatch-btn" type="button" data-color="lilac" style="--swatch: #b18cff"><span class="swatch"></span><span>lilac</span></button>
+          <button class="swatch-btn" type="button" data-color="ice" style="--swatch: #9fe8ff"><span class="swatch"></span><span>ice</span></button>
+          <button class="swatch-btn" type="button" data-color="mint" style="--swatch: #6ee7b7"><span class="swatch"></span><span>mint</span></button>
+        </div>
+        <button id="clear-colors" class="wide-btn" type="button">Clear all colors</button>
+      </section>
+
+      <section class="panel-section">
+        <button id="inspect-toggle" class="wide-btn inspect-btn" type="button" aria-pressed="false" disabled>
+          <span id="inspect-label">Inspect Mode</span>
+          <kbd>I</kbd>
+        </button>
+      </section>
+    </aside>
+
+    <div class="hint">Drag to orbit · Scroll to zoom · Click to select</div>
+
+    <div id="hover-tooltip" class="hover-tooltip" role="status">
+      <span id="tooltip-dot" class="tooltip-dot"></span>
+      <span id="tooltip-text">Ribbon —</span>
+    </div>
+
+    <script type="module">
+      import * as THREE from 'three';
+      import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+      const PALETTE = {
+        amber: 0xf5b347,
+        coral: 0xff6b6b,
+        sky: 0x55b7ff,
+        lilac: 0xb18cff,
+        ice: 0x9fe8ff,
+        mint: 0x6ee7b7
+      };
+      const PALETTE_NAMES = Object.keys(PALETTE);
+      const RIBBON_COUNT = 18;
+      const DEFAULT_CAMERA_POSITION = new THREE.Vector3(18, 11.5, 22);
+      const DEFAULT_CAMERA_TARGET = new THREE.Vector3(0, 0, 0);
+      const WORLD_UP = new THREE.Vector3(0, 1, 0);
+
+      const canvas = document.getElementById('scene-canvas');
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight, false);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.18;
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x070b12);
+      scene.fog = new THREE.FogExp2(0x070b12, 0.016);
+
+      const perspectiveCamera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 200);
+      perspectiveCamera.position.copy(DEFAULT_CAMERA_POSITION);
+
+      const orthographicCamera = new THREE.OrthographicCamera(-10, 10, 10, -10, 0.1, 200);
+      orthographicCamera.position.set(0, 0, 30);
+
+      const orbit = new OrbitControls(perspectiveCamera, canvas);
+      orbit.target.copy(DEFAULT_CAMERA_TARGET);
+      orbit.enableDamping = true;
+      orbit.dampingFactor = 0.075;
+      orbit.minDistance = 9;
+      orbit.maxDistance = 68;
+      orbit.maxPolarAngle = Math.PI * 0.88;
+      orbit.update();
+
+      let activeCamera = perspectiveCamera;
+
+      scene.add(new THREE.HemisphereLight(0xa8c4ff, 0x11172a, 1.6));
+
+      const keyLight = new THREE.DirectionalLight(0xffffff, 2.4);
+      keyLight.position.set(9, 15, 13);
+      scene.add(keyLight);
+
+      const rimLight = new THREE.DirectionalLight(0x7f9dff, 1.5);
+      rimLight.position.set(-12, -4, -10);
+      scene.add(rimLight);
+
+      const fillLight = new THREE.DirectionalLight(0xffb98a, 0.55);
+      fillLight.position.set(-8, 8, 12);
+      scene.add(fillLight);
+
+      const grid = new THREE.GridHelper(48, 24, 0x2c4367, 0x16233a);
+      grid.position.y = -6.7;
+      grid.material.transparent = true;
+      grid.material.opacity = 0.4;
+      grid.material.depthWrite = false;
+      scene.add(grid);
+
+      function mulberry32(seed) {
+        let value = seed >>> 0;
+        return function random() {
+          value = (value + 0x6d2b79f5) >>> 0;
+          let result = value;
+          result = Math.imul(result ^ (result >>> 15), result | 1);
+          result ^= result + Math.imul(result ^ (result >>> 7), result | 61);
+          return ((result ^ (result >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function colorHexString(hex) {
+        return `#${hex.toString(16).padStart(6, '0')}`;
+      }
+
+      function buildPolyline(id) {
+        const random = mulberry32(4100 + id * 97);
+        const row = Math.floor((id - 1) / 3);
+        const column = (id - 1) % 3;
+        const baseY = -4.15 + row * 1.68 + (random() - 0.5) * 0.34;
+        const baseZ = -4.1 + column * 4.1 + (random() - 0.5) * 0.7;
+        const startX = -11.3 + random() * 1.7;
+        const endX = 10.2 + random() * 2.4;
+        const phase = random() * Math.PI * 2;
+        const frequencyY = 1.0 + random() * 1.25;
+        const frequencyZ = 0.75 + random() * 1.15;
+        const amplitudeY = 0.55 + random() * 0.6;
+        const amplitudeZ = 0.75 + random() * 0.85;
+        const slope = (random() - 0.5) * 0.2;
+        const points = [];
+        const samples = 76;
+
+        for (let index = 0; index < samples; index += 1) {
+          const progress = index / (samples - 1);
+          const x = startX + (endX - startX) * progress;
+          const waveY =
+            Math.sin(progress * Math.PI * 2 * frequencyY + phase) * amplitudeY +
+            Math.sin(progress * Math.PI * 5 + phase * 0.4) * amplitudeY * 0.24;
+          const waveZ =
+            Math.sin(progress * Math.PI * 2 * frequencyZ + phase * 1.35) * amplitudeZ +
+            Math.cos(progress * Math.PI * 3 + phase * 0.7) * amplitudeZ * 0.3;
+          points.push(new THREE.Vector3(x, baseY + waveY + slope * (progress - 0.5) * 10, baseZ + waveZ));
+        }
+
+        return points;
+      }
+
+      function polylineLength(points) {
+        let length = 0;
+        for (let index = 1; index < points.length; index += 1) {
+          length += points[index].distanceTo(points[index - 1]);
+        }
+        return length;
+      }
+
+      function buildRibbonGeometry(points, width, phase, twist, center) {
+        const positions = [];
+        const uvs = [];
+        const indices = [];
+
+        for (let index = 0; index < points.length; index += 1) {
+          const progress = index / (points.length - 1);
+          const previous = points[Math.max(0, index - 1)];
+          const next = points[Math.min(points.length - 1, index + 1)];
+          const tangent = next.clone().sub(previous).normalize();
+          const side = WORLD_UP.clone().addScaledVector(tangent, -WORLD_UP.dot(tangent)).normalize();
+          if (side.lengthSq() < 0.0001) side.set(0, 0, 1);
+          const twistAngle = twist + progress * twist * 0.65 + Math.sin(progress * Math.PI * 2 + phase) * 0.1;
+          side.applyAxisAngle(tangent, twistAngle);
+          const halfWidth = width * 0.5 * (0.86 + 0.14 * Math.sin(progress * Math.PI * 3 + phase));
+          const left = points[index].clone().addScaledVector(side, -halfWidth).sub(center);
+          const right = points[index].clone().addScaledVector(side, halfWidth).sub(center);
+
+          positions.push(left.x, left.y, left.z, right.x, right.y, right.z);
+          uvs.push(progress, 0, progress, 1);
+
+          if (index < points.length - 1) {
+            const base = index * 2;
+            indices.push(base, base + 1, base + 2, base + 1, base + 3, base + 2);
+          }
+        }
+
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+        geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+        geometry.setIndex(indices);
+        geometry.computeVertexNormals();
+        return geometry;
+      }
+
+      const ribbons = [];
+      const raycastMeshes = [];
+
+      for (let id = 1; id <= RIBBON_COUNT; id += 1) {
+        const random = mulberry32(8800 + id * 31);
+        const points = buildPolyline(id);
+        const center = new THREE.Box3().setFromPoints(points).getCenter(new THREE.Vector3());
+        const colorName = PALETTE_NAMES[(id - 1) % PALETTE_NAMES.length];
+        const color = PALETTE[colorName];
+        const geometry = buildRibbonGeometry(points, 0.24 + random() * 0.16, random() * Math.PI * 2, (random() - 0.5) * 1.15, center);
+        const material = new THREE.MeshStandardMaterial({
+          color,
+          emissive: color,
+          emissiveIntensity: 0.025,
+          roughness: 0.42,
+          metalness: 0.16,
+          side: THREE.DoubleSide
+        });
+
+        const mesh = new THREE.Mesh(geometry, material);
+        mesh.userData.ribbonId = id;
+
+        const lineMaterial = new THREE.LineBasicMaterial({
+          color: 0xffffff,
+          transparent: true,
+          opacity: 0.14,
+          depthWrite: false
+        });
+        const lineGeometry = new THREE.BufferGeometry().setFromPoints(points.map((point) => point.clone().sub(center)));
+        const centerline = new THREE.Line(lineGeometry, lineMaterial);
+
+        const selectionHalo = new THREE.Mesh(
+          geometry,
+          new THREE.MeshBasicMaterial({
+            color: 0xffffff,
+            transparent: true,
+            opacity: 0.34,
+            side: THREE.BackSide,
+            depthWrite: false
+          })
+        );
+        selectionHalo.scale.setScalar(1.035);
+        selectionHalo.visible = false;
+        selectionHalo.renderOrder = 3;
+
+        const hoverHalo = new THREE.Mesh(
+          geometry,
+          new THREE.MeshBasicMaterial({
+            color: 0xdce9ff,
+            transparent: true,
+            opacity: 0.2,
+            side: THREE.BackSide,
+            depthWrite: false
+          })
+        );
+        hoverHalo.scale.setScalar(1.022);
+        hoverHalo.visible = false;
+        hoverHalo.renderOrder = 2;
+
+        const group = new THREE.Group();
+        group.position.copy(center);
+        group.add(mesh, centerline, hoverHalo, selectionHalo);
+        scene.add(group);
+
+        const ribbon = {
+          id,
+          group,
+          mesh,
+          material,
+          centerline,
+          lineMaterial,
+          selectionHalo,
+          hoverHalo,
+          colorName,
+          defaultColorName: colorName,
+          color,
+          length: polylineLength(points)
+        };
+        mesh.userData.ribbon = ribbon;
+        ribbons.push(ribbon);
+        raycastMeshes.push(mesh);
+      }
+
+      const elements = {
+        panel: document.querySelector('.panel'),
+        selectionCard: document.getElementById('selection-card'),
+        selectedId: document.getElementById('selected-id'),
+        selectionTitle: document.getElementById('selection-title'),
+        selectionSubtitle: document.getElementById('selection-subtitle'),
+        selectedLength: document.getElementById('selected-length'),
+        selectedColor: document.getElementById('selected-color'),
+        selectedDot: document.getElementById('selected-dot'),
+        idInput: document.getElementById('id-input'),
+        selectId: document.getElementById('select-id'),
+        idError: document.getElementById('id-error'),
+        palette: document.getElementById('palette'),
+        clearColors: document.getElementById('clear-colors'),
+        inspectToggle: document.getElementById('inspect-toggle'),
+        inspectLabel: document.getElementById('inspect-label'),
+        resetCamera: document.getElementById('reset-camera'),
+        modeBadge: document.getElementById('mode-badge'),
+        hoverId: document.getElementById('hover-id'),
+        hoverTooltip: document.getElementById('hover-tooltip'),
+        tooltipText: document.getElementById('tooltip-text'),
+        tooltipDot: document.getElementById('tooltip-dot')
+      };
+
+      let selectedRibbon = null;
+      let hoveredRibbon = null;
+      let inspectMode = false;
+      let pointerClientX = 0;
+      let pointerClientY = 0;
+      const pointerNdc = new THREE.Vector2();
+      const raycaster = new THREE.Raycaster();
+      const pointerDown = new THREE.Vector2();
+      const savedCameraPosition = new THREE.Vector3();
+      const savedCameraTarget = new THREE.Vector3();
+      const sceneFog = scene.fog;
+
+      function setError(message) {
+        elements.idError.textContent = message;
+        elements.idInput.classList.toggle('invalid', Boolean(message));
+      }
+
+      function updateEmphasis() {
+        for (const ribbon of ribbons) {
+          const isSelected = ribbon === selectedRibbon;
+          const isHovered = ribbon === hoveredRibbon && !isSelected;
+          ribbon.material.color.setHex(ribbon.color);
+          ribbon.material.emissive.setHex(ribbon.color);
+          ribbon.material.emissiveIntensity = isSelected ? 0.58 : isHovered ? 0.26 : 0.025;
+          ribbon.material.roughness = isSelected ? 0.28 : 0.42;
+          ribbon.lineMaterial.opacity = isSelected ? 0.45 : isHovered ? 0.3 : 0.14;
+          ribbon.selectionHalo.visible = isSelected;
+          ribbon.hoverHalo.visible = isHovered;
+        }
+      }
+
+      function updateSelectionUI() {
+        const hasSelection = Boolean(selectedRibbon);
+        elements.selectionCard.classList.toggle('has-selection', hasSelection);
+        elements.selectedId.textContent = hasSelection ? String(selectedRibbon.id).padStart(2, '0') : '—';
+        elements.selectionTitle.textContent = hasSelection ? `Ribbon #${selectedRibbon.id}` : 'No ribbon selected';
+        elements.selectionSubtitle.textContent = hasSelection ? 'Active ribbon · click empty space to clear' : 'Click a ribbon or enter its ID';
+        elements.selectedLength.textContent = hasSelection ? `${selectedRibbon.length.toFixed(2)} units` : '—';
+        elements.selectedColor.textContent = hasSelection ? selectedRibbon.colorName : '—';
+        elements.selectedDot.style.setProperty(
+          '--color',
+          hasSelection ? colorHexString(selectedRibbon.color) : 'transparent'
+        );
+        elements.inspectToggle.disabled = !hasSelection;
+        elements.inspectToggle.setAttribute('aria-pressed', String(inspectMode));
+      }
+
+      function updateHoverUI() {
+        const hasHover = Boolean(hoveredRibbon);
+        elements.hoverId.textContent = hasHover ? String(hoveredRibbon.id).padStart(2, '0') : '—';
+        elements.hoverTooltip.classList.toggle('visible', hasHover);
+        if (hasHover) {
+          elements.tooltipText.textContent = `Ribbon ${String(hoveredRibbon.id).padStart(2, '0')}`;
+          elements.tooltipDot.style.setProperty('--color', colorHexString(hoveredRibbon.color));
+          elements.hoverTooltip.style.left = `${Math.min(pointerClientX + 14, window.innerWidth - 132)}px`;
+          elements.hoverTooltip.style.top = `${Math.max(pointerClientY - 30, 38)}px`;
+        }
+      }
+
+      function updateInspectUI() {
+        elements.modeBadge.classList.toggle('visible', inspectMode);
+        elements.inspectToggle.classList.toggle('active', inspectMode);
+        elements.inspectLabel.textContent = inspectMode ? 'Exit Inspect Mode' : 'Inspect Mode';
+        elements.inspectToggle.setAttribute('aria-pressed', String(inspectMode));
+        grid.visible = !inspectMode;
+        scene.fog = inspectMode ? null : sceneFog;
+      }
+
+      function frameSelectedRibbon() {
+        if (!selectedRibbon) return;
+        const box = new THREE.Box3().setFromObject(selectedRibbon.mesh);
+        const size = box.getSize(new THREE.Vector3());
+        const center = box.getCenter(new THREE.Vector3());
+        const width = window.innerWidth;
+        const height = Math.max(1, window.innerHeight);
+        const aspect = Math.max(0.25, width / height);
+        const panelRect = elements.panel.getBoundingClientRect();
+        const isCompact = width <= 700;
+        const leftReserve = isCompact ? 12 : Math.min(panelRect.right + 16, width * 0.42);
+        const rightReserve = isCompact ? 12 : 28;
+        const topReserve = isCompact ? 72 : 104;
+        const bottomReserve = isCompact ? Math.min(panelRect.height + 24, height * 0.56) : 40;
+        const usableWidth = Math.max(width * 0.4, width - leftReserve - rightReserve);
+        const usableHeight = Math.max(height * 0.3, height - topReserve - bottomReserve);
+        const padding = 1.24;
+        const neededWidth = Math.max(size.x * 0.5, 1.4) * padding;
+        const neededHeight = Math.max(size.y * 0.5, 0.9) * padding;
+        const halfWidth = Math.max(
+          neededWidth * width / usableWidth,
+          neededHeight * aspect * height / usableHeight
+        );
+        const halfHeight = halfWidth / aspect;
+        const desiredCenterX = leftReserve + usableWidth * 0.5;
+        const desiredCenterY = topReserve + usableHeight * 0.5;
+        const offsetX = (desiredCenterX - width * 0.5) / width * 2 * halfWidth;
+        const offsetY = (height * 0.5 - desiredCenterY) / height * 2 * halfHeight;
+        const focusX = center.x - offsetX;
+        const focusY = center.y - offsetY;
+
+        orthographicCamera.left = -halfWidth;
+        orthographicCamera.right = halfWidth;
+        orthographicCamera.top = halfHeight;
+        orthographicCamera.bottom = -halfHeight;
+        orthographicCamera.near = 0.1;
+        orthographicCamera.far = 200;
+        orthographicCamera.position.set(focusX, focusY, center.z + Math.max(32, size.length() * 2.5));
+        orthographicCamera.up.copy(WORLD_UP);
+        orthographicCamera.lookAt(focusX, focusY, center.z);
+        orthographicCamera.updateProjectionMatrix();
+      }
+
+      function setInspectMode(enabled) {
+        if (enabled === inspectMode) return;
+        if (enabled && !selectedRibbon) return;
+
+        if (enabled) {
+          savedCameraPosition.copy(perspectiveCamera.position);
+          savedCameraTarget.copy(orbit.target);
+          orbit.enabled = false;
+          activeCamera = orthographicCamera;
+          for (const ribbon of ribbons) ribbon.group.visible = ribbon === selectedRibbon;
+          frameSelectedRibbon();
+        } else {
+          for (const ribbon of ribbons) ribbon.group.visible = true;
+          activeCamera = perspectiveCamera;
+          perspectiveCamera.position.copy(savedCameraPosition);
+          orbit.target.copy(savedCameraTarget);
+          orbit.enabled = true;
+          orbit.update();
+        }
+
+        inspectMode = enabled;
+        updateInspectUI();
+        updateSelectionUI();
+      }
+
+      function selectRibbon(id) {
+        const ribbon = ribbons.find((candidate) => candidate.id === id);
+        if (!ribbon) return;
+        selectedRibbon = ribbon;
+        elements.idInput.value = String(id);
+        setError('');
+        if (inspectMode) {
+          for (const candidate of ribbons) candidate.group.visible = candidate === selectedRibbon;
+          frameSelectedRibbon();
+        }
+        updateEmphasis();
+        updateSelectionUI();
+      }
+
+      function clearSelection() {
+        if (!selectedRibbon) return;
+        selectedRibbon = null;
+        elements.idInput.value = '';
+        setError('');
+        if (inspectMode) setInspectMode(false);
+        updateEmphasis();
+        updateSelectionUI();
+      }
+
+      function commitIdInput() {
+        const raw = elements.idInput.value.trim();
+        if (!/^[+-]?\d+$/.test(raw)) {
+          setError('Enter a whole-number ID from 1 to 18.');
+          return;
+        }
+        const id = Number(raw);
+        if (!Number.isSafeInteger(id) || id < 1 || id > RIBBON_COUNT) {
+          setError(`ID ${raw} is out of range. Use 1–${RIBBON_COUNT}.`);
+          return;
+        }
+        selectRibbon(id);
+      }
+
+      function ribbonAtPointer(event) {
+        const rect = canvas.getBoundingClientRect();
+        pointerNdc.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+        pointerNdc.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointerNdc, activeCamera);
+        const visibleMeshes = raycastMeshes.filter((mesh) => mesh.parent.visible);
+        const intersections = raycaster.intersectObjects(visibleMeshes, false);
+        return intersections.length ? intersections[0].object.userData.ribbon : null;
+      }
+
+      canvas.addEventListener('pointerdown', (event) => {
+        pointerDown.set(event.clientX, event.clientY);
+      });
+
+      canvas.addEventListener('pointerup', (event) => {
+        if (Math.hypot(event.clientX - pointerDown.x, event.clientY - pointerDown.y) > 5) return;
+        if (event.button !== 0) return;
+        const ribbon = ribbonAtPointer(event);
+        if (ribbon) selectRibbon(ribbon.id);
+        else clearSelection();
+      });
+
+      canvas.addEventListener('pointermove', (event) => {
+        pointerClientX = event.clientX;
+        pointerClientY = event.clientY;
+        const ribbon = ribbonAtPointer(event);
+        if (ribbon !== hoveredRibbon) {
+          hoveredRibbon = ribbon;
+          updateEmphasis();
+          updateHoverUI();
+        } else {
+          updateHoverUI();
+        }
+        canvas.style.cursor = ribbon ? 'pointer' : 'grab';
+      });
+
+      canvas.addEventListener('pointerleave', () => {
+        if (!hoveredRibbon) return;
+        hoveredRibbon = null;
+        updateEmphasis();
+        updateHoverUI();
+        canvas.style.cursor = 'grab';
+      });
+
+      elements.idInput.addEventListener('input', () => setError(''));
+      elements.idInput.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          commitIdInput();
+        }
+      });
+      elements.selectId.addEventListener('click', commitIdInput);
+
+      elements.palette.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-color]');
+        if (!button) return;
+        if (!selectedRibbon) {
+          setError('Select a ribbon before applying a palette color.');
+          return;
+        }
+        const colorName = button.dataset.color;
+        selectedRibbon.colorName = colorName;
+        selectedRibbon.color = PALETTE[colorName];
+        updateEmphasis();
+        updateSelectionUI();
+        updateHoverUI();
+      });
+
+      elements.clearColors.addEventListener('click', () => {
+        for (const ribbon of ribbons) {
+          ribbon.colorName = ribbon.defaultColorName;
+          ribbon.color = PALETTE[ribbon.colorName];
+        }
+        updateEmphasis();
+        updateSelectionUI();
+        updateHoverUI();
+      });
+
+      elements.inspectToggle.addEventListener('click', () => setInspectMode(!inspectMode));
+
+      elements.resetCamera.addEventListener('click', () => {
+        if (inspectMode) setInspectMode(false);
+        perspectiveCamera.position.copy(DEFAULT_CAMERA_POSITION);
+        orbit.target.copy(DEFAULT_CAMERA_TARGET);
+        orbit.enabled = true;
+        orbit.update();
+        activeCamera = perspectiveCamera;
+      });
+
+      window.addEventListener('keydown', (event) => {
+        if (event.ctrlKey || event.metaKey || event.altKey) return;
+        const target = event.target;
+        if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target.isContentEditable) return;
+        if (event.key.toLowerCase() !== 'i') return;
+        if (!selectedRibbon) return;
+        event.preventDefault();
+        setInspectMode(!inspectMode);
+      });
+
+      window.addEventListener('resize', () => {
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(window.innerWidth, window.innerHeight, false);
+        perspectiveCamera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
+        perspectiveCamera.updateProjectionMatrix();
+        if (inspectMode) frameSelectedRibbon();
+      });
+
+      function animate() {
+        requestAnimationFrame(animate);
+        if (activeCamera === perspectiveCamera && orbit.enabled) orbit.update();
+        renderer.render(scene, activeCamera);
+      }
+
+      updateEmphasis();
+      updateSelectionUI();
+      updateHoverUI();
+      updateInspectUI();
+      animate();
+    </script>
+  </body>
+</html>

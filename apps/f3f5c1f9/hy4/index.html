@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>SketchSphere · Pose Review</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "../../../vendor/three/build/three.module.js",
+                "three/addons/": "../../../vendor/three/examples/jsm/"
+            }
+        }
+    </script>
+    <script type="module" src="./source/universe.js"></script>
+</head>
+<body>
+    <div id="canvas-holder">
+        <canvas id="canvas" aria-label="SketchSphere 3D viewport"></canvas>
+    </div>
+
+    <div class="viewport-badge" aria-hidden="true">SketchSphere · Local 3D Review</div>
+
+    <main id="pose-panel" class="pose-panel" aria-label="Pose review panel">
+        <header class="panel-header">
+            <div>
+                <p class="eyebrow">SketchSphere</p>
+                <h1>Pose Review</h1>
+            </div>
+            <span class="version-pill">v1</span>
+        </header>
+
+        <section class="panel-section" aria-labelledby="pose-heading">
+            <div class="section-heading">
+                <h2 id="pose-heading">Pose</h2>
+                <button id="reset-pose" type="button">Reset Pose</button>
+            </div>
+
+            <div class="axis-group">
+                <div class="group-label"><span>Model position X / Y / Z</span><span class="unit">−50 to 50</span></div>
+                <div class="axis-grid">
+                    <label class="axis-field" for="pose-position-x">
+                        <span>X</span>
+                        <input id="pose-position-x" type="number" min="-50" max="50" step="0.01" value="0" aria-label="Model position X">
+                    </label>
+                    <label class="axis-field" for="pose-position-y">
+                        <span>Y</span>
+                        <input id="pose-position-y" type="number" min="-50" max="50" step="0.01" value="-1" aria-label="Model position Y">
+                    </label>
+                    <label class="axis-field" for="pose-position-z">
+                        <span>Z</span>
+                        <input id="pose-position-z" type="number" min="-50" max="50" step="0.01" value="0" aria-label="Model position Z">
+                    </label>
+                </div>
+            </div>
+
+            <div class="axis-group">
+                <div class="group-label"><span>Euler rotation X / Y / Z</span><span class="unit">degrees</span></div>
+                <div class="axis-grid">
+                    <label class="axis-field" for="pose-rotation-x">
+                        <span>X</span>
+                        <input id="pose-rotation-x" type="number" min="-360" max="360" step="0.1" value="-90" aria-label="Euler rotation X in degrees">
+                    </label>
+                    <label class="axis-field" for="pose-rotation-y">
+                        <span>Y</span>
+                        <input id="pose-rotation-y" type="number" min="-360" max="360" step="0.1" value="0" aria-label="Euler rotation Y in degrees">
+                    </label>
+                    <label class="axis-field" for="pose-rotation-z">
+                        <span>Z</span>
+                        <input id="pose-rotation-z" type="number" min="-360" max="360" step="0.1" value="0" aria-label="Euler rotation Z in degrees">
+                    </label>
+                </div>
+            </div>
+
+            <div class="scale-row">
+                <label for="pose-scale"><span>Uniform scale</span><span class="unit">0.001 to 10</span></label>
+                <input id="pose-scale" type="number" min="0.001" max="10" step="0.001" value="0.04" aria-label="Uniform scale">
+            </div>
+            <p class="hint">Valid edits apply directly to the existing rendered mesh.</p>
+        </section>
+
+        <section class="panel-section" aria-labelledby="bookmarks-heading">
+            <h2 id="bookmarks-heading">Bookmarks</h2>
+            <label class="visually-hidden" for="bookmark-name">Bookmark name</label>
+            <div class="input-row">
+                <input id="bookmark-name" class="text-input" type="text" maxlength="80" placeholder="Name this pose + camera" autocomplete="off">
+                <button id="save-bookmark" class="primary-button" type="button">Save</button>
+            </div>
+
+            <label class="visually-hidden" for="bookmark-select">Saved bookmarks</label>
+            <div class="input-row">
+                <select id="bookmark-select"></select>
+            </div>
+            <div class="button-row">
+                <button id="apply-bookmark" type="button">Apply Bookmark</button>
+                <button id="delete-bookmark" class="danger-button" type="button">Delete</button>
+            </div>
+            <p id="bookmark-count" class="meta">0 saved bookmarks</p>
+        </section>
+
+        <section class="panel-section" aria-labelledby="json-heading">
+            <h2 id="json-heading">JSON Transfer</h2>
+            <p class="hint">Export the selected bookmark, or paste strict v1 JSON to import.</p>
+            <label class="visually-hidden" for="json-text">Bookmark JSON</label>
+            <textarea id="json-text" rows="5" spellcheck="false" placeholder='{"version":1,"name":"...","model":{...},"camera":{...}}'></textarea>
+            <div class="button-row">
+                <button id="export-json" type="button">Export JSON</button>
+                <button id="import-json" class="primary-button" type="button">Import JSON</button>
+            </div>
+            <div id="status" class="status" role="status" aria-live="polite">Ready · drag to orbit, scroll to zoom.</div>
+        </section>
+
+        <footer class="panel-footer">
+            <span>Local-only assets</span>
+            <span>Toon · Outline · Arcball</span>
+        </footer>
+    </main>
+</body>
+</html>

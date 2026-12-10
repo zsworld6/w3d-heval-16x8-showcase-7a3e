@@ -1,0 +1,47 @@
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; }
+#canvas-holder { position: fixed; inset: 0; }
+#canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+
+.pose-panel {
+    position: fixed; top: 12px; right: 12px; z-index: 10;
+    width: 300px; max-height: calc(100vh - 24px); overflow: auto;
+    box-sizing: border-box; padding: 10px 12px;
+    font: 13px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: #1d1d1f; background: rgba(255, 255, 255, 0.92);
+    border: 2px solid #111; border-radius: 10px; box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35);
+}
+.pose-panel * { box-sizing: border-box; }
+.pr-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pr-header h2 { margin: 0; font-size: 16px; letter-spacing: 0.02em; }
+.pose-panel.collapsed .pr-body { display: none; }
+.pose-panel fieldset { margin: 8px 0 0; padding: 6px 8px 8px; border: 1px solid #999; border-radius: 6px; }
+.pose-panel legend { padding: 0 4px; font-weight: 600; }
+.pr-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.pr-grid legend { grid-column: 1 / -1; }
+.pr-field { display: flex; flex-direction: column; gap: 2px; font-size: 12px; min-width: 0; }
+.pose-panel input, .pose-panel select, .pose-panel textarea, .pose-panel button {
+    font: inherit; min-height: 30px; border: 1px solid #555; border-radius: 5px; padding: 3px 6px; background: #fff; color: inherit;
+}
+.pose-panel input, .pose-panel select { width: 100%; min-width: 0; }
+.pose-panel input[aria-invalid="true"] { border-color: #c0001a; background: #fff0f1; outline: 1px solid #c0001a; }
+.pose-panel button { cursor: pointer; background: #ffe98a; border-color: #111; font-weight: 600; white-space: nowrap; }
+.pose-panel button:hover:not(:disabled) { background: #ffd93d; }
+.pose-panel button:disabled { cursor: not-allowed; opacity: 0.5; }
+.pose-panel button:focus-visible, .pose-panel input:focus-visible, .pose-panel select:focus-visible, .pose-panel textarea:focus-visible { outline: 2px solid #0057d9; outline-offset: 1px; }
+.pose-panel .pr-danger { background: #ffd0d0; }
+.pose-panel .pr-danger:hover:not(:disabled) { background: #ffadad; }
+#pose-reset { grid-column: 1 / -1; }
+.pr-toggle { min-height: 26px !important; font-size: 12px !important; }
+.pr-row { display: flex; gap: 6px; margin-top: 6px; }
+.pr-row > input, .pr-row > select { flex: 1 1 auto; }
+.pr-row > button { flex: 0 0 auto; }
+.pr-bookmarks textarea { display: block; width: 100%; margin-top: 6px; resize: vertical; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11px; }
+.pr-status { margin: 8px 0 0; min-height: 1.35em; font-size: 12px; overflow-wrap: anywhere; }
+.pr-status[data-kind="error"] { color: #b00018; font-weight: 600; }
+
+@media (max-width: 600px) {
+    .pose-panel {
+        top: auto; right: 8px; left: 8px; bottom: 8px; width: auto;
+        max-height: 46vh; padding: 8px 10px;
+    }
+}

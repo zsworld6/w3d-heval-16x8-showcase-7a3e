@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="A procedural terrain survey editor built with Three.js."
+    />
+    <title>Terrain Survey Editor</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="viewport" aria-label="Interactive procedural terrain scene"></div>
+
+    <aside class="survey-panel" aria-label="Terrain survey controls">
+      <header class="panel-header">
+        <div>
+          <p class="eyebrow">Procedural terrain</p>
+          <h1>Survey Editor</h1>
+        </div>
+        <span id="run-state" class="state-pill" data-state="running">Live</span>
+      </header>
+
+      <section class="panel-section timeline-section" aria-labelledby="timeline-title">
+        <div class="section-heading">
+          <h2 id="timeline-title">Timeline</h2>
+          <output id="time-readout" aria-live="off">t = 0.00 s</output>
+        </div>
+        <div class="timeline-controls">
+          <button id="pause-resume" class="button button-primary" type="button">Pause</button>
+          <label class="field time-field" for="time-input">
+            <span>Time (s)</span>
+            <input
+              id="time-input"
+              name="time"
+              type="number"
+              min="0"
+              step="0.1"
+              value="0.00"
+              inputmode="decimal"
+            />
+          </label>
+          <button id="apply-time" class="button button-secondary" type="button">Apply Time</button>
+        </div>
+      </section>
+
+      <section class="panel-section" aria-labelledby="posts-title">
+        <div class="section-heading">
+          <h2 id="posts-title">Survey posts</h2>
+          <span class="section-meta">min spacing 3.0</span>
+        </div>
+        <ul id="post-list" class="post-list" aria-label="Survey post list"></ul>
+      </section>
+
+      <section class="panel-section" aria-labelledby="move-title">
+        <div class="section-heading">
+          <h2 id="move-title">Move selected</h2>
+          <span id="selected-post-label" class="section-meta">survey-1</span>
+        </div>
+        <div class="coordinate-grid">
+          <label class="field" for="post-x">
+            <span>Local X</span>
+            <input id="post-x" name="post-x" type="text" inputmode="decimal" autocomplete="off" />
+          </label>
+          <label class="field" for="post-y">
+            <span>Local Y</span>
+            <input id="post-y" name="post-y" type="text" inputmode="decimal" autocomplete="off" />
+          </label>
+        </div>
+        <button id="move-selected" class="button button-primary button-wide" type="button">
+          Move Selected
+        </button>
+        <p id="survey-error" class="feedback" role="alert" aria-live="polite"></p>
+      </section>
+
+      <button id="reset-survey" class="button button-reset" type="button">Reset Survey</button>
+
+      <p class="interaction-hint">
+        Drag to orbit &middot; Scroll to zoom &middot; Click a post to select it
+      </p>
+    </aside>
+
+    <script src="./source/js/perlin.js"></script>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

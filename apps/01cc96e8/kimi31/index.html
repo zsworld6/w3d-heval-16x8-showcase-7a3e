@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#151b19">
+  <meta name="description" content="Weltbuilder is a private, offline terrain studio for procedural landscapes, sculpting, and erosion.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'none'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'">
+  <title>Weltbuilder — Terrain Studio</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../../../vendor/three/build/three.module.js",
+        "three/addons/": "../../../vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <svg class="icon-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <symbol id="icon-mountain" viewBox="0 0 24 24"><path d="m3 18 6.4-11 3.1 5.1 2.2-3.3L21 18H3Z"/><path d="m7.3 10.5 2.1 2 2-1.7M14.7 8.8l1.5 2.4 1.5-1"/></symbol>
+      <symbol id="icon-import" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></symbol>
+      <symbol id="icon-export" viewBox="0 0 24 24"><path d="M12 16V4m0 0 4 4m-4-4L8 8M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></symbol>
+      <symbol id="icon-orbit" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="4.5" transform="rotate(-30 12 12)"/><circle cx="12" cy="12" r="2.5"/><path d="m18 4 1.5 3.5L16 8"/></symbol>
+      <symbol id="icon-brush" viewBox="0 0 24 24"><path d="m14 5 5 5M4 20c3.5.4 5-1.2 4.3-3.4-.5-1.6 1.1-2.7 2.4-1.6l7.5-7.5a2.1 2.1 0 0 0-3-3l-7.5 7.5c-1.5 1.5-1 3.4-2.4 4.4C4 17.5 4 19 4 20Z"/></symbol>
+      <symbol id="icon-sliders" viewBox="0 0 24 24"><path d="M4 7h5m4 0h7M4 17h9m4 0h3"/><circle cx="11" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></symbol>
+      <symbol id="icon-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></symbol>
+      <symbol id="icon-rain" viewBox="0 0 24 24"><path d="M7 15a4 4 0 0 1-.6-8A6 6 0 0 1 18 8.5 3.5 3.5 0 0 1 18 15H7Z"/><path d="m8 18-1 2m5-2-1 2m5-2-1 2"/></symbol>
+      <symbol id="icon-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></symbol>
+      <symbol id="icon-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="m4 18 5-5 3 3 3-4 5 6"/></symbol>
+      <symbol id="icon-reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 7M4 4v6h6"/></symbol>
+      <symbol id="icon-expand" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></symbol>
+      <symbol id="icon-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="8.5" cy="8.5" r=".8"/><circle cx="15.5" cy="8.5" r=".8"/><circle cx="12" cy="12" r=".8"/><circle cx="8.5" cy="15.5" r=".8"/><circle cx="15.5" cy="15.5" r=".8"/></symbol>
+      <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+      <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m8 10 4 4 4-4"/></symbol>
+      <symbol id="icon-raise" viewBox="0 0 24 24"><path d="M4 18h16M6 14l6-9 6 9M12 5v13"/></symbol>
+      <symbol id="icon-lower" viewBox="0 0 24 24"><path d="M4 6h16M6 10l6 9 6-9M12 5v13"/></symbol>
+      <symbol id="icon-smooth" viewBox="0 0 24 24"><path d="M3 15c3-8 5 7 9-2s6 2 9-4M3 19h18"/></symbol>
+      <symbol id="icon-flatten" viewBox="0 0 24 24"><path d="M3 12h18M5 7l4 3m10-3-4 3M5 17l4-3m10 3-4-3"/></symbol>
+      <symbol id="icon-river" viewBox="0 0 24 24"><path d="M8 3c7 4-3 5 4 9s-3 5 4 9M4 3c7 4-3 5 4 9s-3 5 4 9"/></symbol>
+    </defs>
+  </svg>
+
+  <div id="app">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Weltbuilder home">
+        <span class="brand-mark"><svg><use href="#icon-mountain"/></svg></span>
+        <span class="brand-type">weltbuilder<span>TERRAIN STUDIO</span></span>
+      </a>
+      <div class="project-identity">
+        <span class="project-name">Untitled landscape</span>
+        <span class="local-badge"><span></span> Local project</span>
+      </div>
+      <div class="project-actions">
+        <button id="importProject" class="button button-secondary" type="button" title="Import a Weltbuilder JSON project" aria-label="Import Project">
+          <svg><use href="#icon-import"/></svg><span class="action-full">Import Project</span><span class="action-short">Import</span>
+        </button>
+        <button id="exportProject" class="button button-primary" type="button" title="Export lossless project JSON" aria-label="Export Project">
+          <svg><use href="#icon-export"/></svg><span class="action-full">Export Project</span><span class="action-short">Export</span>
+        </button>
+        <input id="importFile" type="file" accept=".json,application/json" hidden aria-label="Choose a project JSON file">
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside id="controls" class="controls-panel" aria-label="Terrain controls">
+        <div class="panel-heading">
+          <div><span class="eyebrow">WORKSPACE</span><h1>Shape your world</h1></div>
+          <span class="workspace-icon"><svg><use href="#icon-sliders"/></svg></span>
+        </div>
+        <div class="tool-tabs" role="tablist" aria-label="Editor tools">
+          <button id="generateTab" class="tool-tab active" role="tab" aria-selected="true" aria-controls="generatePanel" data-panel="generatePanel"><svg><use href="#icon-layers"/></svg>Generate</button>
+          <button id="sculptTab" class="tool-tab" role="tab" aria-selected="false" aria-controls="sculptPanel" data-panel="sculptPanel"><svg><use href="#icon-brush"/></svg>Sculpt</button>
+          <button id="erosionTab" class="tool-tab" role="tab" aria-selected="false" aria-controls="erosionPanel" data-panel="erosionPanel"><svg><use href="#icon-rain"/></svg>Erode</button>
+        </div>
+
+        <div class="panel-scroll">
+          <section id="generatePanel" class="tool-panel active" role="tabpanel" aria-labelledby="generateTab">
+            <div class="control-section">
+              <div class="section-heading"><h2>Landscape</h2><span>01</span></div>
+              <label class="field-label" for="terrainType">Terrain type</label>
+              <div class="select-wrap">
+                <select id="terrainType">
+                  <option value="continental">Continental</option>
+                  <option value="mountain_range">Mountain range</option>
+                  <option value="island_chain">Island chain</option>
+                  <option value="valley_system">Valley system</option>
+                </select>
+                <svg><use href="#icon-chevron"/></svg>
+              </div>
+              <div class="field-row two-columns">
+                <div>
+                  <label class="field-label" for="terrainSize">World size</label>
+                  <div class="number-unit"><input id="terrainSize" type="number" min="1" max="20" step="1" value="5"><span>km</span></div>
+                </div>
+                <div>
+                  <label class="field-label" for="resolution">Mesh resolution</label>
+                  <div class="select-wrap compact"><select id="resolution"><option value="65">65 × 65</option><option value="129" selected>129 × 129</option><option value="193">193 × 193</option><option value="256">256 × 256</option><option value="257">257 × 257</option></select><svg><use href="#icon-chevron"/></svg></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="control-section">
+              <div class="section-heading"><h2>Geology</h2><span>02</span></div>
+              <div class="slider-field">
+                <div class="slider-label"><label for="geologicalComplexity">Complexity</label><output id="geologicalComplexityValue">1.10</output></div>
+                <input id="geologicalComplexity" type="range" min="0" max="2" step="0.05" value="1.1">
+                <div class="range-hints"><span>Soft</span><span>Detailed</span></div>
+              </div>
+              <div class="slider-field">
+                <div class="slider-label"><label for="domainWarping">Domain warping</label><output id="domainWarpingValue">0.45</output></div>
+                <input id="domainWarping" type="range" min="0" max="1" step="0.01" value="0.45">
+                <div class="range-hints"><span>Regular</span><span>Organic</span></div>
+              </div>
+              <div class="slider-field">
+                <div class="slider-label"><label for="reliefAmplitude">Relief amplitude</label><output id="reliefAmplitudeValue">1.60×</output></div>
+                <input id="reliefAmplitude" type="range" min="0.2" max="4" step="0.1" value="1.6">
+                <div class="range-hints"><span>Lowlands</span><span>Alpine</span></div>
+              </div>
+              <div class="slider-field">
+                <div class="slider-label"><label for="featureScale">Feature scale</label><output id="featureScaleValue">1.20×</output></div>
+                <input id="featureScale" type="range" min="0.1" max="3" step="0.1" value="1.2">
+                <div class="range-hints"><span>Fine</span><span>Broad</span></div>
+              </div>
+            </div>
+
+            <div class="control-section seed-section">
+              <div class="section-heading"><h2>World seed</h2><span>03</span></div>
+              <div class="seed-control"><input id="seed" type="number" min="0" max="999999999" step="1" value="482917" aria-label="World seed"><button id="randomizeSeed" class="icon-button" type="button" title="Randomize seed" aria-label="Randomize seed"><svg><use href="#icon-dice"/></svg></button></div>
+              <button id="generateTerrain" class="button generate-button" type="button"><svg><use href="#icon-mountain"/></svg>Generate terrain<span>↵</span></button>
+              <p class="control-note">Generation replaces sculpted and eroded changes.</p>
+            </div>
+          </section>
+
+          <section id="sculptPanel" class="tool-panel" role="tabpanel" aria-labelledby="sculptTab" hidden>
+            <div class="control-section">
+              <div class="section-heading"><h2>Sculpting brush</h2><span>01</span></div>
+              <p class="section-copy">Paint directly onto the landscape. Every stroke stays in your project export.</p>
+              <div class="brush-grid">
+                <button class="brush-mode active" data-mode="raise" type="button"><svg><use href="#icon-raise"/></svg>Raise</button>
+                <button class="brush-mode" data-mode="lower" type="button"><svg><use href="#icon-lower"/></svg>Lower</button>
+                <button class="brush-mode" data-mode="smooth" type="button"><svg><use href="#icon-smooth"/></svg>Smooth</button>
+                <button class="brush-mode" data-mode="flatten" type="button"><svg><use href="#icon-flatten"/></svg>Flatten</button>
+                <button class="brush-mode wide" data-mode="mountain" type="button"><svg><use href="#icon-mountain"/></svg>Mountain</button>
+              </div>
+              <div class="slider-field">
+                <div class="slider-label"><label for="brushSize">Brush radius</label><output id="brushSizeValue">180 m</output></div>
+                <input id="brushSize" type="range" min="10" max="600" step="5" value="180">
+              </div>
+              <div class="slider-field">
+                <div class="slider-label"><label for="brushStrength">Strength</label><output id="brushStrengthValue">0.50</output></div>
+                <input id="brushStrength" type="range" min="0.1" max="2" step="0.05" value="0.5">
+              </div>
+            </div>
+            <div class="control-section">
+              <div class="section-heading"><h2>Mountain presets</h2><span>02</span></div>
+              <button id="alaskanPreset" class="preset-card" type="button"><span class="preset-icon alpine"><svg><use href="#icon-mountain"/></svg></span><span><strong>Alpine ridge</strong><small>Sharp peaks · large radius</small></span><span>→</span></button>
+              <button id="desertMountainPreset" class="preset-card" type="button"><span class="preset-icon desert"><svg><use href="#icon-mountain"/></svg></span><span><strong>Desert mesa</strong><small>Broad form · soft strength</small></span><span>→</span></button>
+              <p class="control-note">Switch to Sculpt mode, then drag on the terrain.</p>
+            </div>
+          </section>
+
+          <section id="erosionPanel" class="tool-panel" role="tabpanel" aria-labelledby="erosionTab" hidden>
+            <div class="control-section">
+              <div class="section-heading"><h2>Natural erosion</h2><span>01</span></div>
+              <p class="section-copy">Weather the existing heightfield. These controls never regenerate your terrain.</p>
+              <button id="gentleErosion" class="preset-card" type="button"><span class="preset-icon rain"><svg><use href="#icon-rain"/></svg></span><span><strong>Gentle rainfall</strong><small>Soften ridges and deposit sediment</small></span><span>→</span></button>
+              <button id="createRiver" class="preset-card" type="button"><span class="preset-icon river"><svg><use href="#icon-river"/></svg></span><span><strong>Carve a river</strong><small>Add a meandering valley channel</small></span><span>→</span></button>
+            </div>
+            <div class="control-section">
+              <div class="section-heading"><h2>Simulation</h2><span>02</span></div>
+              <div class="slider-field"><div class="slider-label"><label for="erosionIterations">Iterations</label><output id="erosionIterationsValue">100</output></div><input id="erosionIterations" type="range" min="10" max="500" step="10" value="100"></div>
+              <div class="slider-field"><div class="slider-label"><label for="rainStrength">Rain strength</label><output id="rainStrengthValue">0.020</output></div><input id="rainStrength" type="range" min="0.001" max="0.1" step="0.001" value="0.02"></div>
+              <div class="slider-field"><div class="slider-label"><label for="erosionStrength">Erosion strength</label><output id="erosionStrengthValue">0.30</output></div><input id="erosionStrength" type="range" min="0.1" max="1" step="0.05" value="0.3"></div>
+              <div class="slider-field"><div class="slider-label"><label for="thermalRate">Thermal rate</label><output id="thermalRateValue">0.10</output></div><input id="thermalRate" type="range" min="0.01" max="0.5" step="0.01" value="0.1"></div>
+              <button id="applyCustomErosion" class="button generate-button" type="button"><svg><use href="#icon-rain"/></svg>Apply erosion</button>
+            </div>
+          </section>
+        </div>
+
+        <div class="display-settings">
+          <label class="toggle-row" for="gridToggle"><span><svg><use href="#icon-grid"/></svg>Ground grid</span><span class="switch"><input id="gridToggle" type="checkbox" checked><span></span></span></label>
+          <button id="exportHeightmap" class="heightmap-button" type="button"><svg><use href="#icon-image"/></svg>Export heightmap<span>PNG</span></button>
+        </div>
+      </aside>
+
+      <section id="viewport" class="viewport" aria-label="Interactive 3D terrain viewport">
+        <canvas id="canvas" aria-label="3D terrain. Drag to orbit, scroll to zoom, or use sculpt mode to edit."></canvas>
+        <div class="viewport-top">
+          <div class="mode-switch" aria-label="Interaction mode">
+            <button id="orbitMode" class="active" data-mode="orbit" type="button" aria-pressed="true"><svg><use href="#icon-orbit"/></svg>Orbit</button>
+            <button id="modeToggle" data-mode="brush" type="button" aria-pressed="false"><svg><use href="#icon-brush"/></svg>Sculpt</button>
+          </div>
+          <div class="viewport-actions">
+            <span class="render-badge"><span></span> LIVE VIEW</span>
+            <button id="resetCamera" class="viewport-icon" type="button" title="Reset camera" aria-label="Reset camera"><svg><use href="#icon-reset"/></svg></button>
+            <button id="fullscreen" class="viewport-icon" type="button" title="Toggle fullscreen" aria-label="Toggle fullscreen"><svg><use href="#icon-expand"/></svg></button>
+          </div>
+        </div>
+        <div class="view-label"><span>PERSPECTIVE</span><strong id="terrainName">Continental study</strong></div>
+        <div class="compass" aria-hidden="true"><span>N</span><svg viewBox="0 0 50 50"><path d="m25 6 6 19-6-3-6 3 6-19Z" class="north"/><path d="m25 44 6-19-6 3-6-3 6 19Z"/></svg></div>
+        <div class="elevation-key">
+          <span class="eyebrow">ELEVATION</span>
+          <div class="elevation-body"><div class="elevation-labels"><span id="maxElevation">—</span><span>SEA LEVEL</span><span id="minElevation">—</span></div><div class="elevation-gradient"></div></div>
+          <span class="elevation-unit">METERS ABOVE SEA LEVEL</span>
+        </div>
+        <div class="viewport-bottom">
+          <div class="interaction-hint" id="interactionHint"><span class="mouse-icon"></span><span><strong>Drag</strong> to orbit</span><i></i><span><strong>Scroll</strong> to zoom</span><i></i><span><strong>Right drag</strong> to pan</span></div>
+          <div class="minimap-card"><canvas id="minimap" width="112" height="112" aria-label="Terrain height overview"></canvas><span><i></i>TOPOGRAPHY</span></div>
+        </div>
+        <div id="busyIndicator" class="busy-indicator" hidden><span class="spinner"></span><span>Shaping terrain…</span></div>
+        <div id="webglError" class="webgl-error" hidden><svg><use href="#icon-mountain"/></svg><h2>WebGL is unavailable</h2><p>Enable hardware acceleration to use the 3D terrain editor.</p></div>
+      </section>
+    </main>
+
+    <footer class="statusbar">
+      <div><span class="status-dot"></span><span>All data stays on this device</span></div>
+      <div class="status-metrics"><span id="vertexCount">16,641 VERTICES</span><i></i><span id="heightRange">— M RELIEF</span><i></i><span>THREE.JS r160</span></div>
+      <div><span id="projectStatus">Ready</span><span class="status-separator">/</span><span>OFFLINE</span></div>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="alert" aria-live="assertive" hidden>
+    <span id="toastIcon" class="toast-icon"><svg><use href="#icon-check"/></svg></span>
+    <div><strong id="toastTitle">Project imported</strong><p id="toastMessage"></p></div>
+    <button id="dismissToast" type="button" aria-label="Dismiss notification">×</button>
+  </div>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

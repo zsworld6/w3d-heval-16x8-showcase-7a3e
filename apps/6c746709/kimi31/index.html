@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#123f43" />
+    <meta
+      name="description"
+      content="Seabed Survey — a procedural 3D bathymetry workbench for generating and probing underwater terrain."
+    />
+    <title>Seabed Survey — Terrain Workbench</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23123f43'/%3E%3Cpath d='M12 39c8-13 14 13 22 0s14 13 20 0M12 28c8-13 14 13 22 0s14 13 20 0' fill='none' stroke='%237ed6bd' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <svg class="icon-library" aria-hidden="true">
+      <symbol id="icon-sliders" viewBox="0 0 24 24">
+        <path d="M4 7h8m4 0h4M4 17h3m4 0h9" />
+        <circle cx="14" cy="7" r="2" />
+        <circle cx="9" cy="17" r="2" />
+      </symbol>
+      <symbol id="icon-rebuild" viewBox="0 0 24 24">
+        <path d="M20 7v5h-5M4 17v-5h5" />
+        <path d="M6.1 8.2A7 7 0 0 1 18.8 10M5.2 14a7 7 0 0 0 12.7 1.8" />
+      </symbol>
+      <symbol id="icon-reset" viewBox="0 0 24 24">
+        <path d="M4 4v6h6" />
+        <path d="M5.6 16.5a8 8 0 1 0 .5-9.8L4 10" />
+      </symbol>
+      <symbol id="icon-cube" viewBox="0 0 24 24">
+        <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z" />
+        <path d="m4 7.5 8 4.5 8-4.5M12 12v9" />
+      </symbol>
+      <symbol id="icon-layers" viewBox="0 0 24 24">
+        <path d="m12 3 9 5-9 5-9-5 9-5Z" />
+        <path d="m3 12 9 5 9-5M3 16l9 5 9-5" />
+      </symbol>
+      <symbol id="icon-grid" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="18" height="18" rx="2" />
+        <path d="M9 3v18M15 3v18M3 9h18M3 15h18" />
+      </symbol>
+      <symbol id="icon-camera" viewBox="0 0 24 24">
+        <path d="M4 7h4l2-3h4l2 3h4v13H4V7Z" />
+        <circle cx="12" cy="13" r="4" />
+      </symbol>
+      <symbol id="icon-probe" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="7" />
+        <circle cx="12" cy="12" r="2" />
+        <path d="M12 2v3m0 14v3M2 12h3m14 0h3" />
+      </symbol>
+      <symbol id="icon-mouse" viewBox="0 0 24 24">
+        <rect x="6" y="2" width="12" height="20" rx="6" />
+        <path d="M12 2v7M6 9h12" />
+      </symbol>
+      <symbol id="icon-check" viewBox="0 0 24 24">
+        <path d="m5 12 4 4L19 6" />
+      </symbol>
+      <symbol id="icon-alert" viewBox="0 0 24 24">
+        <path d="M12 3 2 21h20L12 3Z" />
+        <path d="M12 9v5m0 3v.1" />
+      </symbol>
+      <symbol id="icon-chevron" viewBox="0 0 24 24">
+        <path d="m9 5 7 7-7 7" />
+      </symbol>
+    </svg>
+
+    <div class="app-shell">
+      <header class="app-header">
+        <a class="brand" href="./" aria-label="Seabed Survey home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 42 42">
+              <path d="M7 25c5.2-9 9.3 9 14.5 0S30.8 34 35 25" />
+              <path d="M7 17c5.2-9 9.3 9 14.5 0S30.8 26 35 17" />
+              <path d="M21 5v5M21 32v5" />
+            </svg>
+          </span>
+          <span class="brand-copy">
+            <span class="brand-name">Seabed Survey</span>
+            <span class="brand-subtitle">Procedural terrain workbench</span>
+          </span>
+        </a>
+        <div class="header-meta">
+          <span class="workspace-label">LOCAL WORKSPACE</span>
+          <span class="header-divider" aria-hidden="true"></span>
+          <span class="connection-status"><span class="status-dot"></span>WebGL active</span>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <aside class="control-panel" aria-label="Terrain controls">
+          <div class="panel-heading">
+            <div class="eyebrow"><svg class="icon"><use href="#icon-sliders"></use></svg>MODEL INPUTS</div>
+            <h1>Terrain generator</h1>
+            <p>Shape a deterministic underwater landscape.</p>
+          </div>
+
+          <form id="terrain-form" novalidate>
+            <div class="section-label">
+              <span>WAVE FIELD</span>
+              <span class="section-index">01</span>
+            </div>
+            <div class="parameter-grid">
+              <div class="field-group">
+                <label for="amplitude">Amplitude <span class="label-info" title="Vertical variation around the seabed base depth">i</span></label>
+                <div class="input-wrap">
+                  <input id="amplitude" name="amplitude" type="number" value="2.4" min="0" max="10" step="0.1" inputmode="decimal" aria-describedby="amplitude-range" />
+                  <span class="input-unit">m</span>
+                </div>
+                <span class="field-range" id="amplitude-range">0–10 m</span>
+              </div>
+              <div class="field-group">
+                <label for="wavelength">Wavelength</label>
+                <div class="input-wrap">
+                  <input id="wavelength" name="wavelength" type="number" value="14" min="2" max="50" step="0.5" inputmode="decimal" aria-describedby="wavelength-range" />
+                  <span class="input-unit">m</span>
+                </div>
+                <span class="field-range" id="wavelength-range">2–50 m</span>
+              </div>
+              <div class="field-group">
+                <label for="phase">Phase</label>
+                <div class="input-wrap">
+                  <input id="phase" name="phase" type="number" value="0.8" min="0" max="6.283" step="0.05" inputmode="decimal" aria-describedby="phase-range" />
+                  <span class="input-unit">rad</span>
+                </div>
+                <span class="field-range" id="phase-range">0–2π radians</span>
+              </div>
+              <div class="field-group">
+                <label for="resolution">Grid resolution</label>
+                <div class="input-wrap">
+                  <input id="resolution" name="resolution" type="number" value="96" min="16" max="256" step="1" inputmode="numeric" aria-describedby="resolution-range" />
+                  <span class="input-unit">seg</span>
+                </div>
+                <span class="field-range" id="resolution-range">16–256, integer</span>
+              </div>
+            </div>
+
+            <div class="formula-note">
+              <span class="formula-mark">ƒ</span>
+              <span>Layered sine field</span>
+              <code>y = f(x, z)</code>
+            </div>
+
+            <div id="validation-message" class="validation-message" role="alert" hidden>
+              <svg class="icon"><use href="#icon-alert"></use></svg>
+              <span></span>
+            </div>
+
+            <div class="form-actions">
+              <button class="button button-primary" id="rebuild-button" type="submit">
+                <svg class="icon"><use href="#icon-rebuild"></use></svg>
+                Rebuild terrain
+              </button>
+              <button class="button button-secondary" id="reset-button" type="button">
+                <svg class="icon"><use href="#icon-reset"></use></svg>
+                Reset to defaults
+              </button>
+            </div>
+          </form>
+
+          <section class="model-summary" aria-labelledby="model-summary-title">
+            <div class="section-label">
+              <span id="model-summary-title">CURRENT TERRAIN</span>
+              <span class="model-state"><span class="status-dot"></span><span id="model-state-text">Ready</span></span>
+            </div>
+            <div class="stats-grid">
+              <div class="stat-item">
+                <span class="stat-label">Vertices</span>
+                <strong id="vertex-count">9,409</strong>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">Triangles</span>
+                <strong id="triangle-count">18,432</strong>
+              </div>
+              <div class="stat-item stat-wide">
+                <span class="stat-label">Elevation range</span>
+                <strong id="elevation-range">—</strong>
+              </div>
+            </div>
+          </section>
+
+          <section class="display-settings" aria-labelledby="display-settings-title">
+            <div class="section-label"><span id="display-settings-title">DISPLAY LAYERS</span><span class="section-index">02</span></div>
+            <label class="toggle-row" for="water-toggle">
+              <span class="toggle-label"><svg class="icon"><use href="#icon-layers"></use></svg>Sea-level plane</span>
+              <span class="switch"><input id="water-toggle" type="checkbox" checked /><span class="switch-track"></span></span>
+            </label>
+            <label class="toggle-row" for="wireframe-toggle">
+              <span class="toggle-label"><svg class="icon"><use href="#icon-grid"></use></svg>Topography grid</span>
+              <span class="switch"><input id="wireframe-toggle" type="checkbox" checked /><span class="switch-track"></span></span>
+            </label>
+          </section>
+
+          <div class="probe-hint">
+            <span class="hint-icon"><svg class="icon"><use href="#icon-probe"></use></svg></span>
+            <div><strong>Probe the surface</strong><p>Click any point on the seabed to inspect its nearest vertex.</p></div>
+          </div>
+        </aside>
+
+        <section class="viewport-panel" aria-label="Interactive 3D seabed viewport">
+          <div class="viewport-toolbar">
+            <div class="viewport-title">
+              <span class="viewport-icon"><svg class="icon"><use href="#icon-cube"></use></svg></span>
+              <div><h2>Survey viewport</h2><span>SECTOR 01 <i>·</i> SYNTHETIC FIELD</span></div>
+            </div>
+            <div class="viewport-actions">
+              <span class="view-mode">PERSPECTIVE</span>
+              <button id="reset-camera" class="icon-button" type="button" title="Reset camera view" aria-label="Reset camera view">
+                <svg class="icon"><use href="#icon-camera"></use></svg>
+              </button>
+            </div>
+          </div>
+
+          <div id="scene-container" class="scene-container">
+            <div class="scene-topline">
+              <span class="live-badge"><span class="status-dot"></span>LIVE TERRAIN</span>
+              <span class="sea-level-label">SEA LEVEL <strong>±0.00 m</strong></span>
+            </div>
+            <div class="compass" aria-hidden="true"><span>N</span><svg viewBox="0 0 34 34"><path d="m17 4 5 22-5-4-5 4 5-22Z" /><path d="M17 4v18" /></svg></div>
+            <div id="probe-label" class="probe-label" hidden><span></span>P–01</div>
+            <div class="scene-scale" aria-hidden="true"><span>0</span><div></div><span>20 m</span></div>
+            <div class="axis-key" aria-hidden="true"><span class="axis-y">Y</span><span class="axis-x">X</span><span class="axis-z">Z</span><i></i></div>
+            <div id="loading-indicator" class="loading-indicator"><span></span>Initializing survey…</div>
+          </div>
+
+          <div class="probe-readout" aria-live="polite">
+            <div class="probe-summary">
+              <span class="probe-symbol"><svg class="icon"><use href="#icon-probe"></use></svg></span>
+              <div><span class="readout-label">SURFACE PROBE</span><p id="probe-status">Click the seabed to place a probe</p></div>
+            </div>
+            <div class="coordinate-group">
+              <div class="coordinate"><span>X</span><strong id="probe-x">—</strong><small>m</small></div>
+              <div class="coordinate coordinate-y"><span>Y</span><strong id="probe-y">—</strong><small>m</small></div>
+              <div class="coordinate"><span>Z</span><strong id="probe-z">—</strong><small>m</small></div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="app-footer">
+        <span><span class="footer-dot"></span>All calculations run locally in your browser</span>
+        <div class="navigation-help">
+          <span><svg class="icon"><use href="#icon-mouse"></use></svg>Drag to orbit</span>
+          <span>Scroll to zoom</span>
+          <span>Right-drag to pan</span>
+        </div>
+        <span class="engine-label">THREE.JS <strong>r160</strong></span>
+      </footer>
+    </div>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

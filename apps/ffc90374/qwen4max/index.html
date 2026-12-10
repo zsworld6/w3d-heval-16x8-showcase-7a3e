@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Periodic Centroid Cell Workbench</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div class="app">
+      <header>
+        <div class="title">
+          <h1>Periodic Centroid Cell Workbench</h1>
+          <p class="subtitle">Fixed tetrahedral topology · unit cube · minimum-image duals</p>
+        </div>
+        <span id="mode-badge" class="mode-badge">Periodic</span>
+      </header>
+
+      <main>
+        <section id="viewport" class="viewport" aria-label="Three.js unit cube viewport">
+          <div class="hud hud-top">Unit cube · fixed topology</div>
+          <div class="hud hud-bottom">Drag to orbit · Pinch/scroll to zoom</div>
+        </section>
+
+        <aside class="panel" aria-label="Workbench controls">
+          <section class="control-section">
+            <h2>Mode</h2>
+            <label class="switch">
+              <input type="checkbox" id="periodic-toggle" checked />
+              <span class="slider" aria-hidden="true"></span>
+              <span>Periodic</span>
+            </label>
+            <p class="hint">Minimum-image barycenters and nearest-image dual links across boundaries.</p>
+          </section>
+
+          <section class="control-section">
+            <h2>Visibility</h2>
+            <div class="visibility-grid">
+              <label class="check">
+                <input type="checkbox" id="show-points" checked />
+                <span>Points</span>
+              </label>
+              <label class="check">
+                <input type="checkbox" id="show-tetrahedra" checked />
+                <span>Tetrahedra</span>
+              </label>
+              <label class="check">
+                <input type="checkbox" id="show-dual" checked />
+                <span>Dual links</span>
+              </label>
+            </div>
+          </section>
+
+          <section class="control-section">
+            <h2>Point editor</h2>
+            <select id="point-select" aria-label="Select point"></select>
+            <div class="coord-grid">
+              <label class="coord-field">
+                <span>X</span>
+                <input id="coord-x" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" />
+              </label>
+              <label class="coord-field">
+                <span>Y</span>
+                <input id="coord-y" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" />
+              </label>
+              <label class="coord-field">
+                <span>Z</span>
+                <input id="coord-z" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" />
+              </label>
+            </div>
+            <button id="apply-point" class="primary" type="button">Apply</button>
+            <p id="point-error" class="error" role="alert" aria-live="polite"></p>
+          </section>
+
+          <section class="actions">
+            <button id="export-json" class="secondary" type="button">Export JSON</button>
+            <button id="reset" class="secondary" type="button">Reset</button>
+          </section>
+
+          <section class="stats" aria-label="Scene statistics">
+            <div class="stat">
+              <strong id="stat-points">8</strong>
+              <span>Points</span>
+            </div>
+            <div class="stat">
+              <strong id="stat-tetrahedra">6</strong>
+              <span>Tetrahedra</span>
+            </div>
+            <div class="stat">
+              <strong id="stat-links">6</strong>
+              <span>Links</span>
+            </div>
+          </section>
+
+          <section class="control-section legend-section">
+            <h2>Legend</h2>
+            <div class="legend">
+              <div class="legend-item"><span class="swatch point"></span>Point spheres</div>
+              <div class="legend-item"><span class="swatch tetra"></span>Translucent tetrahedra</div>
+              <div class="legend-item"><span class="swatch barycenter"></span>Barycenter markers</div>
+              <div class="legend-item"><span class="swatch link"></span>Centroid-dual links</div>
+            </div>
+          </section>
+        </aside>
+      </main>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Norb Studio — 3D Art & Motion</title>
+<meta name="description" content="Norb Studio is an independent 3D art and motion studio sculpting impossible objects.">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "../../../vendor/three/build/three.module.js",
+  "three/addons/": "../../../vendor/three/examples/jsm/"
+} }
+</script>
+</head>
+<body class="is-loading">
+
+<div id="loader" aria-label="Loading Norb Studio">
+  <div class="loader-scene">
+    <div class="cube" id="cube">
+      <div class="face f-front"><span>N</span></div>
+      <div class="face f-right"><span>O</span></div>
+      <div class="face f-back"><span>R</span></div>
+      <div class="face f-left"><span>B</span></div>
+      <div class="face f-top"><span>✦</span></div>
+      <div class="face f-bottom"><span>✦</span></div>
+    </div>
+    <div class="cube-shadow"></div>
+  </div>
+  <div class="loader-name" id="loaderName"></div>
+  <div class="loader-bar"><i id="loaderBar"></i></div>
+</div>
+
+<header class="nav">
+  <a href="#hero" class="logo"><span class="logo-cube"></span>NORB<em>studio</em></a>
+  <nav>
+    <a href="#story">Story</a>
+    <a href="#gallery">Works</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main>
+  <section id="hero" class="hero">
+    <canvas id="heroCanvas"></canvas>
+    <div class="hero-copy">
+      <p class="eyebrow">Independent 3D art &amp; motion studio — est. 2019</p>
+      <h1 class="hero-title">
+        <span class="line"><span>We sculpt</span></span>
+        <span class="line"><span class="grad">impossible</span></span>
+        <span class="line"><span>objects.</span></span>
+      </h1>
+      <p class="hero-sub">Drag, hover and click the shapes. Everything here is alive.</p>
+      <div class="hero-cta">
+        <a class="btn" href="#gallery">Explore the works</a>
+        <a class="btn ghost" href="#contact">Start a project</a>
+      </div>
+    </div>
+    <div class="hero-meta">
+      <span>N 52°22′ / E 4°53′</span>
+      <span class="scroll-hint">Scroll<i></i></span>
+    </div>
+  </section>
+
+  <section id="story" class="story">
+    <div class="marquee" aria-hidden="true"><div class="marquee-track">FORM · LIGHT · MOTION · NOISE · FORM · LIGHT · MOTION · NOISE · </div></div>
+
+    <article class="chapter" data-chapter>
+      <div class="chapter-sticky">
+        <div class="chapter-num">01</div>
+        <div class="chapter-shape shape-a"></div>
+        <div class="chapter-body">
+          <p class="chapter-tag">The beginning</p>
+          <h2 class="reveal-words">Norb began as a single cube on a borrowed laptop, spinning in the dark.</h2>
+        </div>
+      </div>
+    </article>
+
+    <article class="chapter" data-chapter>
+      <div class="chapter-sticky">
+        <div class="chapter-num">02</div>
+        <div class="chapter-shape shape-b"></div>
+        <div class="chapter-body">
+          <p class="chapter-tag">The obsession</p>
+          <h2 class="reveal-words">We fell in love with geometry that bends light, breathes, and refuses to sit still.</h2>
+        </div>
+      </div>
+    </article>
+
+    <article class="chapter" data-chapter>
+      <div class="chapter-sticky">
+        <div class="chapter-num">03</div>
+        <div class="chapter-shape shape-c"></div>
+        <div class="chapter-body">
+          <p class="chapter-tag">The craft</p>
+          <h2 class="reveal-words">Today we build worlds for brands, artists and dreamers — sculpted in code, polished by hand.</h2>
+        </div>
+      </div>
+    </article>
+
+    <article class="chapter chapter-final" data-chapter>
+      <div class="chapter-sticky">
+        <div class="mission-circle"></div>
+        <div class="chapter-body center">
+          <p class="chapter-tag">Our goal</p>
+          <h2 class="mission">Make the digital feel <span class="grad">touchable.</span></h2>
+          <div class="stats">
+            <div><b data-count="140">0</b><span>worlds built</span></div>
+            <div><b data-count="38">0</b><span>awards</span></div>
+            <div><b data-count="12">0</b><span>artists</span></div>
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section id="gallery" class="gallery">
+    <div class="gallery-sticky">
+      <canvas id="galleryCanvas"></canvas>
+      <div class="gallery-head">
+        <p class="eyebrow">Selected works 2019 — 2026</p>
+        <h2>The Helix</h2>
+      </div>
+      <div class="gallery-info">
+        <span class="gi-index" id="giIndex">01 / 16</span>
+        <h3 id="giTitle">Chromatic Drift</h3>
+        <p id="giMeta">Generative sculpture · 2026</p>
+      </div>
+      <div class="gallery-progress"><i id="galleryProgress"></i></div>
+    </div>
+  </section>
+
+  <section id="contact" class="contact">
+    <div class="contact-bg" aria-hidden="true">
+      <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+    </div>
+    <div class="contact-grid">
+      <div class="contact-copy">
+        <p class="eyebrow">Contact</p>
+        <h2>Let's build something <span class="grad">strange</span> together.</h2>
+        <p>Tell us about your idea. We answer every message within two days.</p>
+        <ul class="contact-list">
+          <li><span>Email</span>hello@norb.studio</li>
+          <li><span>Studio</span>Keizersgracht 221, Amsterdam</li>
+        </ul>
+      </div>
+      <div class="form-stage">
+        <form class="form3d" id="form3d" novalidate>
+          <div class="form-layer">
+            <label class="field" style="--c1:#ff4fd8;--c2:#7a5cff">
+              <input type="text" name="name" placeholder=" " required>
+              <span class="label">Your name</span>
+              <i class="field-glow"></i>
+            </label>
+            <label class="field" style="--c1:#00e5ff;--c2:#3d7bff">
+              <input type="email" name="email" placeholder=" " required>
+              <span class="label">Email address</span>
+              <i class="field-glow"></i>
+            </label>
+            <label class="field" style="--c1:#ffd23f;--c2:#ff6b3d">
+              <select name="type" required>
+                <option value="" disabled selected hidden></option>
+                <option>Brand world</option>
+                <option>Music visual</option>
+                <option>Installation</option>
+                <option>Something else</option>
+              </select>
+              <span class="label">Project type</span>
+              <i class="field-glow"></i>
+            </label>
+            <label class="field" style="--c1:#5effa8;--c2:#00b3ff">
+              <textarea name="message" rows="4" placeholder=" " required></textarea>
+              <span class="label">Tell us about it</span>
+              <i class="field-glow"></i>
+            </label>
+            <button type="submit" class="btn submit"><span>Send to the studio</span></button>
+            <p class="form-status" id="formStatus" role="status"></p>
+          </div>
+        </form>
+      </div>
+    </div>
+    <footer class="footer">
+      <span>© 2026 Norb Studio</span>
+      <span>Instagram · Behance · Vimeo</span>
+    </footer>
+  </section>
+</main>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>

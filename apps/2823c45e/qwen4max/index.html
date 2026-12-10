@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="favicon.ico" />
+    <title>Machine-Room Network Flow Player</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="canvas-frame"></div>
+
+    <section id="hud" aria-label="Playback controls">
+      <h1>Machine-Room Network Flow</h1>
+      <p class="subtitle">机房网络流量 · deterministic data-driven player</p>
+
+      <div class="controls" role="toolbar" aria-label="Flow playback">
+        <button id="play-pause" type="button" aria-pressed="true">Pause</button>
+        <button id="step" type="button" title="Advance one frame (1/60 s) while paused">Step</button>
+        <button id="reset" type="button" title="Restore initial offsets and pause">Reset</button>
+        <label class="field">
+          <span>Direction</span>
+          <select id="direction">
+            <option value="forward" selected>Forward</option>
+            <option value="reverse">Reverse</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Speed</span>
+          <select id="speed">
+            <option value="0.25">0.25×</option>
+            <option value="0.5">0.5×</option>
+            <option value="1" selected>1×</option>
+            <option value="2">2×</option>
+            <option value="4">4×</option>
+          </select>
+        </label>
+        <button id="reload" type="button" title="Re-fetch public/data/flow-rates.json">Reload Data</button>
+      </div>
+
+      <p class="status-line">
+        <span id="playback-state">Playing</span>
+        <span id="playback-clock">t = 0.00 s</span>
+      </p>
+      <p id="data-status" role="status" aria-live="polite">Loading flow data…</p>
+
+      <details id="data-panel">
+        <summary>Flow data (public/data/flow-rates.json)</summary>
+        <table>
+          <thead>
+            <tr><th>Tube</th><th>Rate (uv/s)</th><th>Initial offset</th></tr>
+          </thead>
+          <tbody id="data-table-body"></tbody>
+        </table>
+      </details>
+    </section>
+
+    <div id="loading">Loading machine-room scene…</div>
+
+    <script type="x-shader/x-vertex" id="vertexshader">
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+      }
+    </script>
+    <script type="x-shader/x-fragment" id="fragmentshader">
+      uniform sampler2D baseTexture;
+      uniform sampler2D bloomTexture;
+      varying vec2 vUv;
+      void main() {
+        gl_FragColor = ( texture2D( baseTexture, vUv ) + vec4( 1.0 ) * texture2D( bloomTexture, vUv ) );
+      }
+    </script>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

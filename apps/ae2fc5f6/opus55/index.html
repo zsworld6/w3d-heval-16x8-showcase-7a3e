@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot Queue Studio</title>
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "../../../vendor/three/build/three.module.js",
+  "three/addons/": "../../../vendor/three/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="app">
+  <div id="viewport"><canvas id="scene" aria-label="Robot arena 3D view"></canvas>
+    <div id="hud"><span id="pose">x 0.00 · z 0.00 · 0°</span></div>
+  </div>
+  <aside id="panel">
+    <header><h1>Robot Queue Studio</h1><p class="sub">Program the robot, then press Play.</p></header>
+    <section class="adder" aria-label="Append instruction">
+      <select id="add-type" aria-label="Instruction type">
+        <option value="move">move</option><option value="turn">turn</option><option value="jump">jump</option>
+      </select>
+      <input id="add-value" type="number" step="0.5" value="1" aria-label="Instruction value">
+      <span id="add-unit" class="unit">units</span>
+      <button id="btn-add" type="button">Append</button>
+    </section>
+    <ol id="queue" aria-label="Instruction queue"></ol>
+    <p id="empty" class="muted" hidden>Queue is empty — append an instruction.</p>
+    <section class="actions">
+      <button id="btn-play" class="primary" type="button">▶ Play</button>
+      <button id="btn-reset" type="button">Reset</button>
+      <button id="btn-sample" type="button">Load Sample</button>
+      <button id="btn-save" type="button">Save</button>
+      <button id="btn-load" type="button">Load JSON</button>
+      <input id="file" type="file" accept="application/json,.json" hidden>
+    </section>
+    <div id="status" role="status" aria-live="polite"></div>
+    <p class="muted small">Arena: x and z in [-5, 5]. move 0.1–10, turn −360–360°, jump 0.5–4.</p>
+  </aside>
+</div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

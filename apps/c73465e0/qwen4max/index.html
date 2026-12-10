@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Vibe Draw — Offline 3D World Studio</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 28 9.5v13L16 29 4 22.5v-13L16 3Z' fill='none' stroke='%2322d3ee' stroke-width='2'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./assets/css/styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M16 3 28 9.5v13L16 29 4 22.5v-13L16 3Z" fill="none" stroke="currentColor" stroke-width="2" />
+            <path d="M4 9.5 16 16l12-6.5M16 16v13" fill="none" stroke="currentColor" stroke-width="2" />
+          </svg>
+          <div>
+            <strong>Vibe Draw</strong>
+            <span>Offline 3D world studio</span>
+          </div>
+        </div>
+        <nav class="tabs" role="tablist" aria-label="Workspace">
+          <button id="tab-canvas" class="tab" role="tab" aria-selected="false" aria-controls="canvas-panel" type="button">2D Canvas</button>
+          <button id="tab-world" class="tab is-active" role="tab" aria-selected="true" aria-controls="world-panel" type="button">3D World</button>
+        </nav>
+        <div class="topbar-actions">
+          <span class="offline-badge"><span class="dot"></span>Offline · localStorage</span>
+          <button id="export-gltf" class="button button-secondary" type="button">Export glTF</button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section id="world-panel" class="world-workspace" role="tabpanel" aria-labelledby="tab-world">
+          <aside class="panel create-panel" aria-label="Create objects">
+            <div class="panel-heading">
+              <h2>Create</h2>
+              <span class="hint">Primitive meshes</span>
+            </div>
+            <div class="primitive-grid">
+              <button class="primitive-button" data-primitive="box" type="button"><span class="shape shape-box"></span>Cube</button>
+              <button class="primitive-button" data-primitive="sphere" type="button"><span class="shape shape-sphere"></span>Sphere</button>
+              <button class="primitive-button" data-primitive="cylinder" type="button"><span class="shape shape-cylinder"></span>Cylinder</button>
+              <button class="primitive-button" data-primitive="cone" type="button"><span class="shape shape-cone"></span>Cone</button>
+              <button class="primitive-button" data-primitive="torus" type="button"><span class="shape shape-torus"></span>Torus</button>
+              <button class="primitive-button" data-primitive="plane" type="button"><span class="shape shape-plane"></span>Plane</button>
+              <button class="primitive-button" data-primitive="capsule" type="button"><span class="shape shape-capsule"></span>Capsule</button>
+              <button class="primitive-button" data-primitive="icosahedron" type="button"><span class="shape shape-icosahedron"></span>Icosa</button>
+            </div>
+            <div class="stacked-actions">
+              <button id="add-group" class="button button-secondary" type="button">Add Group</button>
+              <button id="add-anchor" class="button button-secondary" type="button">Add Object3D</button>
+              <button id="add-assembly" class="button button-secondary" type="button">Add Assembly</button>
+            </div>
+            <p class="panel-note">New objects are added inside the selected group or Object3D. Otherwise they are added to the world root.</p>
+            <div class="panel-heading outliner-heading">
+              <h2>Scene</h2>
+              <span id="object-count" class="count-badge">0 objects</span>
+            </div>
+            <div id="outliner" class="outliner" aria-label="Scene objects"></div>
+            <button id="delete-selected" class="button button-danger" type="button" disabled>Delete selected</button>
+          </aside>
+
+          <section class="viewport-panel" aria-label="3D viewport">
+            <div id="viewport" class="viewport"></div>
+            <div class="viewport-topline">
+              <div>
+                <strong id="world-title">Untitled world</strong>
+                <span id="viewport-status">Ready</span>
+              </div>
+              <div class="transform-toolbar" role="group" aria-label="Transform mode">
+                <button class="mode-button is-active" data-mode="translate" type="button">Move</button>
+                <button class="mode-button" data-mode="rotate" type="button">Rotate</button>
+                <button class="mode-button" data-mode="scale" type="button">Scale</button>
+              </div>
+            </div>
+            <div id="empty-state" class="empty-state">
+              <strong>Start shaping your world</strong>
+              <span>Add a primitive, group, or assembly from the Create panel.</span>
+            </div>
+            <div class="viewport-hint">Drag to orbit · Scroll to zoom · Click to select · W/E/R transform · Delete removes</div>
+          </section>
+
+          <aside class="panel inspector-panel" aria-label="World persistence and properties">
+            <section class="persistence-card">
+              <div class="panel-heading">
+                <h2>World persistence</h2>
+                <span class="hint">This browser only</span>
+              </div>
+              <div id="persistence-status" class="status-region" role="status" aria-live="polite" data-state="idle">
+                No saved world yet. Save to keep this scene across reloads.
+              </div>
+              <div id="saved-meta" class="saved-meta">No snapshot stored.</div>
+              <div class="persistence-actions">
+                <button id="save-world" class="button button-primary" type="button">Save World</button>
+                <button id="load-world" class="button button-secondary" type="button">Load World</button>
+                <button id="clear-saved-world" class="button button-danger" type="button">Clear Saved World</button>
+              </div>
+              <p class="panel-note">Snapshots are validated before scene objects are replaced. Unsupported objects never overwrite a valid snapshot.</p>
+            </section>
+
+            <section class="properties-card">
+              <div class="panel-heading">
+                <h2>Properties</h2>
+                <span id="selected-type" class="count-badge">None</span>
+              </div>
+              <p id="properties-empty" class="panel-note">Select an object to edit its name, transform, material, and JSON-safe userData.</p>
+              <form id="properties-form" class="properties-form" hidden>
+                <label class="field">
+                  <span>Name</span>
+                  <input id="prop-name" type="text" maxlength="200" autocomplete="off" />
+                </label>
+                <fieldset>
+                  <legend>Position</legend>
+                  <div class="vector-grid">
+                    <label><span>X</span><input id="prop-position-x" type="number" step="0.1" /></label>
+                    <label><span>Y</span><input id="prop-position-y" type="number" step="0.1" /></label>
+                    <label><span>Z</span><input id="prop-position-z" type="number" step="0.1" /></label>
+                  </div>
+                </fieldset>
+                <fieldset>
+                  <legend>Rotation °</legend>
+                  <div class="vector-grid">
+                    <label><span>X</span><input id="prop-rotation-x" type="number" step="1" /></label>
+                    <label><span>Y</span><input id="prop-rotation-y" type="number" step="1" /></label>
+                    <label><span>Z</span><input id="prop-rotation-z" type="number" step="1" /></label>
+                  </div>
+                </fieldset>
+                <fieldset>
+                  <legend>Scale</legend>
+                  <div class="vector-grid">
+                    <label><span>X</span><input id="prop-scale-x" type="number" step="0.1" /></label>
+                    <label><span>Y</span><input id="prop-scale-y" type="number" step="0.1" /></label>
+                    <label><span>Z</span><input id="prop-scale-z" type="number" step="0.1" /></label>
+                  </div>
+                </fieldset>
+                <fieldset id="material-fields">
+                  <legend>Material</legend>
+                  <label class="field color-field">
+                    <span>Color</span>
+                    <input id="prop-color" type="color" />
+                  </label>
+                  <label class="field">
+                    <span>Roughness</span>
+                    <input id="prop-roughness" type="number" min="0" max="1" step="0.05" />
+                  </label>
+                  <label class="field">
+                    <span>Metalness</span>
+                    <input id="prop-metalness" type="number" min="0" max="1" step="0.05" />
+                  </label>
+                  <label class="field">
+                    <span>Opacity</span>
+                    <input id="prop-opacity" type="number" min="0" max="1" step="0.05" />
+                  </label>
+                  <label class="checkbox-field">
+                    <input id="prop-wireframe" type="checkbox" />
+                    <span>Wireframe</span>
+                  </label>
+                </fieldset>
+                <label class="field">
+                  <span>userData (JSON)</span>
+                  <textarea id="prop-userdata" rows="5" spellcheck="false"></textarea>
+                </label>
+                <button id="apply-userdata" class="button button-secondary" type="button">Apply userData</button>
+                <p id="property-error" class="property-error" role="alert"></p>
+              </form>
+            </section>
+          </aside>
+        </section>
+
+        <section id="canvas-panel" class="sketch-workspace" role="tabpanel" aria-labelledby="tab-canvas" hidden>
+          <div class="sketch-toolbar">
+            <div class="swatches" role="group" aria-label="Pen color">
+              <button class="swatch is-active" data-color="#111827" style="--swatch:#111827" type="button" aria-label="Ink"></button>
+              <button class="swatch" data-color="#6366f1" style="--swatch:#6366f1" type="button" aria-label="Indigo"></button>
+              <button class="swatch" data-color="#ec4899" style="--swatch:#ec4899" type="button" aria-label="Pink"></button>
+              <button class="swatch" data-color="#22c55e" style="--swatch:#22c55e" type="button" aria-label="Green"></button>
+              <button class="swatch" data-color="#f59e0b" style="--swatch:#f59e0b" type="button" aria-label="Amber"></button>
+            </div>
+            <label class="brush-size">Brush <input id="brush-size" type="range" min="1" max="24" value="4" /></label>
+            <button id="eraser-toggle" class="button button-secondary" type="button">Eraser</button>
+            <button id="undo-stroke" class="button button-secondary" type="button">Undo</button>
+            <button id="clear-sketch" class="button button-danger" type="button">Clear</button>
+            <button id="back-to-world" class="button button-primary" type="button">Open 3D World</button>
+          </div>
+          <div class="sketch-surface">
+            <canvas id="sketch-canvas" aria-label="Offline sketch canvas"></canvas>
+            <p class="sketch-note">Sketch freely offline. Use the 3D World tab to build and save primitive scenes.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script type="module" src="./assets/js/app.js"></script>
+  </body>
+</html>

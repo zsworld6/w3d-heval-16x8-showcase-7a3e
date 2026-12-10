@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#070a12">
+  <meta name="description" content="Interactive Three.js laboratory that extracts a dynamic metaball isosurface with marching cubes and linear edge interpolation.">
+  <title>Isosurface Laboratory</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b101c'/%3E%3Cpath d='M8.5 18.5a6 6 0 1 1 8.2-7.4 5 5 0 1 1 6.3 7.9 4.2 4.2 0 0 1-5.3 5.2 5 5 0 0 1-9.2-5.7z' fill='%235eead4'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../../../vendor/three/build/three.module.js",
+        "three/addons/": "../../../vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="app">
+    <main class="stage" id="stage">
+      <canvas id="view" role="img" aria-label="3D view of the metaball isosurface inside its sampling bounds"></canvas>
+
+      <header class="stage-title">
+        <h1>Isosurface Laboratory</h1>
+        <p>
+          <span class="wide-only">Implicit metaballs · marching cubes · linear edge interpolation</span>
+          <span class="narrow-only">Marching cubes · linear edge interpolation</span>
+        </p>
+      </header>
+
+      <div class="stage-status" id="status" data-state="live" role="status">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="statusText">Live</span>
+      </div>
+
+      <p class="stage-hint">
+        <span class="hint-fine">Drag to orbit · Scroll to zoom · Right-drag to pan</span>
+        <span class="hint-coarse">Drag to orbit · Pinch to zoom</span>
+      </p>
+
+      <div class="stage-tools">
+        <button class="stage-toggle" id="btnGuides" type="button" aria-pressed="true" title="Show or hide the orbital paths (G)">Orbit guides</button>
+        <button class="stage-toggle" id="btnWireframe" type="button" aria-pressed="false" title="Show the marching cubes triangles (W)">Wireframe</button>
+      </div>
+
+      <p class="stage-fatal" id="fatal" role="alert" hidden></p>
+    </main>
+
+    <aside class="panel" aria-label="Laboratory controls">
+      <section class="stats" aria-label="Readouts">
+        <div class="stat">
+          <span class="stat-label">Triangles</span>
+          <span class="stat-value" id="statTriangles">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label"><span class="wide-only">Simulation&nbsp;</span><span class="narrow-only">Sim&nbsp;</span>time</span>
+          <span class="stat-value" id="statTime">0.00 s</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Vertices</span>
+          <span class="stat-value" id="statVertices">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Rebuild</span>
+          <span class="stat-value" id="statRebuild">0.0 ms</span>
+        </div>
+      </section>
+
+      <section class="transport" aria-label="Playback">
+        <button class="btn btn-primary" id="btnPlayPause" type="button" data-state="playing" title="Play or pause the simulation (Space)">
+          <svg class="icon icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
+          <svg class="icon icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+          <span id="btnPlayPauseLabel">Pause</span>
+        </button>
+        <button class="btn" id="btnStep" type="button" title="Pause and advance 0.1 s (S)">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14l9-7zM17 5h2v14h-2z"/></svg>
+          <span>Step</span>
+        </button>
+        <button class="btn" id="btnReset" type="button" title="Restore the default time, isolevel, speed, play state and camera (R)">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V1.5L7 6l5 4.5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>
+          <span>Reset</span>
+        </button>
+      </section>
+
+      <div class="control">
+        <span class="control-label" id="speedLabel">Speed</span>
+        <div class="segmented" role="radiogroup" aria-labelledby="speedLabel">
+          <label><input type="radio" name="speed" value="0.25"><span>0.25×</span></label>
+          <label><input type="radio" name="speed" value="0.5"><span>0.5×</span></label>
+          <label><input type="radio" name="speed" value="1" checked><span>1×</span></label>
+          <label><input type="radio" name="speed" value="2"><span>2×</span></label>
+          <label><input type="radio" name="speed" value="4"><span>4×</span></label>
+        </div>
+      </div>
+
+      <div class="control">
+        <div class="control-head">
+          <label class="control-label" for="timeline">Timeline</label>
+          <span class="control-value" id="timelineValue">0.00 / 20.00 s</span>
+        </div>
+        <input class="range" id="timeline" type="range" min="0" max="20" step="0.01" value="0" aria-describedby="timelineScale">
+        <div class="scale" id="timelineScale">
+          <span>0 s</span>
+          <span>wraps at 20 s</span>
+          <span>20 s</span>
+        </div>
+      </div>
+
+      <div class="control">
+        <div class="control-head">
+          <label class="control-label" for="isolevel">Isolevel</label>
+          <span class="control-value" id="isoRange">0.05 – 0.95</span>
+        </div>
+        <div class="iso-row">
+          <input class="input" id="isolevel" name="isolevel" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="0.50" aria-describedby="isoMessage">
+          <button class="btn btn-compact" id="btnApplyIso" type="button">Apply</button>
+        </div>
+        <p class="control-note" id="isoHint">Density threshold of the field.</p>
+        <p class="control-note control-error" id="isoMessage" role="alert"></p>
+      </div>
+
+      <section class="legend" aria-label="Orbital centers">
+        <span class="control-label">Orbital centers</span>
+        <ul class="legend-list" id="legend"></ul>
+      </section>
+
+      <footer class="panel-foot">
+        <p id="footField"></p>
+        <p id="footGeometry"></p>
+      </footer>
+    </aside>
+  </div>
+
+  <noscript>
+    <p class="noscript">The Isosurface Laboratory needs JavaScript and WebGL to run.</p>
+  </noscript>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

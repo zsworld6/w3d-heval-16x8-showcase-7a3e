@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#11110f" />
+    <meta
+      name="description"
+      content="Norb Studio is an independent 3D art and motion studio making digital matter feel human."
+    />
+    <title>Norb Studio® — Make the unreal feel real.</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23d8ff62'/%3E%3Ctext x='13' y='47' font-family='Arial' font-size='44' font-weight='700' fill='%2311110f'%3EN%3C/text%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body class="is-loading">
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <div class="loader" id="loader" role="status" aria-label="Norb Studio is loading">
+      <div class="loader-top mono">
+        <span>NORB STUDIO®</span>
+        <span>ASSEMBLING NEW PERSPECTIVES</span>
+      </div>
+      <div class="loader-center">
+        <div class="loader-scene" aria-hidden="true">
+          <div class="loader-cube">
+            <div class="cube-face cube-front">N</div>
+            <div class="cube-face cube-back">O</div>
+            <div class="cube-face cube-right">R</div>
+            <div class="cube-face cube-left">B</div>
+            <div class="cube-face cube-top">S</div>
+            <div class="cube-face cube-bottom">T</div>
+          </div>
+          <div class="loader-orbit"></div>
+        </div>
+        <p class="loader-caption mono">A LITTLE MAGIC TAKES A MOMENT</p>
+      </div>
+      <div class="loader-bottom">
+        <span class="loader-count" id="loader-count">000</span>
+        <div class="loader-progress"><span id="loader-progress"></span></div>
+        <span class="mono">ENTERING THE UNREAL</span>
+      </div>
+    </div>
+
+    <div class="cursor" id="cursor" aria-hidden="true"><span></span></div>
+
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="Norb Studio home">
+        <span class="brand-symbol" aria-hidden="true">✳</span>
+        <span class="brand-name">norb<span>®</span></span>
+        <span class="brand-descriptor mono">3D ART &amp;<br />MOTION STUDIO</span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="#studio"><span>01</span> Studio</a>
+        <a href="#work"><span>02</span> Work</a>
+        <a href="#contact"><span>03</span> Contact</a>
+      </nav>
+      <a class="header-cta magnetic" href="#contact">
+        <span>Start a project</span>
+        <span class="arrow" aria-hidden="true">↗</span>
+      </a>
+    </header>
+
+    <main id="main">
+      <section class="hero" id="top" aria-labelledby="hero-title">
+        <canvas id="hero-canvas" aria-label="Interactive abstract 3D sculpture"></canvas>
+        <div class="hero-vignette" aria-hidden="true"></div>
+        <div class="hero-rail hero-rail-left mono" aria-hidden="true">NORB / DIGITAL MATTER / 2026</div>
+        <div class="hero-rail hero-rail-right mono" aria-hidden="true">48.8566° N — 2.3522° E</div>
+
+        <div class="hero-content">
+          <p class="eyebrow hero-reveal"><span class="status-dot"></span> Independent 3D art &amp; motion practice</p>
+          <h1 id="hero-title" class="hero-reveal">
+            WE MAKE<br />
+            THE <span class="outline">UNREAL</span><br />
+            FEEL <em>real.</em>
+          </h1>
+        </div>
+
+        <div class="object-label mono hero-reveal" aria-hidden="true">
+          <span class="object-label-line"></span>
+          <span>OBJECT 001<br />CHROMATIC DAYDREAM</span>
+        </div>
+
+        <div class="hero-bottom hero-reveal">
+          <a class="scroll-cue" href="#studio">
+            <span class="scroll-cue-icon" aria-hidden="true">↓</span>
+            <span class="mono">SCROLL TO<br />ENTER OUR ORBIT</span>
+          </a>
+          <div class="interaction-hint mono"><span></span> MOVE TO BEND REALITY</div>
+          <div class="hero-intro">
+            <p>We shape bold images, films and interactive worlds for people who refuse to blend in.</p>
+            <a class="text-link" href="#work">Explore selected work <span aria-hidden="true">↘</span></a>
+          </div>
+        </div>
+      </section>
+
+      <section class="story" id="studio" aria-label="Our story">
+        <div class="story-scroll" id="story-scroll">
+          <div class="story-stage" id="story-stage">
+            <div class="story-top mono">
+              <span>( OUR STORY )</span>
+              <span>NORB STUDIO — MANIFESTO</span>
+              <span id="story-counter">01 / 03</span>
+            </div>
+            <div class="story-watermark" id="story-watermark" aria-hidden="true">WONDER</div>
+            <div class="story-orbit" id="story-orbit" aria-hidden="true">
+              <div class="story-orbit-ring ring-one"></div>
+              <div class="story-orbit-ring ring-two"></div>
+              <div class="story-orbit-core"></div>
+              <span class="orbit-satellite"></span>
+            </div>
+            <div class="story-chapters">
+              <article class="story-chapter is-active" data-word="WONDER">
+                <p class="story-kicker mono">01 — THE BEGINNING</p>
+                <h2>BORN FROM<br />RESTLESS<br />CURIOSITY.</h2>
+                <p class="story-body">
+                  Norb started with a question: what if digital art could feel as alive as the world around us?
+                  Not colder. Not cleaner. Just more possible.
+                </p>
+              </article>
+              <article class="story-chapter" data-word="ALCHEMY">
+                <p class="story-kicker mono">02 — OUR PRACTICE</p>
+                <h2>WE MIX<br />MEDIUMS.<br />MAKE MAGIC.</h2>
+                <p class="story-body">
+                  We’re an independent team of 3D artists, designers and motion thinkers. We move between
+                  sculpture, film and code to turn half-formed ideas into vivid visual languages.
+                </p>
+              </article>
+              <article class="story-chapter" data-word="EMOTION">
+                <p class="story-kicker mono">03 — THE AMBITION</p>
+                <h2>THE GOAL?<br />MAKE YOU<br />FEEL SOMETHING.</h2>
+                <p class="story-body">
+                  Not more content. Not more noise. We create experiences that stop the scroll, stir the senses
+                  and stay with you long after the screen goes dark.
+                </p>
+              </article>
+            </div>
+            <div class="story-bottom mono">
+              <span>KEEP SCROLLING — THERE’S MORE TO FEEL</span>
+              <div class="story-progress"><span id="story-progress"></span></div>
+              <span>EST. 2021 / ALWAYS BECOMING</span>
+            </div>
+          </div>
+        </div>
+        <div class="services-marquee" aria-label="Our disciplines">
+          <div class="marquee-track">
+            <span>3D DIRECTION <b>✳</b> MOTION <b>✳</b> DIGITAL WORLDS <b>✳</b> VISUAL IDENTITIES <b>✳</b> CREATIVE CODE <b>✳</b>&nbsp;</span>
+            <span aria-hidden="true">3D DIRECTION <b>✳</b> MOTION <b>✳</b> DIGITAL WORLDS <b>✳</b> VISUAL IDENTITIES <b>✳</b> CREATIVE CODE <b>✳</b>&nbsp;</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="work" id="work" aria-labelledby="work-title">
+        <div class="work-scroll" id="work-scroll">
+          <div class="work-stage">
+            <canvas id="gallery-canvas" aria-label="A rotating three-dimensional helix of selected artwork"></canvas>
+            <div class="work-vignette" aria-hidden="true"></div>
+            <div class="work-top">
+              <div>
+                <p class="eyebrow"><span class="status-dot"></span> Selected experiments &amp; commissions</p>
+                <h2 id="work-title">AN ORBIT<br />OF <em>work.</em></h2>
+              </div>
+              <p class="work-edition mono">NORB ARCHIVE<br />VOL. 01 — 2024/2026</p>
+            </div>
+            <div class="gallery-index mono" id="gallery-index">01</div>
+            <div class="gallery-caption" aria-live="polite">
+              <p class="mono" id="gallery-type">3D / ART DIRECTION</p>
+              <h3 id="gallery-title">Soft Collision</h3>
+              <div class="gallery-caption-bottom mono">
+                <span id="gallery-year">2026</span>
+                <span id="gallery-count">01 — 08</span>
+              </div>
+            </div>
+            <div class="gallery-controls">
+              <button class="gallery-arrow magnetic" id="gallery-prev" type="button" aria-label="Previous artwork">↑</button>
+              <div class="gallery-dots" id="gallery-dots" aria-label="Choose an artwork"></div>
+              <button class="gallery-arrow magnetic" id="gallery-next" type="button" aria-label="Next artwork">↓</button>
+            </div>
+            <div class="work-scroll-note mono"><span class="mouse-icon" aria-hidden="true"></span> SCROLL TO ROTATE THE HELIX</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="contact" id="contact" aria-labelledby="contact-title">
+        <div class="contact-marquee" aria-hidden="true">
+          <div class="contact-marquee-track">
+            <span>GOOD PEOPLE. STRANGE IDEAS. BEAUTIFUL OUTCOMES. ✳&nbsp;</span>
+            <span>GOOD PEOPLE. STRANGE IDEAS. BEAUTIFUL OUTCOMES. ✳&nbsp;</span>
+          </div>
+        </div>
+        <div class="contact-layout">
+          <div class="contact-copy">
+            <p class="eyebrow"><span class="status-dot"></span> Have something unreal in mind?</p>
+            <h2 id="contact-title">LET’S MAKE<br />IT <span class="outline">MOVE.</span></h2>
+            <p class="contact-intro">Bring us a thought, a sketch, or a beautifully impossible brief. We’ll bring the gravity.</p>
+            <a class="contact-email" href="mailto:hello@norb.studio">hello@norb.studio <span>↗</span></a>
+            <div class="contact-details mono">
+              <span>PARIS / WORKING WORLDWIDE</span>
+              <span>REPLIES WITHIN 48 HOURS</span>
+            </div>
+            <div class="contact-sculpture" aria-hidden="true">
+              <div class="contact-sphere"></div>
+              <div class="contact-ring contact-ring-one"></div>
+              <div class="contact-ring contact-ring-two"></div>
+            </div>
+          </div>
+
+          <form class="contact-form" id="contact-form">
+            <div class="form-heading mono">
+              <span>PROJECT TRANSMITTER</span>
+              <span class="form-online"><i></i> ONLINE</span>
+            </div>
+            <label class="form-field">
+              <span class="field-label mono">01 / YOUR NAME</span>
+              <input type="text" name="name" autocomplete="name" placeholder="What should we call you?" required />
+            </label>
+            <label class="form-field">
+              <span class="field-label mono">02 / YOUR EMAIL</span>
+              <input type="email" name="email" autocomplete="email" placeholder="Where can we reach you?" required />
+            </label>
+            <label class="form-field form-field-message">
+              <span class="field-label mono">03 / THE BIG IDEA</span>
+              <textarea name="message" rows="3" placeholder="Tell us what’s orbiting your mind..." required></textarea>
+            </label>
+            <fieldset class="project-types">
+              <legend class="mono">04 / WHAT ARE WE MAKING?</legend>
+              <label><input type="checkbox" name="project" value="3D & CGI" /><span>3D &amp; CGI</span></label>
+              <label><input type="checkbox" name="project" value="Motion" /><span>Motion</span></label>
+              <label><input type="checkbox" name="project" value="Interactive" /><span>Interactive</span></label>
+              <label><input type="checkbox" name="project" value="Not sure yet" /><span>Not sure yet</span></label>
+            </fieldset>
+            <button class="submit-button magnetic" type="submit">
+              <span>Send it into orbit</span>
+              <span class="submit-icon" aria-hidden="true">↗</span>
+            </button>
+            <p class="form-status mono" id="form-status" role="status"></p>
+          </form>
+        </div>
+        <footer class="site-footer">
+          <a class="footer-brand" href="#top">norb<span>®</span></a>
+          <div class="footer-links mono">
+            <a href="#top">INSTAGRAM ↗</a>
+            <a href="#top">BEHANCE ↗</a>
+            <a href="#top">ARE.NA ↗</a>
+          </div>
+          <p class="mono">© NORB STUDIO 2026<br />ALL REALITIES RESERVED.</p>
+          <a class="back-to-top mono" href="#top">BACK TO THE TOP ↑</a>
+        </footer>
+      </section>
+    </main>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

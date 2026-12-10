@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Periodic Centroid Cell Workbench</title>
+  <meta name="description" content="An interactive Three.js workbench for a fixed tetrahedral topology in a unit cube, with periodic barycenters and centroid-dual links." />
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../../../vendor/three/build/three.module.js",
+        "three/addons/": "../../../vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="app">
+    <header class="mobile-bar">
+      <span class="mini-mark" aria-hidden="true"></span>
+      <span class="mini-title">Centroid Workbench</span>
+      <span class="mode-chip" id="modeChip"><i aria-hidden="true"></i><span id="modeChipText">Periodic</span></span>
+    </header>
+
+    <div class="stage" id="stage">
+      <canvas id="scene" aria-label="Interactive 3D unit cell containing points, tetrahedra, barycenters and dual links"></canvas>
+      <div class="vignette" aria-hidden="true"></div>
+      <div class="hint">Drag to orbit · Scroll to zoom · Right-drag to pan</div>
+    </div>
+
+    <aside class="panel" id="panel" aria-label="Workbench controls">
+      <div class="sheet-handle" aria-hidden="true"></div>
+
+      <div class="panel-head">
+        <div class="eyebrow"><span class="pulse" aria-hidden="true"></span>Three.js · unit cube</div>
+        <h1>Centroid Cell<br /><span>Workbench</span></h1>
+        <p class="lede">A fixed tetrahedral topology, its barycenters, and the dual links that cross every shared face.</p>
+      </div>
+
+      <section class="group">
+        <h2 class="group-title">Mode</h2>
+        <div class="switch-row">
+          <div class="switch-copy">
+            <span class="switch-label">Periodic boundaries</span>
+            <span class="switch-hint" id="modeHint">Minimum-image barycenters · links split at cell faces</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="periodicToggle" checked aria-label="Periodic boundaries" />
+            <span class="track" aria-hidden="true"><span class="thumb"></span></span>
+          </label>
+        </div>
+      </section>
+
+      <section class="group">
+        <h2 class="group-title">Visibility</h2>
+        <div class="checks">
+          <label class="check">
+            <input type="checkbox" id="visPoints" checked />
+            <span class="box" aria-hidden="true"></span>
+            <span class="check-label">Points</span>
+            <span class="count">9</span>
+          </label>
+          <label class="check">
+            <input type="checkbox" id="visTets" checked />
+            <span class="box" aria-hidden="true"></span>
+            <span class="check-label">Tetrahedra</span>
+            <span class="count">12</span>
+          </label>
+          <label class="check">
+            <input type="checkbox" id="visLinks" checked />
+            <span class="box" aria-hidden="true"></span>
+            <span class="check-label">Dual links</span>
+            <span class="count">18</span>
+          </label>
+        </div>
+      </section>
+
+      <section class="group editor">
+        <h2 class="group-title">Point editor</h2>
+        <label class="field-label" for="pointSelect">Point</label>
+        <div class="select-wrap">
+          <select id="pointSelect" aria-label="Select a point"></select>
+        </div>
+
+        <div class="coords">
+          <label class="coord">
+            <span class="axis-tag tag-x" aria-hidden="true">X</span>
+            <input id="coordX" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="X coordinate" />
+          </label>
+          <label class="coord">
+            <span class="axis-tag tag-y" aria-hidden="true">Y</span>
+            <input id="coordY" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Y coordinate" />
+          </label>
+          <label class="coord">
+            <span class="axis-tag tag-z" aria-hidden="true">Z</span>
+            <input id="coordZ" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Z coordinate" />
+          </label>
+          <button class="btn btn-primary" id="applyBtn" type="button"><span class="apply-long">Apply coordinates</span><span class="apply-short">Apply</span></button>
+        </div>
+        <p class="error" id="errorMsg" role="alert" hidden></p>
+      </section>
+
+      <div class="actions">
+        <button class="btn btn-ghost" id="exportBtn" type="button">
+          <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 1.5v8m0 0L4.8 6.3M8 9.5l3.2-3.2M2.5 11.5v1.6c0 .7.6 1.3 1.3 1.3h8.4c.7 0 1.3-.6 1.3-1.3v-1.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Export JSON
+        </button>
+        <button class="btn btn-ghost" id="resetBtn" type="button">
+          <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M13.2 6.4A5.4 5.4 0 1 0 13 9.6M13.2 2.6v3.8H9.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Reset
+        </button>
+      </div>
+
+      <footer class="panel-foot">
+        <span>Unit cube · [0, 1]³</span>
+        <span class="foot-sep" aria-hidden="true"></span>
+        <span>Minimum image convention</span>
+      </footer>
+    </aside>
+
+    <aside class="readout" aria-label="Cell readout">
+      <div class="readout-head">
+        <span class="eyebrow">Cell readout</span>
+        <span class="live" id="liveMode">Periodic</span>
+      </div>
+      <dl class="stats">
+        <div><dt>Points</dt><dd>9</dd></div>
+        <div><dt>Tetrahedra</dt><dd>12</dd></div>
+        <div><dt>Barycenters</dt><dd>12</dd></div>
+        <div><dt>Dual links</dt><dd id="statLinks">18</dd></div>
+      </dl>
+      <div class="legend">
+        <span class="legend-title">Legend</span>
+        <span class="legend-item"><i class="dot dot-points"></i>Points</span>
+        <span class="legend-item"><i class="dot dot-tets"></i>Tetrahedra</span>
+        <span class="legend-item"><i class="dot dot-bary"></i>Barycenters</span>
+        <span class="legend-item"><i class="line"></i>Dual links</span>
+      </div>
+      <p class="readout-note" id="readoutNote">Barycenters use minimum-image wrapping. Links split at the cell faces.</p>
+    </aside>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

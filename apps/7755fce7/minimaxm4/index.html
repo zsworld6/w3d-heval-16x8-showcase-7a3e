@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Terrain Survey Editor</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0c1117;
+      --panel: #111922;
+      --card: #17212b;
+      --border: #26333f;
+      --border-strong: #3b4c5e;
+      --text: #e9eff5;
+      --muted: #94a5b6;
+      --accent: #3b82f6;
+      --accent-strong: #2563eb;
+      --warm: #ff8a3c;
+      --warm-soft: rgba(255, 138, 60, 0.14);
+      --danger: #ff8080;
+      --danger-soft: rgba(255, 107, 107, 0.13);
+      --ok: #5fd38d;
+      --ok-soft: rgba(95, 211, 141, 0.12);
+      --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { height: 100%; margin: 0; }
+
+    body {
+      font: 14px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #app {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      height: 100vh;
+      height: 100dvh;
+    }
+
+    /* ---------- 3D viewport ---------- */
+
+    #viewport {
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      background: #ffffff;
+      overflow: hidden;
+    }
+
+    #canvas-host { position: absolute; inset: 0; }
+
+    #canvas-host canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    #canvas-host canvas:active { cursor: grabbing; }
+
+    #labels {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .post-label {
+      position: absolute;
+      left: 0;
+      top: 0;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(13, 19, 26, 0.86);
+      color: #ffffff;
+      font: 600 11px/1.45 var(--mono);
+      white-space: nowrap;
+      transform: translate(-9999px, -9999px);
+      will-change: transform;
+    }
+
+    .post-label.is-selected {
+      background: var(--warm);
+      color: #1d1205;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85);
+    }
+
+    .viewport-fatal {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      margin: 0;
+      color: #1c2732;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    /* ---------- control panel ---------- */
+
+    #panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 0;
+      padding: 16px;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #131b24 0%, #0f151c 100%);
+      border-left: 1px solid var(--border);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 650;
+      letter-spacing: 0.01em;
+    }
+
+    .tagline {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .chip {
+      flex: none;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(95, 211, 141, 0.45);
+      background: var(--ok-soft);
+      color: #a9edc6;
+      font-size: 11px;
+      font-weight: 650;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .chip[data-state="paused"] {
+      border-color: rgba(255, 138, 60, 0.5);
+      background: var(--warm-soft);
+      color: #ffc79c;
+    }
+
+    .card {
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--card);
+    }
+
+    h2 {
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 650;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .field { min-width: 0; }
+
+    .field label,
+    .field-label {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    input[type="number"],
+    input[type="text"] {
+      width: 100%;
+      padding: 7px 9px;
+      border: 1px solid #2d3b49;
+      border-radius: 7px;
+      background: #0e141b;
+      color: var(--text);
+      font: inherit;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="number"]:focus-visible,
+    input[type="text"]:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    input[type="number"][aria-invalid="true"],
+    input[type="text"][aria-invalid="true"] { border-color: var(--danger); }
+
+    output {
+      display: block;
+      padding: 7px 9px;
+      border: 1px dashed #2d3b49;
+      border-radius: 7px;
+      color: #cfe0f0;
+      font-variant-numeric: tabular-nums;
+      font-family: var(--mono);
+      font-size: 13px;
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn {
+      appearance: none;
+      padding: 8px 12px;
+      border: 1px solid #2f3e4d;
+      border-radius: 8px;
+      background: #1d2935;
+      color: var(--text);
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn:hover { background: #243241; }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn[aria-pressed="true"] {
+      border-color: #5b7896;
+      background: #2b3b4d;
+      box-shadow: inset 0 0 0 1px #5b7896;
+    }
+
+    .btn-primary {
+      border-color: var(--accent);
+      background: var(--accent-strong);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover { background: #1d4fd8; }
+
+    .btn-wide { width: 100%; }
+
+    /* ---------- post list ---------- */
+
+    .post-list {
+      display: grid;
+      gap: 6px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .post-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #131c25;
+      cursor: pointer;
+    }
+
+    .post-item::before {
+      content: "";
+      flex: none;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #40566b;
+    }
+
+    .post-item:hover { border-color: var(--border-strong); }
+
+    .post-item:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .post-item[aria-selected="true"] {
+      border-color: var(--warm);
+      background: var(--warm-soft);
+    }
+
+    /* the selected row also changes shape, not only colour */
+    .post-item[aria-selected="true"]::before {
+      border-radius: 1px;
+      background: var(--warm);
+      transform: rotate(45deg) scale(1.15);
+    }
+
+    .post-id {
+      font: 650 12.5px/1.3 var(--mono);
+    }
+
+    .post-coords {
+      margin-left: auto;
+      color: var(--muted);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .post-item[aria-selected="true"] .post-coords { color: #ffd2b0; }
+
+    .selected-line {
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .selected-line strong {
+      color: var(--text);
+      font-family: var(--mono);
+    }
+
+    .selected-line span {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hint {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 11.5px;
+    }
+
+    /* ---------- messages ---------- */
+
+    .message {
+      margin: 0;
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+
+    .message[hidden] { display: none; }
+
+    .message-error {
+      border: 1px solid rgba(255, 107, 107, 0.5);
+      background: var(--danger-soft);
+      color: #ffd0d0;
+    }
+
+    .message-status {
+      border: 1px solid rgba(95, 211, 141, 0.4);
+      background: var(--ok-soft);
+      color: #bdf5d5;
+    }
+
+    .panel-footer {
+      margin-top: auto;
+      padding-top: 4px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .panel-footer .specs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .panel-footer .specs span {
+      padding: 2px 7px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: #121a22;
+      font-family: var(--mono);
+      font-size: 10.5px;
+    }
+
+    .panel-footer p { margin: 0; }
+
+    /* ---------- narrow / mobile layout ---------- */
+
+    @media (max-width: 900px) {
+      #app {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(200px, 36vh) minmax(0, 1fr);
+      }
+
+      #panel {
+        gap: 8px;
+        padding: 10px 12px;
+        border-left: 0;
+        border-top: 1px solid var(--border);
+      }
+
+      h1 { font-size: 15px; }
+      .tagline { display: none; }
+      .card { padding: 8px 10px; }
+      h2 { margin-bottom: 6px; }
+      .post-item { padding: 5px 9px; }
+      .hint { margin-top: 6px; font-size: 11px; }
+      .hint-posts, .hint-tips { display: none; }
+      .selected-line { margin-bottom: 6px; }
+      .btn { padding: 6px 10px; font-size: 13px; }
+      .button-row { margin-top: 7px; }
+      .message { padding: 7px 10px; font-size: 12.5px; }
+      .panel-footer { display: none; }
+    }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../../../vendor/three/build/three.module.js",
+        "three/addons/": "../../../vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <main id="viewport" aria-label="3D terrain viewport">
+      <div id="canvas-host"></div>
+      <div id="labels" aria-hidden="true"></div>
+    </main>
+
+    <aside id="panel" aria-label="Terrain survey controls">
+      <header class="panel-header">
+        <div>
+          <h1>Terrain Survey Editor</h1>
+          <p class="tagline">Procedural noise terrain with deterministic seed</p>
+        </div>
+        <span id="run-state" class="chip" data-state="running">Running</span>
+      </header>
+
+      <p id="error" class="message message-error" role="alert" hidden></p>
+      <p id="status" class="message message-status" role="status" aria-live="polite" hidden></p>
+
+      <section class="card" aria-labelledby="time-heading">
+        <h2 id="time-heading">Animation time</h2>
+        <div class="grid-2">
+          <div class="field">
+            <label for="time-input">Time (seconds)</label>
+            <input id="time-input" name="time" type="number" step="0.1" value="0" inputmode="decimal" autocomplete="off">
+          </div>
+          <div class="field">
+            <span class="field-label" id="time-readout-label">Current time</span>
+            <output id="time-readout" aria-labelledby="time-readout-label">0.00 s</output>
+          </div>
+        </div>
+        <div class="button-row">
+          <button id="pause-btn" type="button" class="btn" aria-pressed="false">Pause</button>
+          <button id="resume-btn" type="button" class="btn" aria-pressed="true">Resume</button>
+          <button id="apply-time-btn" type="button" class="btn btn-primary">Apply Time</button>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="posts-heading">
+        <h2 id="posts-heading">Survey posts</h2>
+        <ul id="post-list" class="post-list" role="listbox" aria-labelledby="posts-heading">
+          <li id="post-item-survey-1" class="post-item" role="option" data-post-id="survey-1" aria-selected="true" tabindex="0">
+            <span class="post-id">survey-1</span>
+            <span class="post-coords">x -6.00 · y -4.00</span>
+          </li>
+          <li id="post-item-survey-2" class="post-item" role="option" data-post-id="survey-2" aria-selected="false" tabindex="-1">
+            <span class="post-id">survey-2</span>
+            <span class="post-coords">x 5.00 · y -2.50</span>
+          </li>
+          <li id="post-item-survey-3" class="post-item" role="option" data-post-id="survey-3" aria-selected="false" tabindex="-1">
+            <span class="post-id">survey-3</span>
+            <span class="post-coords">x 0.00 · y 5.50</span>
+          </li>
+        </ul>
+        <p class="hint hint-posts">Select a post here or click it in the 3D view.</p>
+      </section>
+
+      <section class="card" aria-labelledby="move-heading">
+        <h2 id="move-heading">Move selected post</h2>
+        <p class="selected-line">
+          Selected <strong id="selected-id">survey-1</strong> · local z <span id="selected-z">0.00</span>
+        </p>
+        <div class="grid-3">
+          <div class="field">
+            <label for="x-input">Local x</label>
+            <input id="x-input" name="x" type="text" value="-6" inputmode="decimal" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="field">
+            <label for="y-input">Local y</label>
+            <input id="y-input" name="y" type="text" value="-4" inputmode="decimal" autocomplete="off" spellcheck="false">
+          </div>
+          <button id="move-btn" type="button" class="btn btn-primary">Move Selected</button>
+        </div>
+        <p class="hint" id="rules-hint">Terrain bounds -10 to 10 · minimum post separation 2.0</p>
+      </section>
+
+      <button id="reset-btn" type="button" class="btn btn-wide">Reset Survey</button>
+
+      <footer class="panel-footer">
+        <div class="specs" id="specs"></div>
+        <p class="hint-tips">Drag to orbit · scroll to zoom · click a post to select it</p>
+      </footer>
+    </aside>
+  </div>
+
+  <script src="js/perlin.js"></script>
+  <script type="module" src="js/terrain-survey.js"></script>
+</body>
+</html>

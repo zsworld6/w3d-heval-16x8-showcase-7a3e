@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Truth — Deterministic Orbit Timeline</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../../../vendor/three/build/three.module.js",
+        "three/addons/": "../../../vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <header id="brand">
+    <h1>The Truth</h1>
+    <p>Deterministic orbit timeline</p>
+  </header>
+
+  <section id="timeline-panel" aria-label="Orbit timeline controls" data-state="paused" data-time="0.00" data-speed="1">
+    <div class="panel-head">
+      <div class="panel-title">
+        <span class="dot"></span>
+        Orbit timeline
+        <span id="playback-status" aria-live="polite">Paused</span>
+      </div>
+      <output id="time-readout" for="time-input timeline">0.00 / 100.00</output>
+    </div>
+
+    <div class="control-row">
+      <button id="play-pause" type="button" aria-label="Play">Play</button>
+      <button id="step-back" type="button" aria-label="Step Back">Step Back</button>
+      <button id="step-forward" type="button" aria-label="Step Forward">Step Forward</button>
+      <button id="reset" type="button" aria-label="Reset">Reset</button>
+    </div>
+
+    <div class="field-row">
+      <label for="time-input">Time</label>
+      <input id="time-input" name="time" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"
+             value="0.00" aria-describedby="time-error" aria-label="Time">
+      <span class="unit">/ 100.00</span>
+      <label for="speed">Speed</label>
+      <select id="speed" name="speed" aria-label="Speed">
+        <option value="0.25">0.25×</option>
+        <option value="0.5">0.5×</option>
+        <option value="1" selected>1×</option>
+        <option value="2">2×</option>
+        <option value="4">4×</option>
+      </select>
+    </div>
+
+    <fieldset id="speed-presets" class="speed-presets">
+      <legend>Presets</legend>
+      <label><input type="radio" name="speed" value="0.25">0.25×</label>
+      <label><input type="radio" name="speed" value="0.5">0.5×</label>
+      <label><input type="radio" name="speed" value="1" checked>1×</label>
+      <label><input type="radio" name="speed" value="2">2×</label>
+      <label><input type="radio" name="speed" value="4">4×</label>
+    </fieldset>
+
+    <p id="time-error" role="alert" aria-live="polite" hidden></p>
+
+    <div class="slider-row">
+      <label for="timeline">Timeline</label>
+      <input id="timeline" name="timeline" type="range" min="0" max="100" step="0.01" value="0" aria-label="Timeline">
+    </div>
+    <div class="scale-row">
+      <span>0.00</span>
+      <span id="speed-readout">1× speed</span>
+      <span>100.00</span>
+    </div>
+  </section>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

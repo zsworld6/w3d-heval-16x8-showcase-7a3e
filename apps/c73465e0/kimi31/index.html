@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f5f2" />
+    <meta name="description" content="Vibe Draw is a playful, local-first 3D world builder. Create with primitives and keep your world on this device." />
+    <title>Vibe Draw — Your little world</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%237357d9'/%3E%3Cpath d='m16 6 2.2 7.8L26 16l-7.8 2.2L16 26l-2.2-7.8L6 16l7.8-2.2L16 6Z' fill='none' stroke='white' stroke-width='1.7'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <svg class="icon-definitions" aria-hidden="true">
+      <symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4.3 7.7 7.7 4.4 7.7-4.4M12 12v9M8 5.3l8 4.5"/></symbol>
+      <symbol id="i-pencil" viewBox="0 0 24 24"><path d="m4 20 4.2-1 11-11a2.1 2.1 0 0 0-3-3l-11 11L4 20Z"/><path d="m14.8 6.4 3 3M4.8 16.5l3 3"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M5 20h14"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+      <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h12l3 3v15H4V3h1Z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></symbol>
+      <symbol id="i-load" viewBox="0 0 24 24"><path d="M4 8V3m0 0h5M4 3l4 4a7 7 0 1 1-2 7"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 3h6l1 4H8l1-4ZM6 7l1 14h10l1-14M10 11v6M14 11v6"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></symbol>
+      <symbol id="i-warning" viewBox="0 0 24 24"><path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v5M12 17h.01"/></symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v11H3V6Z"/></symbol>
+      <symbol id="i-object" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4.3 7.7 7.7 4.4 7.7-4.4M12 12v9"/></symbol>
+      <symbol id="i-group" viewBox="0 0 24 24"><path d="m8 3 5 3v6l-5 3-5-3V6l5-3ZM16 11l5 3v6l-5 3-5-3v-6l5-3Z"/><path d="m3.3 6.2 4.7 2.8 4.7-2.8M8 9v6M11.3 14.2l4.7 2.8 4.7-2.8M16 17v6"/></symbol>
+      <symbol id="i-box" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 6l4-3h12l-4 3M8 3v17"/></symbol>
+      <symbol id="i-sphere" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
+      <symbol id="i-cylinder" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 18c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+      <symbol id="i-cone" viewBox="0 0 24 24"><path d="m12 2 8 16c0 1.7-3.6 3-8 3s-8-1.3-8-3l8-16Z"/><path d="M4 18c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+      <symbol id="i-torus" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="7"/><ellipse cx="12" cy="12" rx="5" ry="3"/><path d="M3 10c1-2 4.5-3.5 9-3.5S20 8 21 10"/></symbol>
+      <symbol id="i-move" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/></symbol>
+      <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M20 7V2m0 5h-5M20 7l-3-3a8 8 0 1 0 2.5 9"/></symbol>
+      <symbol id="i-scale" viewBox="0 0 24 24"><path d="M14 3h7v7M21 3l-8 8M10 21H3v-7M3 21l8-8"/></symbol>
+      <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 8V3m0 5h5M4 8l3-3a8 8 0 1 1-2.5 9"/></symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></symbol>
+      <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.6 2.6 0 1 1 4.3 2c-1.2.8-1.8 1.3-1.8 3M12 17h.01"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 2 1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2ZM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/></symbol>
+      <symbol id="i-undo" viewBox="0 0 24 24"><path d="m9 5-6 5 6 5M3 10h10a7 7 0 0 1 7 7v2"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol>
+      <symbol id="i-harddrive" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 14h18M7 17h.01M11 17h2"/></symbol>
+    </svg>
+
+    <div class="app-shell">
+      <header class="app-header">
+        <a class="brand" href="./" aria-label="Vibe Draw home">
+          <span class="brand-mark"><svg><use href="#i-spark"></use></svg></span>
+          <span class="brand-name">vibe draw<span class="brand-dot">.</span></span>
+          <span class="brand-edition">STUDIO</span>
+        </a>
+
+        <nav class="workspace-tabs" role="tablist" aria-label="Workspace">
+          <button id="sketch-tab" class="workspace-tab" type="button" role="tab" aria-selected="false" aria-controls="sketch-panel" data-tab="sketch">
+            <svg><use href="#i-pencil"></use></svg><span>Sketch</span>
+          </button>
+          <button id="world-tab" class="workspace-tab active" type="button" role="tab" aria-selected="true" aria-controls="world-panel" data-tab="world">
+            <svg><use href="#i-cube"></use></svg><span>World</span>
+          </button>
+        </nav>
+
+        <div class="header-actions">
+          <span class="local-badge"><span class="presence-dot"></span><span>On this device</span></span>
+          <button id="help-button" class="icon-button" type="button" aria-label="Open help" title="Help & shortcuts"><svg><use href="#i-help"></use></svg></button>
+          <button id="export-button" class="button button-dark export-button world-only" type="button" aria-label="Export world as glTF" title="Export user-created objects as glTF"><svg><use href="#i-download"></use></svg><span>Export .gltf</span></button>
+        </div>
+      </header>
+
+      <main class="studio-layout">
+        <aside class="scene-panel panel world-only" aria-label="Scene objects">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">YOUR SPACE</p>
+              <h2>Scene <span id="scene-count" class="count-pill">0</span></h2>
+            </div>
+            <button id="mobile-add-button" class="icon-button mobile-only" type="button" aria-label="Add an object" aria-expanded="false" aria-controls="quick-add-menu"><svg><use href="#i-plus"></use></svg></button>
+          </div>
+          <div id="scene-tree" class="scene-tree" role="tree" aria-label="World hierarchy"></div>
+          <div id="empty-tree" class="empty-tree" hidden>
+            <svg><use href="#i-cube"></use></svg>
+            <p>A fresh little world.</p>
+            <span>Add your first object below.</span>
+          </div>
+          <div class="add-section">
+            <div class="section-label"><span>ADD TO WORLD</span><span class="tiny-plus">+</span></div>
+            <div class="primitive-grid">
+              <button class="primitive-button" type="button" data-add="box"><svg><use href="#i-box"></use></svg><span>Box</span></button>
+              <button class="primitive-button" type="button" data-add="sphere"><svg><use href="#i-sphere"></use></svg><span>Sphere</span></button>
+              <button class="primitive-button" type="button" data-add="cylinder"><svg><use href="#i-cylinder"></use></svg><span>Cylinder</span></button>
+              <button class="primitive-button" type="button" data-add="cone"><svg><use href="#i-cone"></use></svg><span>Cone</span></button>
+              <button class="primitive-button" type="button" data-add="torus"><svg><use href="#i-torus"></use></svg><span>Torus</span></button>
+              <button class="primitive-button" type="button" data-add="group"><svg><use href="#i-group"></use></svg><span>Group</span></button>
+            </div>
+          </div>
+          <div class="scene-tip"><svg><use href="#i-spark"></use></svg><p>Make something odd.<br />Make something yours.</p></div>
+        </aside>
+
+        <section id="world-panel" class="workspace-panel world-panel" role="tabpanel" aria-labelledby="world-tab">
+          <div id="viewport" class="viewport">
+            <canvas id="world-canvas" aria-label="Interactive 3D world. Drag to orbit, scroll to zoom, and click an object to select it."></canvas>
+            <div class="viewport-topbar">
+              <div class="viewport-label"><span class="view-dot"></span><span>Perspective</span><span class="label-divider"></span><span id="viewport-object-count">0 objects</span></div>
+              <div class="viewport-actions">
+                <button id="grid-button" class="viewport-button active" type="button" aria-label="Toggle grid" aria-pressed="true" title="Toggle grid"><svg><use href="#i-grid"></use></svg></button>
+                <button id="reset-camera-button" class="viewport-button" type="button" aria-label="Reset camera" title="Reset camera"><svg><use href="#i-reset"></use></svg></button>
+              </div>
+            </div>
+            <div id="quick-add-menu" class="quick-add-menu" hidden>
+              <p>Add something</p>
+              <div>
+                <button type="button" data-add="box"><svg><use href="#i-box"></use></svg>Box</button>
+                <button type="button" data-add="sphere"><svg><use href="#i-sphere"></use></svg>Sphere</button>
+                <button type="button" data-add="cylinder"><svg><use href="#i-cylinder"></use></svg>Cylinder</button>
+                <button type="button" data-add="cone"><svg><use href="#i-cone"></use></svg>Cone</button>
+                <button type="button" data-add="torus"><svg><use href="#i-torus"></use></svg>Torus</button>
+                <button type="button" data-add="group"><svg><use href="#i-group"></use></svg>Group</button>
+              </div>
+            </div>
+            <div id="world-empty" class="world-empty" hidden>
+              <span><svg><use href="#i-cube"></use></svg></span>
+              <h3>Room for your next idea</h3>
+              <p>Add a primitive and start playing.</p>
+              <button class="button button-primary" type="button" data-add="box"><svg><use href="#i-plus"></use></svg>Add a box</button>
+            </div>
+            <div id="webgl-error" class="world-empty" hidden>
+              <span><svg><use href="#i-warning"></use></svg></span>
+              <h3>3D view isn’t available</h3>
+              <p>Your saved world is still safe in this browser.</p>
+            </div>
+            <div class="viewport-bottom-bar">
+              <div class="transform-tools" role="group" aria-label="Transform mode">
+                <button class="transform-button active" type="button" data-transform="translate" aria-pressed="true" title="Move (W)"><svg><use href="#i-move"></use></svg><span>Move</span></button>
+                <button class="transform-button" type="button" data-transform="rotate" aria-pressed="false" title="Rotate (E)"><svg><use href="#i-rotate"></use></svg><span>Rotate</span></button>
+                <button class="transform-button" type="button" data-transform="scale" aria-pressed="false" title="Scale (R)"><svg><use href="#i-scale"></use></svg><span>Scale</span></button>
+              </div>
+              <div class="navigation-hint"><span><i class="mouse-icon"></i>Drag to orbit</span><span>Scroll to zoom</span></div>
+            </div>
+          </div>
+          <div class="world-caption"><span><span class="presence-dot"></span>Local workspace</span><span id="dirty-label">All changes saved</span></div>
+        </section>
+
+        <section id="sketch-panel" class="workspace-panel sketch-panel" role="tabpanel" aria-labelledby="sketch-tab" hidden>
+          <div class="sketch-card">
+            <div class="sketch-toolbar">
+              <div><p class="eyebrow">ROUGH IDEAS WELCOME</p><h1>Start with a scribble.</h1></div>
+              <div class="sketch-actions">
+                <button id="undo-sketch-button" class="button button-secondary" type="button"><svg><use href="#i-undo"></use></svg>Undo</button>
+                <button id="clear-sketch-button" class="button button-secondary" type="button">Clear</button>
+              </div>
+            </div>
+            <div class="drawing-wrap"><canvas id="sketch-canvas" aria-label="Drawing canvas. Drag to sketch."></canvas><span class="sketch-placeholder">A thought starts here…</span></div>
+            <div class="sketch-footer">
+              <div class="ink-colors" role="group" aria-label="Ink color"><button class="ink-color active" type="button" data-color="#25242a" aria-label="Black ink"></button><button class="ink-color" type="button" data-color="#7357d9" aria-label="Purple ink"></button><button class="ink-color" type="button" data-color="#d97659" aria-label="Orange ink"></button><button class="ink-color" type="button" data-color="#4b8f83" aria-label="Green ink"></button></div>
+              <button class="text-button" type="button" data-tab="world">Go to your world<svg><use href="#i-arrow"></use></svg></button>
+            </div>
+          </div>
+        </section>
+
+        <aside class="inspector-panel world-only" aria-label="World settings and inspector">
+          <section class="persistence-card panel">
+            <div class="persistence-heading">
+              <span class="persistence-icon"><svg><use href="#i-harddrive"></use></svg></span>
+              <div><h2>Your world, kept close.</h2><p>No account. No cloud. Just here.</p></div>
+            </div>
+            <div class="persistence-actions">
+              <button id="save-world-button" class="button button-primary" type="button"><svg><use href="#i-save"></use></svg>Save World</button>
+              <button id="load-world-button" class="button button-secondary" type="button"><svg><use href="#i-load"></use></svg>Load World</button>
+            </div>
+            <button id="clear-saved-world-button" class="clear-button" type="button"><svg><use href="#i-trash"></use></svg>Clear Saved World</button>
+            <div id="world-status" class="world-status" data-tone="neutral" role="status" aria-live="polite" aria-atomic="true">
+              <svg class="status-icon"><use href="#i-info"></use></svg>
+              <div><p id="world-status-text">Nothing saved yet. Your current world is ready to play.</p><span id="snapshot-meta">Stored only in this browser</span></div>
+            </div>
+          </section>
+
+          <section class="inspector-section panel">
+            <div class="inspector-heading"><div><p class="eyebrow">SELECTION</p><h2 id="inspector-title">World inspector</h2></div><button id="delete-button" class="icon-button danger-hover" type="button" aria-label="Delete selected object" title="Delete selected object" disabled><svg><use href="#i-trash"></use></svg></button></div>
+            <div id="no-selection" class="no-selection">
+              <span class="selection-illustration"><svg><use href="#i-object"></use></svg><i></i></span>
+              <h3>Pick a piece of your world</h3>
+              <p>Select an object in the scene or list to move, rotate, and make it your own.</p>
+              <div class="shortcut-row"><span><kbd>W</kbd> Move</span><span><kbd>E</kbd> Rotate</span><span><kbd>R</kbd> Scale</span></div>
+            </div>
+            <div id="selection-details" class="selection-details" hidden>
+              <label class="field-label" for="object-name">Name</label>
+              <input id="object-name" class="text-input" type="text" maxlength="80" autocomplete="off" />
+              <div class="object-type-row"><span id="object-type">Mesh</span><code id="object-id">—</code></div>
+              <fieldset class="transform-fields"><legend>Position</legend><div class="vector-inputs"><label>X<input id="position-x" type="number" step="0.1" /></label><label>Y<input id="position-y" type="number" step="0.1" /></label><label>Z<input id="position-z" type="number" step="0.1" /></label></div></fieldset>
+              <fieldset class="transform-fields"><legend>Rotation <span>°</span></legend><div class="vector-inputs"><label>X<input id="rotation-x" type="number" step="5" /></label><label>Y<input id="rotation-y" type="number" step="5" /></label><label>Z<input id="rotation-z" type="number" step="5" /></label></div></fieldset>
+              <fieldset class="transform-fields"><legend>Scale</legend><div class="vector-inputs"><label>X<input id="scale-x" type="number" step="0.1" /></label><label>Y<input id="scale-y" type="number" step="0.1" /></label><label>Z<input id="scale-z" type="number" step="0.1" /></label></div></fieldset>
+              <label class="color-field" for="object-color"><span>Material color</span><input id="object-color" type="color" value="#ffffff" /></label>
+            </div>
+          </section>
+          <p class="privacy-note"><svg><use href="#i-check"></use></svg>Your creations never leave this browser.</p>
+        </aside>
+      </main>
+    </div>
+
+    <dialog id="help-dialog" class="help-dialog">
+      <div class="dialog-heading"><div><p class="eyebrow">A QUICK TOUR</p><h2>Make yourself at home.</h2></div><button id="close-help-button" class="icon-button" type="button" aria-label="Close help"><svg><use href="#i-close"></use></svg></button></div>
+      <div class="help-grid"><div><span>01</span><h3>Create</h3><p>Add primitives from the Scene panel. Click any piece to select and transform it.</p></div><div><span>02</span><h3>Explore</h3><p>Drag the world to orbit, scroll to zoom, and right-drag to pan.</p></div><div><span>03</span><h3>Keep it</h3><p>Save World stores a local snapshot. It restores automatically next time you visit.</p></div><div><span>04</span><h3>Take it further</h3><p>Export your user-created objects as a .gltf file for your favorite 3D tools.</p></div></div>
+      <div class="dialog-shortcuts"><span><kbd>W</kbd> Move</span><span><kbd>E</kbd> Rotate</span><span><kbd>R</kbd> Scale</span><span><kbd>Del</kbd> Delete</span><span><kbd>⌘/Ctrl S</kbd> Save</span></div>
+    </dialog>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden><svg><use href="#i-check"></use></svg><span id="toast-text"></span></div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

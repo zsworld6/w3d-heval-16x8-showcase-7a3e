@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="A procedural Three.js workbench for choreographing satellite solar-wing deployments."
+    />
+    <meta name="theme-color" content="#050810" />
+    <title>Array Deployment Choreographer</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070d17'/%3E%3Cpath d='M13 32h38M32 13v38' stroke='%2359d8ff' stroke-width='2' opacity='.55'/%3E%3Crect x='20' y='24' width='10' height='16' rx='2' fill='%2359d8ff'/%3E%3Crect x='34' y='24' width='10' height='16' rx='2' fill='%23ffad5b'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%23e8f6ff'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <main id="app">
+      <canvas
+        id="scene-canvas"
+        aria-label="Interactive 3D view of a satellite with two solar wings above a pedestal"
+      ></canvas>
+
+      <div class="scene-vignette" aria-hidden="true"></div>
+
+      <header class="topbar">
+        <div class="brand-block">
+          <p class="eyebrow"><span class="signal-dot"></span> Mission Control / Deployment Lab</p>
+          <h1>Array Deployment <span>Choreographer</span></h1>
+        </div>
+        <div class="topbar-actions">
+          <div class="sequence-chip" aria-live="polite">
+            <span>SEQ STATE</span>
+            <strong id="sequence-status">STANDBY</strong>
+          </div>
+          <button id="reset-scene" class="button button-quiet" type="button" title="Restore the initial scene (Alt+R)">
+            Reset Scene
+          </button>
+        </div>
+      </header>
+
+      <aside class="control-panel" aria-labelledby="transform-heading">
+        <div class="panel-heading">
+          <div>
+            <p class="kicker">Transform bay</p>
+            <h2 id="transform-heading">Array controls</h2>
+          </div>
+          <span id="edit-status" class="live-pill">LIVE EDIT</span>
+        </div>
+
+        <div class="wing-selector" role="group" aria-label="Select a solar wing to edit">
+          <button
+            type="button"
+            class="wing-tab is-active"
+            data-wing="wing-left"
+            aria-pressed="true"
+          >
+            <span class="wing-swatch wing-swatch-left" aria-hidden="true"></span>
+            <span><b>wing-left</b><small>Cryo array</small></span>
+          </button>
+          <button
+            type="button"
+            class="wing-tab"
+            data-wing="wing-right"
+            aria-pressed="false"
+          >
+            <span class="wing-swatch wing-swatch-right" aria-hidden="true"></span>
+            <span><b>wing-right</b><small>Solar array</small></span>
+          </button>
+        </div>
+
+        <div class="selection-readout">
+          <span>Editing</span>
+          <strong id="selected-wing-label">wing-left</strong>
+          <span id="selected-wing-role">port / cryo array</span>
+        </div>
+
+        <form id="transform-form" novalidate>
+          <fieldset class="field-group">
+            <legend>Position <span>metres</span></legend>
+            <div class="vector-grid">
+              <label class="number-field" for="position-x">
+                <span>X</span>
+                <input id="position-x" name="position-x" type="number" inputmode="decimal" step="0.01" value="0" />
+              </label>
+              <label class="number-field" for="position-y">
+                <span>Y</span>
+                <input id="position-y" name="position-y" type="number" inputmode="decimal" step="0.01" value="0" />
+              </label>
+              <label class="number-field" for="position-z">
+                <span>Z</span>
+                <input id="position-z" name="position-z" type="number" inputmode="decimal" step="0.01" value="0" />
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset class="field-group">
+            <legend>Rotation <span>degrees</span></legend>
+            <div class="vector-grid">
+              <label class="number-field" for="rotation-x">
+                <span>X</span>
+                <input id="rotation-x" name="rotation-x" type="number" inputmode="decimal" step="0.1" value="0" />
+              </label>
+              <label class="number-field" for="rotation-y">
+                <span>Y</span>
+                <input id="rotation-y" name="rotation-y" type="number" inputmode="decimal" step="0.1" value="0" />
+              </label>
+              <label class="number-field" for="rotation-z">
+                <span>Z</span>
+                <input id="rotation-z" name="rotation-z" type="number" inputmode="decimal" step="0.1" value="0" />
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset class="field-group field-group-scale">
+            <legend>Uniform scale <span>ratio</span></legend>
+            <label class="number-field scale-field" for="uniform-scale">
+              <span>Scale</span>
+              <input id="uniform-scale" name="uniform-scale" type="number" inputmode="decimal" step="0.01" value="1" />
+            </label>
+          </fieldset>
+
+          <div class="apply-row">
+            <button id="apply-transform" class="button button-primary" type="submit">
+              <span>Apply Transform</span>
+              <kbd>Enter</kbd>
+            </button>
+          </div>
+        </form>
+
+        <p id="form-error" class="form-error" role="alert" aria-live="assertive" hidden></p>
+      </aside>
+
+      <div class="viewport-hud" aria-hidden="true">
+        <span class="hud-corner hud-corner-tl"></span>
+        <span class="hud-corner hud-corner-tr"></span>
+        <span class="hud-corner hud-corner-bl"></span>
+        <span class="hud-corner hud-corner-br"></span>
+        <p>ORBITAL ASSEMBLY VIEW</p>
+        <strong>AZ / EL STAGE</strong>
+        <span>Drag to orbit · Wheel to zoom</span>
+      </div>
+
+      <section class="timeline-panel" aria-labelledby="timeline-heading">
+        <div class="timeline-head">
+          <div class="time-readout">
+            <p id="timeline-heading" class="kicker">Deployment timeline</p>
+            <div>
+              <strong id="current-time">00:00.00</strong>
+              <span>/ <span id="duration-time">00:12.00</span></span>
+            </div>
+          </div>
+
+          <div class="transport" role="group" aria-label="Timeline transport controls">
+            <button id="play-pause" class="button transport-button" type="button" aria-pressed="false" title="Play or pause (Space)">
+              <span id="play-icon" class="transport-icon" aria-hidden="true">▶</span>
+              <span id="play-label">Play</span>
+            </button>
+            <button id="restart" class="button transport-button" type="button" title="Restart from the start time (R)">
+              <span class="transport-icon" aria-hidden="true">↺</span>
+              <span>Restart</span>
+            </button>
+            <button id="export-json" class="button transport-button" type="button" title="Download timeline keyframes as JSON">
+              <span class="transport-icon" aria-hidden="true">↓</span>
+              <span>Export JSON</span>
+            </button>
+            <button id="import-json" class="button transport-button" type="button" title="Import timeline keyframes from JSON">
+              <span class="transport-icon" aria-hidden="true">↑</span>
+              <span>Import JSON</span>
+            </button>
+            <input id="import-file" type="file" accept="application/json,.json" hidden />
+          </div>
+        </div>
+
+        <div class="timeline-track-wrap">
+          <div class="track-legend" aria-hidden="true">
+            <span>STOW</span>
+            <span>DEPLOY</span>
+          </div>
+          <div id="range-shell" class="range-shell">
+            <div class="track-base" aria-hidden="true"></div>
+            <div id="timeline-fill" class="timeline-fill" aria-hidden="true"></div>
+            <div id="key-markers" class="key-markers" aria-hidden="true"></div>
+            <div id="timeline-cursor" class="timeline-cursor" aria-hidden="true">
+              <span></span>
+            </div>
+            <input
+              id="timeline"
+              type="range"
+              min="0"
+              max="12"
+              step="0.01"
+              value="0"
+              aria-label="Deployment timeline scrubber"
+              aria-valuetext="0.00 seconds"
+            />
+          </div>
+          <div id="timeline-ticks" class="timeline-ticks" aria-hidden="true"></div>
+        </div>
+
+        <div class="timeline-foot">
+          <span>Component-wise linear interpolation · edits are saved at the current time</span>
+          <div class="key-legend" aria-label="Keyframe color legend">
+            <span><i class="legend-dot legend-left"></i>wing-left</span>
+            <span><i class="legend-dot legend-right"></i>wing-right</span>
+          </div>
+        </div>
+      </section>
+
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    </main>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

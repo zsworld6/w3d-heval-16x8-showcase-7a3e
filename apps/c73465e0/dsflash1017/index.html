@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f7f4ef" />
+    <meta name="description" content="Vibe Draw — sketch rough ideas and turn them into an editable offline 3D world." />
+    <title>Vibe Draw — Sketch to 3D World</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+    <script type="module" src="./src/app.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="Vibe Draw home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40" role="img">
+              <defs>
+                <linearGradient id="brandGradient" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#1769ff" />
+                  <stop offset="0.54" stop-color="#7b61ff" />
+                  <stop offset="1" stop-color="#ff6f91" />
+                </linearGradient>
+              </defs>
+              <path d="M20 3.5 34.7 12v16L20 36.5 5.3 28V12Z" fill="none" stroke="url(#brandGradient)" stroke-width="3.4" stroke-linejoin="round" />
+              <path d="m13 16 7 10 7-10" fill="none" stroke="url(#brandGradient)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <span class="brand-copy">
+            <strong>Vibe Draw</strong>
+            <small>sketch → world</small>
+          </span>
+        </a>
+
+        <nav class="view-tabs" role="tablist" aria-label="Workspace view">
+          <button class="view-tab is-active" id="tab-2d" type="button" role="tab" aria-selected="true" aria-controls="view-2d" tabindex="0">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 14.5 4.5l5 8.5-9.5 6Z" /><path d="m5 19 10.5-4.5" /></svg>
+            2D Canvas
+          </button>
+          <button class="view-tab" id="tab-3d" type="button" role="tab" aria-selected="false" aria-controls="view-3d" tabindex="-1">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4.6v8.8L12 21l-8-4.6V7.6Z" /><path d="m4 7.6 8 4.7 8-4.7M12 12.3V21" /></svg>
+            3D World
+          </button>
+        </nav>
+
+        <div class="local-badge" title="No backend or network connection is required">
+          <span class="local-dot" aria-hidden="true"></span>
+          <span>Local workspace</span>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="workspace-view is-active" id="view-2d" role="tabpanel" aria-labelledby="tab-2d">
+          <div class="sketch-canvas-wrap">
+            <canvas id="sketch-canvas" aria-label="2D drawing canvas. Draw a sketch, then make it 3D."></canvas>
+          </div>
+
+          <div class="canvas-welcome" id="canvas-welcome">
+            <span class="eyebrow"><span class="eyebrow-line"></span>Offline sketchpad</span>
+            <h1>Draw rough ideas.<br /><em>Make them real.</em></h1>
+            <p>Sketch a shape, a character, or a tiny world. Then turn it into editable 3D geometry without a server in sight.</p>
+            <div class="welcome-steps" aria-hidden="true">
+              <span>1&nbsp; Sketch</span><i></i><span>2&nbsp; Make 3D</span><i></i><span>3&nbsp; Save World</span>
+            </div>
+          </div>
+
+          <aside class="sketch-toolbar" aria-label="Drawing tools">
+            <button class="icon-button" type="button" data-tool="select" aria-label="Select tool" title="Select (V)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 3 13.5 8.6-6.2 1.3-3.4 5.8Z" /></svg>
+            </button>
+            <button class="icon-button is-active" type="button" data-tool="pen" aria-label="Pen tool" title="Pen (P)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15.7 4.4 3.9 3.9L9 18.9l-5 1.1 1.1-5Z" /><path d="m13.5 6.6 3.9 3.9" /></svg>
+            </button>
+            <button class="icon-button" type="button" data-tool="rect" aria-label="Rectangle tool" title="Rectangle (R)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="1.5" /></svg>
+            </button>
+            <button class="icon-button" type="button" data-tool="ellipse" aria-label="Ellipse tool" title="Ellipse (O)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="8" ry="6.5" /></svg>
+            </button>
+            <button class="icon-button" type="button" data-tool="eraser" aria-label="Eraser tool" title="Eraser (E)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4.8 12.1 7.3-7.3a2 2 0 0 1 2.8 0l3.9 3.9a2 2 0 0 1 0 2.8l-5.1 5.1H8.5Z" /><path d="m10 19.5 9 .1" /></svg>
+            </button>
+            <span class="tool-divider" aria-hidden="true"></span>
+            <button class="icon-button" id="undo-sketch" type="button" aria-label="Undo" title="Undo (Ctrl+Z)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7H4v-4" /><path d="M4 7a8 8 0 1 1-.5 8.5" /></svg>
+            </button>
+          </aside>
+
+          <div class="sketch-actions" aria-label="Sketch actions">
+            <button class="soft-action" id="improve-drawing" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.5 4.8L18 9.2l-4.5 1.5L12 15.5l-1.5-4.8L6 9.2l4.5-1.4Z" /><path d="m18.4 14.5.8 2.3 2.3.8-2.3.8-.8 2.3-.8-2.3-2.3-.8 2.3-.8Z" /></svg>
+              Improve
+            </button>
+            <button class="soft-action" id="auto-draw" type="button" aria-pressed="false">
+              <span class="auto-dot" aria-hidden="true"></span>
+              Auto Draw
+            </button>
+            <button class="primary-action" id="make-3d" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4.6v8.8L12 21l-8-4.6V7.6Z" /><path d="m4 7.6 8 4.7 8-4.7M12 12.3V21" /></svg>
+              Make 3D
+            </button>
+          </div>
+
+          <div class="paint-strip" aria-label="Pen settings">
+            <div class="color-swatches" role="group" aria-label="Ink color">
+              <button class="swatch is-active" type="button" data-color="#182431" style="--swatch:#182431" aria-label="Ink black"></button>
+              <button class="swatch" type="button" data-color="#1769ff" style="--swatch:#1769ff" aria-label="Blue ink"></button>
+              <button class="swatch" type="button" data-color="#ff6b57" style="--swatch:#ff6b57" aria-label="Coral ink"></button>
+              <button class="swatch" type="button" data-color="#13aa8a" style="--swatch:#13aa8a" aria-label="Mint ink"></button>
+              <button class="swatch" type="button" data-color="#a96cff" style="--swatch:#a96cff" aria-label="Violet ink"></button>
+              <button class="swatch" type="button" data-color="#f2b632" style="--swatch:#f2b632" aria-label="Gold ink"></button>
+            </div>
+            <span class="paint-divider" aria-hidden="true"></span>
+            <label class="size-control" for="brush-size">
+              <span>Brush</span>
+              <input id="brush-size" type="range" min="2" max="18" value="5" />
+            </label>
+          </div>
+
+          <div class="toast" id="sketch-toast" aria-live="polite" aria-atomic="true"></div>
+        </section>
+
+        <section class="workspace-view" id="view-3d" role="tabpanel" aria-labelledby="tab-3d">
+          <div class="world-canvas-host" id="world-canvas-host"></div>
+
+          <aside class="world-panel persistence-panel" aria-labelledby="persistence-title">
+            <div class="panel-heading">
+              <div>
+                <span class="panel-kicker">Offline snapshot</span>
+                <h2 id="persistence-title">World storage</h2>
+              </div>
+              <span class="local-chip"><span aria-hidden="true"></span>localStorage</span>
+            </div>
+            <div class="persistence-actions">
+              <button class="world-button save-button" id="btn-save-world" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h12l2 2v14H5Z" /><path d="M8 4v6h8V4M8 20v-6h8v6" /></svg>
+                Save World
+              </button>
+              <button class="world-button" id="btn-load-world" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7l-2-2H6a2 2 0 0 0-2 1Z" /><path d="m12 11 3 3-3 3M8 14h7" /></svg>
+                Load World
+              </button>
+              <button class="world-button danger-button" id="btn-clear-world" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13M10 10v7M14 10v7" /></svg>
+                Clear Saved World
+              </button>
+            </div>
+            <div class="world-status" id="world-status" role="status" aria-live="polite" aria-atomic="true">Preparing your local world…</div>
+          </aside>
+
+          <aside class="world-panel add-panel" aria-label="Add objects">
+            <div class="add-panel-title">Build</div>
+            <div class="add-grid">
+              <button type="button" data-add-primitive="cube" title="Add cube"><span class="primitive-icon cube-icon"></span>Cube</button>
+              <button type="button" data-add-primitive="sphere" title="Add sphere"><span class="primitive-icon sphere-icon"></span>Sphere</button>
+              <button type="button" data-add-primitive="cylinder" title="Add cylinder"><span class="primitive-icon cylinder-icon"></span>Cylinder</button>
+              <button type="button" data-add-primitive="torus" title="Add torus"><span class="primitive-icon torus-icon"></span>Torus</button>
+              <button type="button" data-add-primitive="icosahedron" title="Add crystal"><span class="primitive-icon crystal-icon"></span>Crystal</button>
+              <button type="button" data-add-group title="Add grouped sculpture"><span class="primitive-icon group-icon"></span>Group</button>
+            </div>
+          </aside>
+
+          <div class="transform-toolbar" aria-label="Transform tools">
+            <button type="button" class="transform-button is-active" data-transform-mode="translate" title="Move (W)">Move</button>
+            <button type="button" class="transform-button" data-transform-mode="rotate" title="Rotate (E)">Rotate</button>
+            <button type="button" class="transform-button" data-transform-mode="scale" title="Scale (R)">Scale</button>
+            <span class="tool-divider" aria-hidden="true"></span>
+            <button type="button" class="transform-button delete-button" id="delete-selected" title="Delete selected object">Delete</button>
+          </div>
+
+          <button class="export-button" id="export-scene" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 11l4 4 4-4" /><path d="M5 17v3h14v-3" /></svg>
+            Export Scene
+            <span>glTF</span>
+          </button>
+
+          <div class="world-help">
+            <span><b>Drag</b> orbit</span>
+            <span><b>Click</b> select</span>
+            <span><b>Wheel</b> zoom</span>
+          </div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

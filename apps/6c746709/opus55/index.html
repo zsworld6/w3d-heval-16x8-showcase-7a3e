@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seabed Survey</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "../../../vendor/three/build/three.module.js",
+  "three/addons/": "../../../vendor/three/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="viewport" aria-label="3D seabed view"></div>
+<aside id="panel">
+  <h1>Seabed Survey</h1>
+  <form id="controls" novalidate>
+    <label>Amplitude <span class="range">0.1 – 6</span>
+      <input id="amplitude" name="amplitude" type="text" inputmode="decimal" value="2.5"></label>
+    <label>Wavelength <span class="range">2 – 40</span>
+      <input id="wavelength" name="wavelength" type="text" inputmode="decimal" value="12"></label>
+    <label>Phase (°) <span class="range">-360 – 360</span>
+      <input id="phase" name="phase" type="text" inputmode="decimal" value="0"></label>
+    <label>Grid resolution <span class="range">8 – 256, integer</span>
+      <input id="resolution" name="resolution" type="text" inputmode="numeric" value="96"></label>
+    <div class="buttons">
+      <button id="rebuild" type="submit">Rebuild</button>
+      <button id="reset" type="button">Reset</button>
+    </div>
+  </form>
+  <p id="message" role="status" aria-live="polite"></p>
+  <div id="probe" aria-live="polite">
+    <strong>Probe</strong>
+    <div id="probe-readout">Click the seabed to probe a vertex.</div>
+  </div>
+  <p id="stats"></p>
+</aside>
+<script type="module" src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080b0f">
+  <title>Array Deployment Choreographer</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../../../vendor/three/build/three.module.js",
+        "three/addons/": "../../../vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <div class="brand-copy">
+          <p class="eyebrow">Mission Design Studio / 04</p>
+          <h1>Array Deployment Choreographer</h1>
+        </div>
+      </div>
+      <div class="status-cluster" aria-label="Session status">
+        <div class="status-item">
+          <span class="status-label">Sequence</span>
+          <span class="status-value" id="status-sequence">Nominal</span>
+        </div>
+        <div class="status-item">
+          <span class="status-label">Flight clock</span>
+          <span class="status-value mono" id="flight-clock">00.00 s</span>
+        </div>
+        <div class="live-badge" id="live-badge"><span class="pulse-dot"></span><span id="live-text">Ready</span></div>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="stage-panel" aria-label="3D scene viewport">
+        <div class="stage-head">
+          <div class="stage-title">
+            <span class="stage-index">01</span>
+            <div>
+              <p class="eyebrow">Assembly review</p>
+              <h2>Solar array deployment</h2>
+            </div>
+          </div>
+          <div class="stage-tools">
+            <span class="axis-key"><i class="axis-dot x"></i>X <i class="axis-dot y"></i>Y <i class="axis-dot z"></i>Z</span>
+            <button class="icon-button" id="focus-view" type="button" aria-label="Focus assembly" title="Focus assembly">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="viewport-wrap" id="viewport-wrap">
+          <div id="viewport" class="viewport" role="img" aria-label="Two solar wings mounted on a satellite bus above a cylindrical pedestal"></div>
+          <div class="viewport-hud hud-left" aria-hidden="true">
+            <span class="hud-label">VIEW</span>
+            <span class="hud-value">PERSPECTIVE</span>
+            <span class="hud-rule"></span>
+            <span class="hud-label">ORBIT / ZOOM / PAN</span>
+          </div>
+          <div class="viewport-hud hud-right" aria-hidden="true">
+            <span class="hud-label">ARRAY SPAN</span>
+            <span class="hud-value mono" id="array-span">0.0 m</span>
+          </div>
+          <div class="orientation-gizmo" aria-hidden="true">
+            <div class="gizmo-ring"></div>
+            <span class="axis-label x">X</span>
+            <span class="axis-label y">Y</span>
+            <span class="axis-label z">Z</span>
+            <span class="gizmo-core"></span>
+          </div>
+          <div class="stage-caption">
+            <span class="caption-line"></span>
+            <span>BUS-7 &middot; DUAL WING CONFIG</span>
+          </div>
+          <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+        </div>
+      </section>
+
+      <aside class="inspector" aria-label="Wing transform inspector">
+        <div class="inspector-head">
+          <div>
+            <p class="eyebrow">Transform inspector</p>
+            <h2>Edit wing pose</h2>
+          </div>
+          <span class="inspector-badge">LIVE</span>
+        </div>
+
+        <fieldset class="wing-picker">
+          <legend>Selected array</legend>
+          <div class="segmented" role="radiogroup" aria-label="Selected wing">
+            <label class="segment">
+              <input type="radio" name="wing" value="wing-left" checked>
+              <span><i class="wing-glyph left"></i>Wing <b>Left</b></span>
+            </label>
+            <label class="segment">
+              <input type="radio" name="wing" value="wing-right">
+              <span><i class="wing-glyph right"></i>Wing <b>Right</b></span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="selected-summary" id="selected-summary">
+          <div class="selected-icon" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div>
+            <p class="summary-label">Editing target</p>
+            <p class="summary-value" id="selected-name">wing-left</p>
+          </div>
+          <span class="material-chip" id="selected-material">Amber</span>
+        </div>
+
+        <form id="transform-form" novalidate>
+          <div class="field-group">
+            <div class="field-group-head">
+              <span>Position</span>
+              <span class="unit">metres</span>
+            </div>
+            <div class="triple-field">
+              <label class="field"><span>X</span><input id="pos-x" name="pos-x" type="text" inputmode="decimal" autocomplete="off" aria-label="Position X in metres"></label>
+              <label class="field"><span>Y</span><input id="pos-y" name="pos-y" type="text" inputmode="decimal" autocomplete="off" aria-label="Position Y in metres"></label>
+              <label class="field"><span>Z</span><input id="pos-z" name="pos-z" type="text" inputmode="decimal" autocomplete="off" aria-label="Position Z in metres"></label>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-group-head">
+              <span>Rotation</span>
+              <span class="unit">degrees / XYZ</span>
+            </div>
+            <div class="triple-field">
+              <label class="field"><span>X</span><input id="rot-x" name="rot-x" type="text" inputmode="decimal" autocomplete="off" aria-label="Rotation X in degrees"></label>
+              <label class="field"><span>Y</span><input id="rot-y" name="rot-y" type="text" inputmode="decimal" autocomplete="off" aria-label="Rotation Y in degrees"></label>
+              <label class="field"><span>Z</span><input id="rot-z" name="rot-z" type="text" inputmode="decimal" autocomplete="off" aria-label="Rotation Z in degrees"></label>
+            </div>
+          </div>
+
+          <div class="field-group scale-group">
+            <label class="field" for="scale">
+              <span>Uniform scale</span>
+              <span class="scale-wrap"><input id="scale" name="scale" type="text" inputmode="decimal" autocomplete="off" aria-label="Uniform scale"><b>&times;</b></span>
+            </label>
+            <output class="scale-readout" id="scale-readout">100%</output>
+            <div class="scale-ticks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+
+          <div class="transform-error" id="transform-error" role="alert" tabindex="-1"></div>
+
+          <button class="primary-button" id="apply-transform" type="submit">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4.5 4.5L19 7"/></svg>
+            Apply Transform
+            <span class="key-hint">7 fields</span>
+          </button>
+          <p class="apply-note">Writes a keyframe at <b id="apply-time">0.00 s</b></p>
+        </form>
+
+        <div class="inspector-divider"></div>
+
+        <section class="pose-presets" aria-label="Preset poses">
+          <div class="section-label"><span>Quick poses</span><span>ONE CLICK</span></div>
+          <div class="preset-row">
+            <button type="button" class="preset-button" data-preset="folded"><span class="preset-glyph folded-glyph"></span>Folded</button>
+            <button type="button" class="preset-button" data-preset="deployed"><span class="preset-glyph deployed-glyph"></span>Deployed</button>
+          </div>
+        </section>
+      </aside>
+
+      <section class="timeline-panel" aria-label="Deployment timeline">
+        <div class="timeline-top">
+          <div class="timeline-heading">
+            <span class="stage-index">02</span>
+            <div>
+              <p class="eyebrow">Deployment sequence</p>
+              <h2>Timeline</h2>
+            </div>
+          </div>
+          <div class="time-display" aria-live="off">
+            <span class="time-label">Current time</span>
+            <span class="time-value" id="timeline-time">00.00</span>
+            <span class="time-unit">s</span>
+          </div>
+          <div class="timeline-actions">
+            <button class="play-button" id="play-toggle" type="button" aria-label="Play deployment" title="Play deployment (Space)">
+              <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>
+              <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM14 5h4v14h-4z"/></svg>
+              <span id="play-label">Play</span>
+            </button>
+            <button class="play-button" id="restart" type="button" aria-label="Restart deployment" title="Restart deployment (R)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 2 6M4 4v6h6"/></svg>
+              <span>Restart</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="timeline-body">
+          <div class="ruler" id="timeline-ruler" aria-hidden="true"></div>
+          <div class="track" id="timeline-track">
+            <div class="track-fill" id="track-fill"></div>
+            <div class="playhead" id="playhead"></div>
+            <div class="track-center" aria-hidden="true"></div>
+            <div class="keyframe-layer" id="keyframe-layer"></div>
+            <input class="timeline-slider" id="timeline-slider" type="range" min="0" max="10" step="0.01" value="0" aria-label="Deployment timeline in seconds">
+          </div>
+          <div class="track-labels">
+            <span class="phase-label" style="left:0%">Stowed</span>
+            <span class="phase-label" style="left:33.333%">Release</span>
+            <span class="phase-label" style="left:66.666%">Extend</span>
+            <span class="phase-label end" style="left:100%">Lock</span>
+          </div>
+        </div>
+
+        <div class="timeline-footer">
+          <div class="keyframe-legend">
+            <span><i class="kf-dot left"></i>Left wing</span>
+            <span><i class="kf-dot right"></i>Right wing</span>
+          </div>
+          <div class="timeline-tools">
+            <button class="text-button" id="export-json" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+              Export JSON
+            </button>
+            <button class="text-button" id="import-json" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3M7 8l5-5 5 5M5 21h14"/></svg>
+              Import JSON
+            </button>
+            <span class="tool-separator" aria-hidden="true"></span>
+            <button class="text-button danger" id="reset-scene" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 2 6M4 4v6h6"/></svg>
+              Reset Scene
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p><span class="footer-dot"></span>Procedural geometry only</p>
+      <p>Drag to orbit &middot; scroll to zoom &middot; right-drag to pan</p>
+      <p class="mono">ADC-04 / REV A</p>
+    </footer>
+  </div>
+
+  <dialog id="import-dialog" aria-labelledby="import-title">
+    <form method="dialog" id="import-form">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow">Sequence input</p>
+          <h2 id="import-title">Import deployment JSON</h2>
+        </div>
+        <button class="dialog-close" value="cancel" aria-label="Close import dialog" type="submit">&times;</button>
+      </div>
+      <p class="dialog-copy">Paste a sequence exported from this choreographer. The current sequence stays untouched until the file validates.</p>
+      <label class="dialog-field">
+        <span>Sequence JSON</span>
+        <textarea id="import-json-input" spellcheck="false" placeholder='{"format":"array-deployment","version":1,"duration":10,"time":0,"selection":"wing-left","keyframes":{...}}'></textarea>
+      </label>
+      <div class="dialog-error" id="import-error" role="alert"></div>
+      <div class="dialog-actions">
+        <button class="secondary-button" value="cancel" type="submit">Cancel</button>
+        <button class="secondary-button" type="button" id="load-file">Load file…</button>
+        <button class="primary-button compact" value="default" type="button" id="confirm-import">Validate &amp; import</button>
+      </div>
+    </form>
+  </dialog>
+
+  <input type="file" id="import-file" accept="application/json,.json" hidden>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

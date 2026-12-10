@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ribbon Field Inspector</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "../../../vendor/three/build/three.module.js",
+  "three/addons/": "../../../vendor/three/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="viewport" aria-label="3D ribbon field"></div>
+<header id="title"><h1>Ribbon Field Inspector</h1><span id="modeBadge" class="badge">Orbit</span></header>
+<aside id="panel">
+  <section class="info">
+    <div class="row"><span class="lbl">Selected</span><span id="selId" class="val">—</span></div>
+    <div class="row"><span class="lbl">Length</span><span id="selLen" class="val">—</span></div>
+    <div class="row"><span class="lbl">Color</span><span id="selColor" class="val">—</span></div>
+    <div class="row"><span class="lbl">Hover</span><span id="hoverId" class="val dim">—</span></div>
+  </section>
+  <section class="idbox">
+    <label for="idInput">Ribbon ID <span id="idRange" class="dim"></span></label>
+    <input id="idInput" type="text" inputmode="numeric" autocomplete="off" placeholder="Enter ID + Enter">
+    <div id="idError" class="error" role="alert" hidden></div>
+  </section>
+  <section>
+    <div class="lbl">Recolor selected</div>
+    <div id="palette" class="palette"></div>
+    <button id="clearColors" class="wide">Clear all colors</button>
+  </section>
+  <section class="actions">
+    <button id="inspectBtn" aria-pressed="false" disabled>Inspect Mode <kbd>I</kbd></button>
+    <button id="resetCam">Reset Camera</button>
+  </section>
+</aside>
+<script type="module" src="main.js"></script>
+</body>
+</html>

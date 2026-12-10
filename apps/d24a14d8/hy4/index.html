@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#060b16" />
+    <title>Isosurface Laboratory — Marching Cubes</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="app">
+      <div id="scene" aria-hidden="true"></div>
+      <div class="atmosphere" aria-hidden="true"></div>
+
+      <header class="masthead">
+        <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div class="brand-copy">
+          <p class="eyebrow">Three.js / Computational Geometry</p>
+          <h1>Isosurface<br /><em>Laboratory</em></h1>
+          <p class="subtitle">Dynamic implicit metaballs · Marching cubes</p>
+        </div>
+      </header>
+
+      <div class="viewport-badge" aria-hidden="true">
+        <span class="pulse"></span>
+        <span>Bounded scalar field</span>
+        <strong>30³</strong>
+      </div>
+
+      <aside class="panel" aria-label="Simulation controls">
+        <div class="panel-head">
+          <div>
+            <p class="panel-kicker">Experiment 01</p>
+            <h2>Field Console</h2>
+          </div>
+          <span id="run-state" class="run-state">Running</span>
+        </div>
+
+        <div class="stats">
+          <div class="stat">
+            <span class="stat-label">Triangles</span>
+            <output id="triangle-count" data-metric="triangles" aria-live="off">0</output>
+            <span class="stat-unit">extracted / frame</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Simulation time</span>
+            <output id="simulation-time" data-metric="time" aria-live="off">0.00 s</output>
+            <span class="stat-unit">12.00 s loop</span>
+          </div>
+        </div>
+
+        <section class="control-section">
+          <div class="section-title"><span>Playback</span><span class="hairline"></span></div>
+          <div class="button-row">
+            <button id="playPause" class="button primary" type="button" aria-label="Play/Pause, currently running" aria-pressed="true" data-action="toggle-play">
+              <span id="play-icon" class="button-icon" aria-hidden="true">❚❚</span>
+              <span id="play-label">Pause</span>
+            </button>
+            <button id="step" class="button" type="button" aria-label="Step forward one simulation step">
+              <span class="button-icon" aria-hidden="true">↦</span>
+              Step
+            </button>
+            <button id="reset" class="button icon-only" type="button" aria-label="Reset simulation and camera" title="Reset">
+              <span aria-hidden="true">↺</span>
+              <span class="sr-only">Reset</span>
+            </button>
+          </div>
+
+          <div class="field-row compact">
+            <label for="speed">Speed</label>
+            <div class="select-wrap">
+              <select id="speed" aria-label="Speed">
+                <option value="0.25">0.25×</option>
+                <option value="0.5">0.5×</option>
+                <option value="1" selected>1×</option>
+                <option value="2">2×</option>
+                <option value="4">4×</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <section class="control-section">
+          <div class="section-title"><span>Timeline</span><span class="hairline"></span></div>
+          <div class="field-row">
+            <label for="timeline">Timeline <span class="loop-tag">wraps</span></label>
+            <output id="timeline-readout" class="field-value">0.00 s</output>
+          </div>
+          <input id="timeline" class="range" type="range" min="0" max="1000" step="1" value="0" aria-label="Timeline" />
+          <div class="range-labels"><span>0 s</span><span>6 s</span><span>12 s ↻</span></div>
+        </section>
+
+        <section class="control-section">
+          <div class="section-title"><span>Isosurface</span><span class="hairline"></span></div>
+          <div class="field-row">
+            <label for="isolevel">Isolevel</label>
+            <span class="range-hint">0.35 – 2.40</span>
+          </div>
+          <div class="input-line">
+            <input id="isolevel" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="1.00" aria-describedby="iso-feedback" data-min="0.35" data-max="2.40" />
+            <span class="input-suffix">density</span>
+          </div>
+          <p id="iso-feedback" class="feedback" role="status" aria-live="polite">Lower values expand and merge the field.</p>
+        </section>
+
+        <footer class="panel-foot">
+          <span class="foot-dot"></span>
+          <span>Linear edge interpolation</span>
+          <span class="foot-separator">/</span>
+          <span>Double-sided lighting</span>
+        </footer>
+      </aside>
+
+      <div class="corner-note" aria-hidden="true">Drag to orbit · Scroll to zoom</div>
+    </div>
+
+    <noscript>This laboratory requires JavaScript and WebGL.</noscript>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

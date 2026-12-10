@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#071a20" />
+    <title>Network Flow Operator</title>
+    <link rel="icon" href="./favicon.ico" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="app">
+      <div id="canvas-frame" aria-label="Interactive 3D machine-room network view"></div>
+
+      <header class="hud-header">
+        <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div>
+          <p class="eyebrow">NETWORK OPERATIONS / LIVE MODEL</p>
+          <h1>Machine Room <em>Flow</em></h1>
+        </div>
+        <div class="header-status">
+          <span class="status-dot"></span>
+          <span id="data-status">Loading data</span>
+        </div>
+      </header>
+
+      <section class="metrics-panel" aria-label="Network summary">
+        <div class="metric">
+          <span class="metric-label">ACTIVE ZONES</span>
+          <strong>02</strong>
+        </div>
+        <div class="metric">
+          <span class="metric-label">FLOW TUBES</span>
+          <strong id="metric-tubes">07</strong>
+        </div>
+        <div class="metric">
+          <span class="metric-label">ELAPSED</span>
+          <strong id="metric-time">00:00.00</strong>
+        </div>
+        <div class="metric">
+          <span class="metric-label">PACKETS / S</span>
+          <strong id="metric-rate">—</strong>
+        </div>
+      </section>
+
+      <section class="transport-panel" aria-label="Playback controls">
+        <div class="panel-heading">
+          <span>FLOW PLAYER</span>
+          <span id="play-state" class="state-chip">READY</span>
+        </div>
+        <div class="transport-row">
+          <button id="play-button" class="primary-button" type="button" aria-label="Play flow">
+            <svg class="icon-play" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4.2 16 10 6 15.8Z" /></svg>
+            <svg class="icon-pause" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 4h4v12H5zm6 0h4v12h-4z" /></svg>
+            <span>Play</span>
+          </button>
+          <button id="step-button" class="icon-button" type="button" aria-label="Step one frame">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4.5 12 10l-8 5.5Zm9 0h2v11h-2z" /></svg>
+            <span>Step</span>
+          </button>
+          <button id="reset-button" class="icon-button" type="button" aria-label="Reset flow">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 8a6 6 0 1 1 1.2 4.4M4 4v4h4" /></svg>
+            <span>Reset</span>
+          </button>
+        </div>
+        <div class="control-grid">
+          <label class="field direction-field">
+            <span>Direction</span>
+            <div class="segmented" role="group" aria-label="Flow direction">
+              <button id="forward-button" class="selected" type="button" aria-pressed="true">Forward</button>
+              <button id="reverse-button" type="button" aria-pressed="false">Reverse</button>
+            </div>
+          </label>
+          <label class="field speed-field">
+            <span>Speed <output id="speed-value">1.0×</output></span>
+            <input id="speed-input" type="range" min="0.25" max="3" step="0.25" value="1" />
+          </label>
+        </div>
+        <div class="transport-footer">
+          <button id="reload-button" class="text-button" type="button">Reload data</button>
+          <span id="data-note">Local flow profile</span>
+        </div>
+      </section>
+
+      <aside class="legend-panel" aria-label="Zone legend">
+        <div class="legend-title"><span>ZONE INDEX</span><span>STATUS</span></div>
+        <div class="legend-row"><i class="zone-swatch dedicated"></i><span>专线网络接入区</span><b>DEDICATED</b></div>
+        <div class="legend-row"><i class="zone-swatch mobile"></i><span>移动网络接入区</span><b>MOBILE</b></div>
+        <div class="legend-rule"></div>
+        <div class="legend-row muted"><i class="flow-line"></i><span>Texture flow</span><b id="direction-label">FWD</b></div>
+      </aside>
+
+      <div id="zone-label-1" class="panel zone-panel" aria-hidden="true">
+        <div class="zone-heading">专线网络接入区</div>
+        <div class="zone-body">
+          <p>区域机器总数：100</p>
+          <p>高风险漏洞机器总数：10</p>
+          <p>高风险漏洞机器占比：10%</p>
+        </div>
+      </div>
+      <div id="zone-label-2" class="panel zone-panel" aria-hidden="true">
+        <div class="zone-heading">移动网络接入区</div>
+        <div class="zone-body">
+          <p>区域机器总数：59</p>
+          <p>低风险漏洞机器总数：5</p>
+          <p>低风险漏洞机器占比：8%</p>
+        </div>
+      </div>
+
+      <div id="message-region" class="message-region" role="status" aria-live="polite"></div>
+
+      <div class="orbit-hint"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3a7 7 0 1 0 7 7M17 3v4h-4" /></svg>Drag to orbit · scroll to zoom</div>
+
+      <div id="loading-screen" class="loading-screen">
+        <div class="loader-mark"><span></span><span></span><span></span></div>
+        <p>Building network scene</p>
+      </div>
+    </div>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

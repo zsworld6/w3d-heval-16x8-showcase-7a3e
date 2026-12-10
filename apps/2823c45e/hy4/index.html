@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101a20">
+    <title>机房网络流量 · Network Flow Player</title>
+    <link rel="icon" href="./public/favicon.ico">
+    <link rel="stylesheet" href="./styles.css">
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <div id="canvas-frame" aria-label="Machine room 3D scene"></div>
+
+    <div id="loading" class="loading">正在初始化机房场景 · Initializing scene…</div>
+
+    <main id="hud" class="hud">
+      <header class="hud-header">
+        <div class="brand">
+          <span class="brand-icon" aria-hidden="true"></span>
+          <div>
+            <h1>机房网络流量</h1>
+            <p>MACHINE ROOM · NETWORK FLOW PLAYER</p>
+          </div>
+        </div>
+        <span id="mode-readout" class="mode-badge" data-mode="paused">PAUSED</span>
+      </header>
+
+      <section class="control-block" aria-label="Playback controls">
+        <div class="button-row">
+          <button id="play-toggle" class="btn btn-primary" type="button" data-control="play-pause" data-action="play-pause" aria-pressed="false" aria-label="Play / Pause">▶&nbsp; Play</button>
+          <button id="step" class="btn" type="button" data-control="step" data-action="step">Step</button>
+          <button id="reset" class="btn" type="button" data-control="reset" data-action="reset">Reset</button>
+          <button id="reload-data" class="btn btn-wide" type="button" data-control="reload" data-action="reload-data">Reload Data</button>
+        </div>
+        <div class="slider-row">
+          <label for="direction">Direction</label>
+          <select id="direction" data-control="direction" aria-label="Direction">
+            <option value="forward">Forward</option>
+            <option value="reverse">Reverse</option>
+          </select>
+          <label for="speed">Speed</label>
+          <input id="speed" type="range" min="0.25" max="3" step="0.25" value="1" data-control="speed" aria-label="Speed">
+          <output id="speed-value" for="speed">1.00×</output>
+        </div>
+      </section>
+
+      <section class="readouts" aria-label="Playback state">
+        <div class="readout"><span>Elapsed</span><strong id="elapsed">0.00 s</strong></div>
+        <div class="readout"><span>Frame</span><strong id="frame-count">0</strong></div>
+        <div class="readout"><span>Direction</span><strong id="direction-readout">Forward</strong></div>
+        <div class="readout"><span>Tubes</span><strong id="tube-count">7</strong></div>
+      </section>
+
+      <section class="rate-panel" aria-label="Tube flow rates">
+        <div class="rate-title">
+          <h2>Tube flow rates</h2>
+          <span>offset units / second</span>
+        </div>
+        <div class="rate-head"><span>Link</span><span>Rate</span><span>Init</span><span>Offset</span></div>
+        <div id="rate-list" class="rate-list"></div>
+      </section>
+
+      <footer class="hud-footer">
+        <p id="status" class="status" data-kind="info" role="status">Loading flow-rates.json…</p>
+        <p class="hint">Drag to orbit · Scroll to zoom · Data: <code>public/data/flow-rates.json</code></p>
+      </footer>
+    </main>
+  </body>
+</html>

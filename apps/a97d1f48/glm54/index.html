@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Ribbon Field Inspector</title>
+  <meta name="description" content="A self-contained Three.js inspector for a deterministic field of procedural 3D polyline ribbons." />
+  <meta name="theme-color" content="#05070b" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23070b12'/%3E%3Cpath d='M6 20c6-10 14 4 20-6' stroke='%236fd3ff' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../../../vendor/three/build/three.module.js",
+        "three/addons/": "../../../vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="scene" tabindex="0" aria-label="Interactive 3D ribbon field. Drag to orbit, scroll to zoom, and click a ribbon to inspect it."></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <header class="brand">
+    <svg class="brand-mark" viewBox="0 0 44 44" aria-hidden="true">
+      <defs>
+        <linearGradient id="brand-gradient" x1="4" y1="4" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#6fd3ff" />
+          <stop offset="0.55" stop-color="#b692ff" />
+          <stop offset="1" stop-color="#ffb43a" />
+        </linearGradient>
+      </defs>
+      <rect x="1" y="1" width="42" height="42" rx="12" fill="rgba(255,255,255,0.035)" stroke="rgba(255,255,255,0.09)" />
+      <path d="M8 28c7-13 12 7 19-5 2.5-4 4.5-6 8-7" fill="none" stroke="url(#brand-gradient)" stroke-width="2.4" stroke-linecap="round" />
+      <path d="M8 21c7-13 12 7 19-5 2.5-4 4.5-6 8-7" fill="none" stroke="url(#brand-gradient)" stroke-width="2.4" stroke-linecap="round" opacity="0.45" />
+      <path d="M8 35c7-13 12 7 19-5 2.5-4 4.5-6 8-7" fill="none" stroke="url(#brand-gradient)" stroke-width="2.4" stroke-linecap="round" opacity="0.2" />
+    </svg>
+    <div class="brand-copy">
+      <h1>Ribbon Field <em>Inspector</em></h1>
+      <p>Procedural polyline study <span>·</span> 18 ribbons</p>
+    </div>
+  </header>
+
+  <button class="reset-btn" id="reset-camera" type="button" aria-label="Reset camera to the default oblique view">
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      <path d="M16.2 8.2A6.4 6.4 0 1 0 16 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+      <path d="M16.4 3.8v4.6h-4.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+    <span>Reset Camera</span>
+  </button>
+
+  <div class="inspect-badge" id="inspect-badge" hidden>
+    <span class="inspect-pulse" aria-hidden="true"></span>
+    <strong>Inspect Mode</strong>
+    <span>Side orthographic view</span>
+    <kbd>I</kbd>
+  </div>
+
+  <aside class="panel" id="panel" aria-label="Ribbon inspector">
+    <div class="panel-top" aria-live="polite">
+      <div class="eyebrow"><span class="eyebrow-dot"></span>Selection</div>
+
+      <div class="selection-card" id="selection-card" hidden>
+        <div class="selection-head">
+          <h2 id="sel-name">Ribbon 1</h2>
+          <span class="color-chip" id="sel-chip" aria-hidden="true"></span>
+        </div>
+        <div class="stats">
+          <div class="stat">
+            <span>ID</span>
+            <strong id="stat-id">1</strong>
+          </div>
+          <div class="stat">
+            <span>Polyline length</span>
+            <strong id="stat-length">0.00 u</strong>
+          </div>
+          <div class="stat">
+            <span>Color</span>
+            <strong class="color-stat"><i class="mini-dot" id="stat-dot" aria-hidden="true"></i><span id="stat-color">amber</span></strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="empty-state" id="empty-state">
+        <svg viewBox="0 0 48 32" aria-hidden="true">
+          <path d="M3 24c8-16 14 10 22-5 4-7 8-9 20-11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          <path d="M3 17c8-16 14 10 22-5 4-7 8-9 20-11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.35" />
+          <circle cx="41" cy="8" r="2.4" fill="currentColor" opacity="0.7" />
+        </svg>
+        <p>No ribbon selected</p>
+        <span>Click a ribbon or enter an ID</span>
+      </div>
+    </div>
+
+    <section class="section">
+      <div class="section-head">
+        <h3>Recolor</h3>
+        <span id="recolor-target">select a ribbon</span>
+      </div>
+      <div class="swatches" id="swatches">
+        <button class="swatch" type="button" data-color="amber" aria-label="Recolor amber" style="--swatch:#ffb43a" aria-pressed="false" disabled>
+          <span class="dot" aria-hidden="true"></span><span>amber</span>
+        </button>
+        <button class="swatch" type="button" data-color="coral" aria-label="Recolor coral" style="--swatch:#ff6f61" aria-pressed="false" disabled>
+          <span class="dot" aria-hidden="true"></span><span>coral</span>
+        </button>
+        <button class="swatch" type="button" data-color="sky" aria-label="Recolor sky" style="--swatch:#4cc9ff" aria-pressed="false" disabled>
+          <span class="dot" aria-hidden="true"></span><span>sky</span>
+        </button>
+        <button class="swatch" type="button" data-color="lilac" aria-label="Recolor lilac" style="--swatch:#b692ff" aria-pressed="false" disabled>
+          <span class="dot" aria-hidden="true"></span><span>lilac</span>
+        </button>
+        <button class="swatch" type="button" data-color="ice" aria-label="Recolor ice" style="--swatch:#cdeeff" aria-pressed="false" disabled>
+          <span class="dot" aria-hidden="true"></span><span>ice</span>
+        </button>
+        <button class="swatch" type="button" data-color="mint" aria-label="Recolor mint" style="--swatch:#4fe3b0" aria-pressed="false" disabled>
+          <span class="dot" aria-hidden="true"></span><span>mint</span>
+        </button>
+      </div>
+      <button class="text-btn" id="clear-colors" type="button" disabled>Clear all colors</button>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h3>Go to ID</h3>
+        <span>Press Enter</span>
+      </div>
+      <div class="id-field" id="id-field">
+        <input id="id-input" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="1–18" aria-describedby="id-error" aria-label="Ribbon ID" />
+        <span class="enter-key" aria-hidden="true">↵</span>
+      </div>
+      <p class="field-error" id="id-error" role="alert"></p>
+    </section>
+
+    <button class="inspect-btn" id="inspect-toggle" type="button" aria-pressed="false" disabled>
+      <span class="inspect-icon" aria-hidden="true">
+        <svg viewBox="0 0 20 20">
+          <path d="M7 3H4.5A1.5 1.5 0 0 0 3 4.5V7M13 3h2.5A1.5 1.5 0 0 1 17 4.5V7M7 17H4.5A1.5 1.5 0 0 1 3 15.5V13M13 17h2.5a1.5 1.5 0 0 0 1.5-1.5V13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          <circle cx="10" cy="10" r="2.6" fill="none" stroke="currentColor" stroke-width="1.5" />
+        </svg>
+      </span>
+      <span class="inspect-label">Inspect Mode</span>
+      <kbd>I</kbd>
+    </button>
+
+    <p class="panel-hint">Drag to orbit <span>·</span> Scroll to zoom</p>
+  </aside>
+
+  <div class="hud" id="hud" aria-hidden="true">Drag to orbit <span>·</span> Scroll to zoom <span>·</span> Click a ribbon</div>
+
+  <div class="tooltip" id="tooltip" hidden>
+    <span class="tooltip-dot" id="tooltip-dot" aria-hidden="true"></span>
+    <strong id="tooltip-name">Ribbon 1</strong>
+    <span id="tooltip-color">amber</span>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <div class="noscript">This inspector needs JavaScript and WebGL to render the ribbon field.</div>
+  </noscript>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

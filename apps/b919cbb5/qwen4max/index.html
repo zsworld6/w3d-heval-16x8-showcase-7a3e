@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#080d13" />
+    <meta
+      name="description"
+      content="A local Three.js workbench for editing and rehearsing satellite solar-wing deployment keyframes."
+    />
+    <title>Array Deployment Choreographer</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <svg class="svg-defs" aria-hidden="true" focusable="false">
+      <symbol id="i-play" viewBox="0 0 24 24">
+        <path d="M8 5.5v13l10-6.5z" />
+      </symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24">
+        <path d="M7 5h3.5v14H7zm6.5 0H17v14h-3.5z" />
+      </symbol>
+      <symbol id="i-restart" viewBox="0 0 24 24">
+        <path d="M4 10a8 8 0 1 1 2.3 7.7M4 4v6h6" />
+      </symbol>
+      <symbol id="i-download" viewBox="0 0 24 24">
+        <path d="M12 3v12m-5-5 5 5 5-5M4 19h16" />
+      </symbol>
+      <symbol id="i-upload" viewBox="0 0 24 24">
+        <path d="M12 15V3m-5 5 5-5 5 5M4 19h16" />
+      </symbol>
+      <symbol id="i-reset" viewBox="0 0 24 24">
+        <path d="M4 10a8 8 0 1 1 2.3 7.7M4 4v6h6M12 8v4l3 2" />
+      </symbol>
+      <symbol id="i-target" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="7" />
+        <circle cx="12" cy="12" r="2" />
+        <path d="M12 2v3m0 14v3M2 12h3m14 0h3" />
+      </symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24">
+        <path d="m7 9 5 5 5-5" />
+      </symbol>
+      <symbol id="i-cube" viewBox="0 0 24 24">
+        <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9" />
+      </symbol>
+    </svg>
+
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <div class="brand-copy">
+          <p class="eyebrow">Orbital systems lab</p>
+          <h1>Array Deployment Choreographer</h1>
+        </div>
+      </div>
+      <div class="session-meta" aria-label="Session information">
+        <span class="live-indicator"><span class="status-dot"></span>Local session</span>
+        <span class="meta-divider" aria-hidden="true"></span>
+        <span class="meta-detail">Procedural geometry only</span>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="visual-column" aria-label="Assembly view and deployment timeline">
+        <div class="stage" id="stage">
+          <canvas
+            id="scene-canvas"
+            aria-label="Interactive 3D satellite assembly with two solar wings. Drag to orbit and scroll to zoom."
+          ></canvas>
+          <div class="stage-vignette" aria-hidden="true"></div>
+          <div class="stage-top">
+            <div class="stage-title">
+              <span class="eyebrow">01 / Assembly view</span>
+              <span class="stage-hint">Drag to orbit · Scroll to zoom</span>
+            </div>
+            <button type="button" class="ghost-button small" id="reset-view" title="Restore the default camera view">
+              <svg class="icon" aria-hidden="true"><use href="#i-target"></use></svg>
+              Reset view
+            </button>
+          </div>
+          <div class="stage-bottom">
+            <div class="wing-legend" aria-label="Wing legend and selection">
+              <button type="button" class="legend-item left selected" data-wing="wing-left" aria-pressed="true">
+                <span class="legend-swatch" aria-hidden="true"></span>wing-left
+              </button>
+              <button type="button" class="legend-item right" data-wing="wing-right" aria-pressed="false">
+                <span class="legend-swatch" aria-hidden="true"></span>wing-right
+              </button>
+            </div>
+            <span class="scale-note">Units: m · Rotation: °</span>
+          </div>
+        </div>
+
+        <section class="timeline-panel" aria-labelledby="timeline-heading">
+          <div class="timeline-header">
+            <div class="timeline-title">
+              <p class="eyebrow">03 / Sequence</p>
+              <h2 id="timeline-heading">Deployment timeline</h2>
+              <p id="phase-label" class="phase-label">Stowed configuration</p>
+            </div>
+            <div class="time-readout" aria-label="Current timeline time">
+              <span id="current-time">00.00</span><span class="time-unit">s</span>
+              <span class="time-duration">/ <span id="duration-label">12.00</span> s</span>
+            </div>
+            <div class="transport" aria-label="Playback controls">
+              <button type="button" class="transport-button primary-transport" id="play-button" aria-pressed="false">
+                <svg class="icon" aria-hidden="true"><use id="play-icon" href="#i-play"></use></svg>
+                <span id="play-label">Play</span>
+              </button>
+              <button type="button" class="transport-button" id="restart-button" title="Evaluate the start time and pause without deleting edits">
+                <svg class="icon" aria-hidden="true"><use href="#i-restart"></use></svg>
+                Restart
+              </button>
+            </div>
+          </div>
+
+          <div class="timeline-scrubber">
+            <div class="timeline-ruler" id="timeline-ruler" aria-hidden="true"></div>
+            <div class="timeline-track" id="timeline-track">
+              <div class="timeline-progress" id="timeline-progress" aria-hidden="true"></div>
+              <div class="keyframe-layer left" id="left-keyframes" aria-label="wing-left keyframes"></div>
+              <input
+                type="range"
+                id="timeline"
+                min="0"
+                max="12"
+                step="0.01"
+                value="0"
+                aria-label="Timeline time in seconds"
+                aria-valuetext="0.00 seconds"
+              />
+              <div class="keyframe-layer right" id="right-keyframes" aria-label="wing-right keyframes"></div>
+            </div>
+          </div>
+
+          <div class="timeline-footer">
+            <span><span class="dot left" aria-hidden="true"></span>wing-left track</span>
+            <span><span class="dot right" aria-hidden="true"></span>wing-right track</span>
+            <span id="keyframe-count">8 keyframes</span>
+          </div>
+        </section>
+      </section>
+
+      <aside class="inspector" aria-labelledby="inspector-heading">
+        <div class="inspector-header">
+          <div>
+            <p class="eyebrow">02 / Transform inspector</p>
+            <h2 id="inspector-heading">Pose editor</h2>
+          </div>
+          <span class="keyframe-badge" id="keyframe-badge">Keyframe</span>
+        </div>
+
+        <div class="field-group selector-group">
+          <label for="wing-select">Active wing</label>
+          <div class="select-wrap">
+            <span class="wing-dot" id="wing-dot" aria-hidden="true"></span>
+            <select id="wing-select" aria-label="Selected wing">
+              <option value="wing-left">wing-left</option>
+              <option value="wing-right">wing-right</option>
+            </select>
+            <svg class="icon select-chevron" aria-hidden="true"><use href="#i-chevron"></use></svg>
+          </div>
+        </div>
+
+        <form id="transform-form" novalidate>
+          <fieldset class="transform-group">
+            <legend>Position <span>m</span></legend>
+            <div class="field-row">
+              <div class="axis-field">
+                <label for="pos-x">X</label>
+                <input id="pos-x" name="pos-x" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Position X in meters" />
+              </div>
+              <div class="axis-field">
+                <label for="pos-y">Y</label>
+                <input id="pos-y" name="pos-y" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Position Y in meters" />
+              </div>
+              <div class="axis-field">
+                <label for="pos-z">Z</label>
+                <input id="pos-z" name="pos-z" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Position Z in meters" />
+              </div>
+            </div>
+            <p class="range-hint">−8.00 to 8.00 per axis</p>
+          </fieldset>
+
+          <fieldset class="transform-group">
+            <legend>Rotation <span>deg</span></legend>
+            <div class="field-row">
+              <div class="axis-field">
+                <label for="rot-x">X</label>
+                <input id="rot-x" name="rot-x" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Rotation X in degrees" />
+              </div>
+              <div class="axis-field">
+                <label for="rot-y">Y</label>
+                <input id="rot-y" name="rot-y" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Rotation Y in degrees" />
+              </div>
+              <div class="axis-field">
+                <label for="rot-z">Z</label>
+                <input id="rot-z" name="rot-z" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Rotation Z in degrees" />
+              </div>
+            </div>
+            <p class="range-hint">−360.00 to 360.00 per axis</p>
+          </fieldset>
+
+          <fieldset class="transform-group scale-group">
+            <legend>Uniform scale <span>factor</span></legend>
+            <div class="scale-field">
+              <label for="scale">All axes</label>
+              <input id="scale" name="scale" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Uniform scale factor" />
+            </div>
+            <p class="range-hint">0.10 to 3.00</p>
+          </fieldset>
+
+          <p class="form-status" id="form-status" role="status" aria-live="polite">
+            Apply pins the selected wing’s pose at the playhead.
+          </p>
+          <button type="submit" class="primary-button" id="apply-button">
+            <svg class="icon" aria-hidden="true"><use href="#i-cube"></use></svg>
+            Apply Transform
+          </button>
+        </form>
+
+        <div class="inspector-section file-section">
+          <div class="section-heading">
+            <h3>Timeline file</h3>
+            <span>JSON · v1</span>
+          </div>
+          <div class="file-actions">
+            <button type="button" class="secondary-button" id="export-button">
+              <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
+              Export JSON
+            </button>
+            <button type="button" class="secondary-button" id="import-button">
+              <svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg>
+              Import JSON
+            </button>
+            <input type="file" id="import-file" accept=".json,application/json" hidden />
+          </div>
+          <p class="file-hint">Import validates both tracks before replacing them.</p>
+        </div>
+
+        <button type="button" class="reset-button" id="reset-scene">
+          <svg class="icon" aria-hidden="true"><use href="#i-reset"></use></svg>
+          Reset Scene
+        </button>
+        <p class="inspector-note">Restores original poses, keyframes, selection, and camera without reloading.</p>
+      </aside>
+    </main>
+
+    <footer class="statusbar">
+      <span id="scene-status" role="status" aria-live="polite">Ready · initial deployment loaded</span>
+      <span class="statusbar-detail">Three.js r160 · No external assets</span>
+    </footer>
+
+    <noscript>
+      <div class="noscript-message">This workbench requires JavaScript to render the satellite and edit keyframes.</div>
+    </noscript>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

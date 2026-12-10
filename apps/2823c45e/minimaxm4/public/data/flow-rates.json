@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "description": "Machine-room tube flow configuration. rate = texture periods per second along the tube path (positive flows forward); offset = initial texture offset, one texture period = 1.0.",
+  "tubes": [
+    { "id": "zone1-tube1", "label": "Z1 cross-link", "rate": 1.32, "offset": 0.0 },
+    { "id": "zone1-tube2", "label": "Z1 front link", "rate": 1.2, "offset": 0.2 },
+    { "id": "zone1-tube3", "label": "Z1 back link", "rate": 1.14, "offset": 0.4 },
+    { "id": "zone1-tube4", "label": "Z1 uplink A", "rate": 1.32, "offset": 0.6 },
+    { "id": "zone1-tube5", "label": "Z1 uplink B", "rate": 1.2, "offset": 0.8 },
+    { "id": "zone2-tube1", "label": "Z2 uplink A", "rate": 1.32, "offset": 0.1 },
+    { "id": "zone2-tube2", "label": "Z2 uplink B", "rate": 1.2, "offset": 0.3 }
+  ]
+}

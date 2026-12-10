@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ribbon Field Inspector</title>
+    <meta name="description" content="An offline inspector for deterministic procedural 3D polyline ribbons." />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path d="M5 22C9 10 14 8 18 14C22 20 25 18 28 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+              <path d="M5 27C10 17 15 15 19 20C23 25 26 23 28 14" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".45" />
+            </svg>
+          </div>
+          <div class="brand-copy">
+            <h1>Ribbon Field Inspector</h1>
+            <p>Procedural polyline workspace</p>
+          </div>
+        </div>
+        <div class="topbar-meta">
+          <span class="meta-pill"><span class="status-dot"></span>Local scene</span>
+          <span class="meta-pill mono">24 ribbons</span>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <aside class="panel" aria-label="Ribbon controls">
+          <section class="panel-section">
+            <div class="section-heading">
+              <h2>Find ribbon</h2>
+              <span class="hint mono">1–24</span>
+            </div>
+            <form id="id-form" class="id-form" novalidate>
+              <label class="sr-only" for="ribbon-id">Ribbon ID</label>
+              <div class="input-wrap">
+                <span class="input-prefix mono" aria-hidden="true">#</span>
+                <input
+                  id="ribbon-id"
+                  name="ribbon-id"
+                  type="number"
+                  min="1"
+                  max="24"
+                  step="1"
+                  inputmode="numeric"
+                  placeholder="Enter ID"
+                  autocomplete="off"
+                  aria-describedby="id-error id-hint"
+                />
+              </div>
+              <button type="submit" class="btn btn-primary">Select</button>
+            </form>
+            <p id="id-error" class="field-error" role="alert" hidden></p>
+            <p id="id-hint" class="field-hint">Press Enter to select an integer ID.</p>
+          </section>
+
+          <section class="panel-section">
+            <div class="section-heading">
+              <h2>Selection</h2>
+              <span id="selection-state" class="state-tag">None</span>
+            </div>
+            <div id="selection-empty" class="selection-empty">
+              <div class="empty-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M4 16C8 6 12 6 15 12C18 18 20 16 21 10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+              </div>
+              <p>Click a ribbon in the field<br />or enter an ID above.</p>
+            </div>
+            <div id="selection-details" class="selection-details" hidden>
+              <div class="selection-title">
+                <span id="selected-id" class="selected-id mono">#01</span>
+                <span id="selected-color-dot" class="color-dot" aria-hidden="true"></span>
+              </div>
+              <dl class="metrics">
+                <div>
+                  <dt>Color</dt>
+                  <dd id="selected-color">amber</dd>
+                </div>
+                <div>
+                  <dt>Polyline length</dt>
+                  <dd id="selected-length" class="mono">0.00 u</dd>
+                </div>
+                <div>
+                  <dt>Vertices</dt>
+                  <dd id="selected-vertices" class="mono">33</dd>
+                </div>
+              </dl>
+            </div>
+          </section>
+
+          <section class="panel-section">
+            <div class="section-heading">
+              <h2>Recolor</h2>
+              <span class="hint">Selected ribbon</span>
+            </div>
+            <div id="palette" class="palette" role="group" aria-label="Palette colors">
+              <button type="button" class="palette-btn" data-color="amber" style="--swatch:#f6b73c" aria-pressed="false" disabled>
+                <span class="swatch" aria-hidden="true"></span><span>amber</span>
+              </button>
+              <button type="button" class="palette-btn" data-color="coral" style="--swatch:#ff7a6b" aria-pressed="false" disabled>
+                <span class="swatch" aria-hidden="true"></span><span>coral</span>
+              </button>
+              <button type="button" class="palette-btn" data-color="sky" style="--swatch:#5bc0ff" aria-pressed="false" disabled>
+                <span class="swatch" aria-hidden="true"></span><span>sky</span>
+              </button>
+              <button type="button" class="palette-btn" data-color="lilac" style="--swatch:#b49aff" aria-pressed="false" disabled>
+                <span class="swatch" aria-hidden="true"></span><span>lilac</span>
+              </button>
+              <button type="button" class="palette-btn" data-color="ice" style="--swatch:#c9e9ff" aria-pressed="false" disabled>
+                <span class="swatch" aria-hidden="true"></span><span>ice</span>
+              </button>
+              <button type="button" class="palette-btn" data-color="mint" style="--swatch:#6fe3b1" aria-pressed="false" disabled>
+                <span class="swatch" aria-hidden="true"></span><span>mint</span>
+              </button>
+            </div>
+            <button id="clear-colors" class="btn btn-ghost wide" type="button">Clear all colors</button>
+          </section>
+
+          <section class="panel-section inspect-section">
+            <button id="inspect-toggle" class="inspect-toggle" type="button" aria-pressed="false" disabled>
+              <span class="inspect-label">
+                <span class="inspect-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M3 12C5 7 8.5 4.5 12 4.5C15.5 4.5 19 7 21 12C19 17 15.5 19.5 12 19.5C8.5 19.5 5 17 3 12Z" stroke="currentColor" stroke-width="1.7" />
+                    <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.7" />
+                  </svg>
+                </span>
+                <span>Inspect Mode</span>
+              </span>
+              <span class="inspect-right">
+                <kbd>I</kbd>
+                <span class="switch" aria-hidden="true"><span class="switch-knob"></span></span>
+              </span>
+            </button>
+            <p id="inspect-hint" class="field-hint">Select a ribbon to isolate it.</p>
+          </section>
+
+          <footer class="panel-footer">
+            <p><span>Drag</span> orbit · <span>Scroll</span> zoom</p>
+            <p><span>Click</span> select · <span>Esc</span> clear</p>
+          </footer>
+        </aside>
+
+        <section class="stage" aria-label="3D ribbon field">
+          <div id="canvas-host" class="canvas-host"></div>
+          <div class="stage-top">
+            <div id="view-badge" class="view-badge mono">
+              <span id="view-dot" class="badge-dot"></span>
+              <span id="view-label">Perspective · Orbit</span>
+            </div>
+            <button id="reset-camera" class="btn btn-stage" type="button">Reset Camera</button>
+          </div>
+          <div class="stage-bottom">
+            <div class="stage-caption mono"><span id="object-count">24</span> objects · deterministic seed 0x5EED</div>
+          </div>
+          <div id="hover-badge" class="hover-badge mono" hidden></div>
+          <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+        </section>
+      </main>
+    </div>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

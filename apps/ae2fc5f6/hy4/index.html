@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#08101b" />
+    <meta name="description" content="A self-contained Three.js studio for programming a robot with an editable instruction queue." />
+    <title>Robot Queue Studio</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2308131f'/%3E%3Crect x='14' y='20' width='36' height='28' rx='7' fill='%235adbe5'/%3E%3Ccircle cx='25' cy='32' r='4' fill='%2308131f'/%3E%3Ccircle cx='39' cy='32' r='4' fill='%2308131f'/%3E%3Cpath d='M32 8v7' stroke='%23ffba58' stroke-width='4'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./vendor/three/three.module.js",
+          "three/addons/": "./vendor/three/addons/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <span class="brand-eye"></span>
+            <span class="brand-nose"></span>
+          </div>
+          <div>
+            <h1>Robot Queue Studio</h1>
+            <p>Procedural robot · bounded instruction runtime</p>
+          </div>
+        </div>
+        <div class="topbar-meta">
+          <span class="meta-chip">10 × 10 arena</span>
+          <span class="meta-chip meta-chip-desktop">Three.js 0.160.1</span>
+          <div class="state-pill" id="state-pill" aria-live="polite">
+            <span class="state-dot"></span>
+            <span id="status-label">READY</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="viewport-panel" aria-label="Three.js arena viewport">
+          <div id="scene" class="scene-host"></div>
+          <div class="viewport-vignette" aria-hidden="true"></div>
+
+          <div class="viewport-head">
+            <div class="overlay-card">
+              <span class="eyebrow">Live arena</span>
+              <strong>Grid / walls / orbit</strong>
+            </div>
+            <div class="overlay-hint">Drag to orbit <span>·</span> scroll to zoom</div>
+          </div>
+
+          <div class="viewport-foot">
+            <div class="telemetry">
+              <div class="telemetry-item">
+                <span class="eyebrow">X</span>
+                <strong id="pose-x">0.00</strong>
+              </div>
+              <div class="telemetry-item">
+                <span class="eyebrow">Z</span>
+                <strong id="pose-z">0.00</strong>
+              </div>
+              <div class="telemetry-item">
+                <span class="eyebrow">HEADING</span>
+                <strong id="pose-heading">0°</strong>
+              </div>
+            </div>
+            <div class="legend">
+              <span class="legend-swatch"></span>
+              <span>Forward nose marker</span>
+              <span class="legend-separator">|</span>
+              <span id="active-step">No active step</span>
+            </div>
+          </div>
+        </section>
+
+        <aside class="sidebar" aria-label="Robot program controls">
+          <section class="panel composer-panel">
+            <div class="panel-heading">
+              <div>
+                <span class="eyebrow">01 / Compose</span>
+                <h2>Add instruction</h2>
+              </div>
+              <span class="panel-glyph" aria-hidden="true">＋</span>
+            </div>
+            <form id="append-form" class="append-form">
+              <label class="field">
+                <span>Command</span>
+                <select id="command-type" data-action="command-type">
+                  <option value="move">move</option>
+                  <option value="turn">turn</option>
+                  <option value="jump">jump</option>
+                </select>
+              </label>
+              <label class="field">
+                <span id="command-value-label">Distance</span>
+                <div class="input-unit">
+                  <input id="command-value" type="number" value="1" min="0.5" max="6" step="0.5" inputmode="decimal" />
+                  <span id="command-unit">units</span>
+                </div>
+              </label>
+              <button id="append-btn" class="button button-primary" type="submit" data-action="append">Append</button>
+            </form>
+            <div class="composer-footer">
+              <span>Ranges: move/jump 0.5–6 · turn −360–360°</span>
+              <button id="remove-last" class="text-button" type="button" data-action="remove-last">Remove Last</button>
+            </div>
+          </section>
+
+          <section class="panel queue-panel">
+            <div class="panel-heading">
+              <div>
+                <span class="eyebrow">02 / Program</span>
+                <h2>Instruction queue</h2>
+              </div>
+              <span id="queue-count" class="count-chip">0 steps</span>
+            </div>
+            <div id="queue-list" class="queue-list" aria-label="Editable instruction queue"></div>
+            <p id="queue-empty" class="empty-note">Queue is empty. Append a command to begin.</p>
+          </section>
+
+          <section class="panel transport-panel">
+            <div class="panel-heading compact">
+              <div>
+                <span class="eyebrow">03 / Runtime</span>
+                <h2>Controls</h2>
+              </div>
+            </div>
+            <div class="button-grid">
+              <button id="play-btn" class="button button-primary button-play" type="button" data-action="play">
+                <span class="play-icon" aria-hidden="true">▶</span> Play
+              </button>
+              <button id="load-sample-btn" class="button" type="button" data-action="load-sample">Load Sample</button>
+              <button id="save-btn" class="button" type="button" data-action="save">Save</button>
+              <button id="load-json-btn" class="button" type="button" data-action="load-json">Load JSON</button>
+              <button id="reset-btn" class="button button-quiet" type="button" data-action="reset">Reset</button>
+            </div>
+          </section>
+
+          <section class="panel snapshot-panel">
+            <div class="panel-heading compact">
+              <div>
+                <span class="eyebrow">04 / Snapshot</span>
+                <h2>JSON workspace</h2>
+              </div>
+              <label class="file-button" for="json-file">Choose file</label>
+              <input id="json-file" class="visually-hidden" type="file" accept=".json,application/json" aria-label="Load JSON file" />
+            </div>
+            <textarea id="json-input" spellcheck="false" aria-label="JSON snapshot" placeholder='{"version":1,"queue":[],"robot":{"x":0,"z":0,"heading":0}}'></textarea>
+            <p class="panel-note">Save writes localStorage and downloads JSON. Load validates the entire snapshot first.</p>
+          </section>
+
+          <section class="panel message-panel" aria-live="polite">
+            <div class="message-row">
+              <span class="eyebrow">Console</span>
+              <span id="status" class="status-text" data-testid="status">Studio ready. Queue and arena initialized.</span>
+            </div>
+            <div id="error" class="error-text" role="alert" data-testid="error"></div>
+          </section>
+        </aside>
+      </main>
+    </div>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

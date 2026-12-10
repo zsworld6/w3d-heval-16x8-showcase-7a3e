@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#13242a" />
+    <meta name="description" content="Build, preview, and run a robot instruction queue in an interactive 3D arena." />
+    <title>Robot Queue Studio</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2317282e'/%3E%3Crect x='7' y='10' width='18' height='14' rx='4' fill='none' stroke='%23c8f57a' stroke-width='2'/%3E%3Cpath d='M16 10V6' stroke='%23c8f57a' stroke-width='2'/%3E%3Cpath d='M12 16v2m8-2v2' stroke='%23c8f57a' stroke-width='3'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="icon-play" viewBox="0 0 24 24"><path d="m9 6 9 6-9 6V6Z" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="icon-pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12" stroke-width="3"/></symbol>
+      <symbol id="icon-reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1.7 7M4 4v6h6"/></symbol>
+      <symbol id="icon-save" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M5 15v5h14v-5"/></symbol>
+      <symbol id="icon-upload" viewBox="0 0 24 24"><path d="M12 16V4m-4 4 4-4 4 4M5 14v6h14v-6"/></symbol>
+      <symbol id="icon-file" viewBox="0 0 24 24"><path d="M14 3H6v18h12V7l-4-4Zm0 0v5h4M9 13h6M9 17h4"/></symbol>
+      <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="icon-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></symbol>
+      <symbol id="icon-move" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol>
+      <symbol id="icon-turn" viewBox="0 0 24 24"><path d="M5 8V4m0 4h4M5.4 8A8 8 0 1 1 4 15"/></symbol>
+      <symbol id="icon-jump" viewBox="0 0 24 24"><path d="M4 18c0-8 4-12 8-12s8 4 8 12M4 18h4m8 0h4M12 3v4"/></symbol>
+      <symbol id="icon-camera" viewBox="0 0 24 24"><path d="m4 8 4-2 4 2 4-2 4 2v11l-4 2-4-2-4 2-4-2V8Zm4-2v11m8-9v11"/></symbol>
+      <symbol id="icon-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 4v16M15 4v16"/></symbol>
+      <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m8 10 4 4 4-4"/></symbol>
+      <symbol id="icon-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v.1"/></symbol>
+      <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+      <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+      <symbol id="icon-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 3.7 2.2c-1 .6-1.3 1-1.3 2.3M12 17v.1"/></symbol>
+    </svg>
+
+    <header class="app-header">
+      <a class="brand" href="./" aria-label="Robot Queue Studio home">
+        <span class="brand-mark" aria-hidden="true">
+          <span class="brand-antenna"></span>
+          <span class="brand-face"><i></i><i></i></span>
+        </span>
+        <span class="brand-name">Robot Queue <strong>Studio</strong></span>
+      </a>
+      <span class="header-divider" aria-hidden="true"></span>
+      <span class="workspace-label"><span class="tiny-dot"></span> Personal workspace</span>
+      <div class="header-actions">
+        <span class="offline-label"><span class="status-dot"></span> Offline ready</span>
+        <button class="icon-button help-button" id="help-button" type="button" title="Open field guide" aria-label="Open field guide">
+          <svg><use href="#icon-help"></use></svg>
+        </button>
+        <button class="button button-secondary load-json-button" id="load-json-button" type="button">
+          <svg><use href="#icon-upload"></use></svg><span>Load JSON</span>
+        </button>
+        <button class="button button-dark" id="save-button" type="button">
+          <svg><use href="#icon-save"></use></svg><span>Save</span>
+        </button>
+      </div>
+      <input id="json-file-input" type="file" accept=".json,application/json" hidden />
+    </header>
+
+    <main class="workspace">
+      <aside class="queue-panel" aria-labelledby="queue-heading">
+        <div class="queue-heading-row">
+          <div>
+            <p class="eyebrow">PROGRAM BUILDER</p>
+            <h1 id="queue-heading">Instruction queue <span class="count-badge" id="queue-count">04</span></h1>
+            <p class="queue-subtitle">Small steps. Big possibilities.</p>
+          </div>
+        </div>
+
+        <div class="queue-meta">
+          <span><span class="meta-dot"></span> Sequential program</span>
+          <span id="queue-total">4 steps</span>
+        </div>
+
+        <div class="queue-scroll" id="queue-scroll">
+          <ol class="instruction-list" id="instruction-list" aria-label="Robot instructions"></ol>
+          <div class="empty-queue" id="empty-queue" hidden>
+            <span class="empty-icon"><svg><use href="#icon-plus"></use></svg></span>
+            <strong>Your queue is empty</strong>
+            <p>Add an instruction below to start building your robot’s route.</p>
+          </div>
+        </div>
+
+        <div class="queue-bottom">
+          <div class="append-label"><span>ADD TO QUEUE</span><span>Up to 40 steps</span></div>
+          <div class="append-controls" aria-label="Append instruction">
+            <button class="append-button" type="button" data-append="move"><svg><use href="#icon-move"></use></svg>Move<svg class="plus-icon"><use href="#icon-plus"></use></svg></button>
+            <button class="append-button" type="button" data-append="turn"><svg><use href="#icon-turn"></use></svg>Turn<svg class="plus-icon"><use href="#icon-plus"></use></svg></button>
+            <button class="append-button" type="button" data-append="jump"><svg><use href="#icon-jump"></use></svg>Jump<svg class="plus-icon"><use href="#icon-plus"></use></svg></button>
+          </div>
+          <button class="sample-button" id="load-sample-button" type="button">
+            <span class="sample-icon"><svg><use href="#icon-file"></use></svg></span>
+            <span><strong>Load Sample</strong><small>Explore a ready-made route</small></span>
+            <svg class="sample-arrow"><use href="#icon-move"></use></svg>
+          </button>
+          <div class="shortcut-note"><svg><use href="#icon-info"></use></svg><span>Edit values inline. Changes preview instantly.</span></div>
+        </div>
+      </aside>
+
+      <section class="arena-panel" aria-label="Interactive robot arena">
+        <div class="arena-toolbar">
+          <div class="arena-title">
+            <span class="arena-icon"><svg><use href="#icon-grid"></use></svg></span>
+            <div><strong>Arena</strong><span>Interactive 3D workspace</span></div>
+          </div>
+          <div class="arena-actions">
+            <span class="grid-spec">9 × 9 GRID</span>
+            <span class="toolbar-divider"></span>
+            <button class="viewport-button is-active" id="grid-button" type="button" aria-label="Toggle grid" aria-pressed="true" title="Toggle grid"><svg><use href="#icon-grid"></use></svg></button>
+            <button class="viewport-button" id="camera-button" type="button" aria-label="Reset camera view" title="Reset camera view"><svg><use href="#icon-camera"></use></svg></button>
+          </div>
+        </div>
+
+        <div class="viewport" id="viewport">
+          <canvas id="arena-canvas" aria-label="3D robot in a gridded, walled arena. Drag to orbit and scroll to zoom."></canvas>
+          <div class="viewport-topline">
+            <div class="run-status is-ready" id="run-status"><span class="status-dot"></span><span id="run-status-text">Ready to run</span></div>
+            <span class="robot-name">RQ—01 <span>/</span> TRAINING BOT</span>
+          </div>
+          <div class="view-label"><span class="view-label-line"></span>PERSPECTIVE VIEW</div>
+          <div class="orbit-hint"><span class="mouse-symbol" aria-hidden="true"></span>Drag to orbit<span class="hint-separator">·</span>Scroll to zoom</div>
+          <div class="coordinate-legend" aria-hidden="true"><span class="axis-x">X</span><span class="axis-z">Z</span><span class="axis-y">Y</span></div>
+          <div class="error-banner" id="error-banner" role="alert" hidden>
+            <span class="error-symbol">!</span>
+            <div><strong>Boundary check stopped the program</strong><p id="error-message"></p></div>
+            <button id="dismiss-error" type="button" aria-label="Dismiss error"><svg><use href="#icon-close"></use></svg></button>
+          </div>
+        </div>
+
+        <div class="playback-console">
+          <div class="transport-controls">
+            <button class="play-button" id="play-button" type="button" aria-label="Play instruction queue">
+              <svg><use id="play-icon-use" href="#icon-play"></use></svg>
+            </button>
+            <div class="transport-copy">
+              <span class="transport-overline" id="transport-overline">PROGRAM 01</span>
+              <strong id="play-label">Play</strong>
+              <span id="play-subtitle">Run all 4 instructions</span>
+            </div>
+            <button class="reset-button" id="reset-button" type="button" title="Reset robot to its starting pose"><svg><use href="#icon-reset"></use></svg><span>Reset</span></button>
+          </div>
+          <div class="program-progress">
+            <div class="progress-heading"><span>EXECUTION PATH</span><span id="progress-label">0 / 4 complete</span></div>
+            <div class="progress-track" id="progress-track" aria-label="Queue execution progress"></div>
+          </div>
+          <div class="pose-readout" aria-label="Current robot pose">
+            <div><span>POSITION X</span><strong id="pose-x">0.0</strong></div>
+            <div><span>POSITION Z</span><strong id="pose-z">0.0</strong></div>
+            <div class="heading-readout"><span>HEADING</span><strong id="pose-heading">0°</strong></div>
+          </div>
+        </div>
+
+        <footer class="arena-footer">
+          <span><i class="legend-line planned"></i> Planned route</span>
+          <span><i class="legend-line jumped"></i> Jump arc</span>
+          <span><i class="legend-dot nose"></i> Forward marker</span>
+          <span class="bounds-label">Bounds X/Z ±4 <span>·</span> 1 unit = 1 cell</span>
+        </footer>
+      </section>
+    </main>
+
+    <dialog class="guide-dialog" id="guide-dialog">
+      <form method="dialog" class="dialog-card">
+        <button class="dialog-close icon-button" value="close" aria-label="Close field guide"><svg><use href="#icon-close"></use></svg></button>
+        <p class="eyebrow">FIELD GUIDE / RQ—01</p>
+        <h2>Think in steps.<br />Watch ideas move.</h2>
+        <p class="dialog-intro">Compose a sequence, then play it in the arena. Your robot follows the queue from top to bottom.</p>
+        <div class="guide-instructions">
+          <div><span><svg><use href="#icon-move"></use></svg></span><p><strong>Move</strong>Travel 1–8 cells in the current direction.</p></div>
+          <div><span><svg><use href="#icon-turn"></use></svg></span><p><strong>Turn</strong>Rotate from −360° to 360°. Positive is clockwise.</p></div>
+          <div><span><svg><use href="#icon-jump"></use></svg></span><p><strong>Jump</strong>Follow an arc and land 1–4 cells ahead.</p></div>
+        </div>
+        <div class="guide-note"><strong>Stay inside the lines.</strong><p>The robot starts at X 0, Z 0, facing +Z. Each step is checked before it runs; an out-of-bounds landing stops at the last valid pose.</p></div>
+        <p class="guide-json">Snapshots use JSON version 1 with <code>queue</code> and <code>robot</code> properties. Invalid files never replace your current program.</p>
+        <button class="button button-dark dialog-done" value="close">Got it — let’s build</button>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+      <span class="toast-icon"><svg><use id="toast-icon-use" href="#icon-check"></use></svg></span>
+      <span id="toast-message"></span>
+    </div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

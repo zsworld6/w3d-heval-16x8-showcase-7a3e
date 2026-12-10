@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vibe Draw – 3D World</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../../../vendor/three/build/three.module.js",
+        "three/addons/": "../../../vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <nav class="tabs" role="tablist" aria-label="Workspace">
+    <button id="tab-sketch" class="tab" role="tab" aria-selected="false" aria-controls="panel-sketch">2D Canvas</button>
+    <button id="tab-world" class="tab" role="tab" aria-selected="true" aria-controls="panel-world">3D World</button>
+  </nav>
+
+  <section id="panel-sketch" class="panel" role="tabpanel" aria-labelledby="tab-sketch" hidden>
+    <canvas id="sketch-canvas" aria-label="Sketch canvas"></canvas>
+    <div class="sketch-toolbar card">
+      <button data-tool="pen" class="tool active" aria-pressed="true">Pen</button>
+      <button data-tool="eraser" class="tool" aria-pressed="false">Eraser</button>
+      <input id="sketch-color" type="color" value="#1d1d1f" aria-label="Pen color">
+      <button id="sketch-clear">Clear</button>
+    </div>
+    <p class="sketch-hint">Sketch ideas here. Your drawing is kept in this browser.</p>
+  </section>
+
+  <section id="panel-world" class="panel" role="tabpanel" aria-labelledby="tab-world">
+    <div id="world-viewport" class="viewport"></div>
+
+    <aside class="world-panel card" aria-label="World controls">
+      <h2>World</h2>
+      <div class="group" aria-label="Add objects">
+        <span class="label">Add</span>
+        <div class="row wrap">
+          <button data-add="box">Cube</button>
+          <button data-add="sphere">Sphere</button>
+          <button data-add="cylinder">Cylinder</button>
+          <button data-add="torus">Torus</button>
+          <button data-add="group">Group</button>
+        </div>
+      </div>
+      <div class="group" aria-label="Selection">
+        <span class="label">Selection <span id="selection-name" class="muted">none</span></span>
+        <div class="row wrap">
+          <button data-mode="translate" class="mode active" aria-pressed="true">Move</button>
+          <button data-mode="rotate" class="mode" aria-pressed="false">Rotate</button>
+          <button data-mode="scale" class="mode" aria-pressed="false">Scale</button>
+          <button id="delete-selected" disabled>Delete</button>
+        </div>
+      </div>
+      <div class="group" aria-label="Offline persistence">
+        <span class="label">Offline save</span>
+        <div class="row wrap">
+          <button id="save-world" class="primary">Save World</button>
+          <button id="load-world">Load World</button>
+          <button id="clear-saved-world" class="danger">Clear Saved World</button>
+        </div>
+        <div id="world-status" class="status" role="status" aria-live="polite" aria-atomic="true" data-state="idle">Starting…</div>
+      </div>
+    </aside>
+
+    <button id="export-scene" class="export">Export Scene</button>
+    <p class="world-hint">Drag to orbit · click an object to select it</p>
+  </section>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

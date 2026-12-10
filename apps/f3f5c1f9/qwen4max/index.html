@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SketchSphere · Pose Review</title>
+    <link rel="stylesheet" href="./source/pose-review.css">
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "../../../vendor/three/build/three.module.js",
+                "three/addons/": "../../../vendor/three/examples/jsm/"
+            }
+        }
+    </script>
+    <script type="module" src="./source/universe.js"></script>
+</head>
+<body>
+<main class="app">
+    <section id="canvas-holder" aria-label="SketchSphere 3D viewer">
+        <canvas id="canvas"></canvas>
+        <div class="viewer-overlay">
+            <div class="brand">
+                <span class="brand-mark" aria-hidden="true">◈</span>
+                <div>
+                    <h1>SketchSphere</h1>
+                    <p>Toon pose review</p>
+                </div>
+            </div>
+            <div class="viewer-footer">
+                <p id="viewer-status" class="viewer-status" role="status">Loading local model…</p>
+                <p class="viewer-help">Drag to orbit · Right-drag to pan · Scroll to zoom</p>
+            </div>
+        </div>
+    </section>
+    <aside class="panel" aria-label="Pose review panel">
+        <div class="panel-header">
+            <h2>Pose</h2>
+            <button id="reset-pose" class="secondary" type="button">Reset Pose</button>
+        </div>
+        <form id="pose-form" class="panel-section" novalidate>
+            <fieldset>
+                <legend>Position</legend>
+                <div class="field-grid">
+                    <label class="field" for="pose-position-x">X
+                        <input id="pose-position-x" type="number" step="any" min="-100" max="100" value="0" aria-label="Position X">
+                    </label>
+                    <label class="field" for="pose-position-y">Y
+                        <input id="pose-position-y" type="number" step="any" min="-100" max="100" value="-1" aria-label="Position Y">
+                    </label>
+                    <label class="field" for="pose-position-z">Z
+                        <input id="pose-position-z" type="number" step="any" min="-100" max="100" value="0" aria-label="Position Z">
+                    </label>
+                </div>
+            </fieldset>
+            <fieldset>
+                <legend>Euler rotation · degrees</legend>
+                <div class="field-grid">
+                    <label class="field" for="pose-rotation-x">X
+                        <input id="pose-rotation-x" type="number" step="any" min="-3600" max="3600" value="-90" aria-label="Rotation X in degrees">
+                    </label>
+                    <label class="field" for="pose-rotation-y">Y
+                        <input id="pose-rotation-y" type="number" step="any" min="-3600" max="3600" value="0" aria-label="Rotation Y in degrees">
+                    </label>
+                    <label class="field" for="pose-rotation-z">Z
+                        <input id="pose-rotation-z" type="number" step="any" min="-3600" max="3600" value="0" aria-label="Rotation Z in degrees">
+                    </label>
+                </div>
+            </fieldset>
+            <fieldset>
+                <legend>Uniform scale</legend>
+                <label class="field" for="pose-scale">Scale
+                    <input id="pose-scale" type="number" step="any" min="0.001" max="10" value="0.04" aria-label="Uniform scale">
+                </label>
+            </fieldset>
+            <p class="hint">Valid edits render immediately. Position ±100, rotation ±3600°, scale 0.001–10.</p>
+        </form>
+        <section class="panel-section" aria-labelledby="bookmarks-heading">
+            <div class="section-header">
+                <h3 id="bookmarks-heading">Bookmarks</h3>
+                <span id="bookmark-count" class="count">0 saved</span>
+            </div>
+            <label class="field" for="bookmark-name">Name
+                <input id="bookmark-name" type="text" maxlength="80" placeholder="e.g. Front inspection" autocomplete="off">
+            </label>
+            <div class="button-row">
+                <button id="save-bookmark" class="primary" type="button">Save Bookmark</button>
+            </div>
+            <label class="sr-only" for="bookmark-select">Saved bookmarks</label>
+            <div class="bookmark-row">
+                <select id="bookmark-select" aria-label="Saved bookmarks"></select>
+                <button id="apply-bookmark" class="secondary" type="button" disabled>Apply</button>
+            </div>
+            <div class="button-row">
+                <button id="delete-bookmark" class="danger" type="button" disabled>Delete Bookmark</button>
+            </div>
+            <p class="hint">Selecting a bookmark restores its model pose and camera. Overwrites and deletions ask for confirmation.</p>
+        </section>
+        <section class="panel-section" aria-labelledby="json-heading">
+            <div class="section-header">
+                <h3 id="json-heading">JSON transfer</h3>
+            </div>
+            <div class="button-row">
+                <button id="export-json" class="secondary" type="button" disabled>Export JSON</button>
+                <button id="import-json" class="primary" type="button">Import JSON</button>
+            </div>
+            <label class="sr-only" for="json-transfer">Bookmark JSON</label>
+            <textarea id="json-transfer" spellcheck="false" aria-label="Bookmark JSON" placeholder='{"version":1,"name":"Review","model":{"position":[0,-1,0],"rotationDeg":[-90,0,0],"scale":0.04},"camera":{"position":[0,0,5],"target":[0,0,0]}}'></textarea>
+            <p class="hint">Import accepts exactly version, name, model, and camera fields. Camera position and target must differ.</p>
+        </section>
+        <p id="panel-status" class="status" role="status" aria-live="polite"></p>
+        <p id="panel-error" class="error" role="alert" hidden></p>
+    </aside>
+</main>
+</body>
+</html>

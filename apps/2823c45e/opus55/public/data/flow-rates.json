@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "description": "Tube texture flow rates for the machine-room network-flow player. rate is UV offset units per second of playback time; offset = initialOffset - rate * elapsedSeconds.",
+  "frameRate": 60,
+  "playback": {
+    "autoplay": true,
+    "direction": "forward",
+    "speed": 1
+  },
+  "tubes": [
+    { "id": "dedicated-1", "zone": "dedicated", "rate": 1.32, "initialOffset": 0 },
+    { "id": "dedicated-2", "zone": "dedicated", "rate": 1.2, "initialOffset": 0.125 },
+    { "id": "dedicated-3", "zone": "dedicated", "rate": 1.14, "initialOffset": 0.25 },
+    { "id": "dedicated-4", "zone": "dedicated", "rate": 1.32, "initialOffset": 0.375 },
+    { "id": "dedicated-5", "zone": "dedicated", "rate": 1.2, "initialOffset": 0.5 },
+    { "id": "mobile-1", "zone": "mobile", "rate": 1.32, "initialOffset": 0.625 },
+    { "id": "mobile-2", "zone": "mobile", "rate": 1.2, "initialOffset": 0.75 }
+  ]
+}

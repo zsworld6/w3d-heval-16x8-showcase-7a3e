@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>Terrain Survey Editor</title>
+		<link rel="icon" href="data:,">
+		<link rel="stylesheet" href="./styles.css">
+		<script type="importmap">
+			{
+				"imports": {
+					"three": "../../../vendor/three/build/three.module.js",
+					"three/addons/": "../../../vendor/three/examples/jsm/"
+				}
+			}
+		</script>
+	</head>
+	<body>
+		<div id="viewport" aria-label="Interactive animated terrain"></div>
+
+		<aside id="editor" aria-label="Terrain survey editor">
+			<header class="editor-header">
+				<div class="eyebrow">Procedural Generation / Field Tool</div>
+				<h1>Terrain Survey</h1>
+				<p class="subtitle">Animated height field and survey post editor</p>
+				<div class="status-row">
+					<span id="run-status" class="status running" aria-live="polite"><span class="status-dot"></span>Running</span>
+					<span id="time-readout" class="readout">t = 0.00 s</span>
+				</div>
+			</header>
+
+			<section class="panel-section">
+				<div class="section-heading">
+					<h2>Time control</h2>
+					<span>elapsed seconds</span>
+				</div>
+				<label class="field-label" for="time-input">Controlled time</label>
+				<div class="control-row">
+					<input id="time-input" type="number" min="0" step="0.1" value="0" inputmode="decimal" aria-label="Controlled time in seconds">
+					<button id="apply-time" class="button accent" type="button">Apply Time</button>
+				</div>
+				<div class="button-pair">
+					<button id="pause-btn" class="button" type="button" data-action="pause" aria-pressed="false">Pause</button>
+					<button id="resume-btn" class="button active" type="button" data-action="resume" aria-pressed="true">Resume</button>
+				</div>
+			</section>
+
+			<section class="panel-section">
+				<div class="section-heading">
+					<h2>Survey posts</h2>
+					<span>select in list or scene</span>
+				</div>
+				<select id="post-list" size="3" aria-label="Survey posts">
+					<option value="survey-1" selected>survey-1</option>
+					<option value="survey-2">survey-2</option>
+					<option value="survey-3">survey-3</option>
+				</select>
+				<div class="selection-card">
+					<span class="selection-icon" aria-hidden="true"></span>
+					<div>
+						<strong id="selected-post">survey-1</strong>
+						<span id="selected-coords">local x -4.5, y -3.0</span>
+					</div>
+					<span id="selected-height" class="height-chip">z +0.00</span>
+				</div>
+			</section>
+
+			<section class="panel-section">
+				<div class="section-heading">
+					<h2>Move selected</h2>
+					<span>terrain-local units</span>
+				</div>
+				<div class="coordinate-fields">
+					<label for="move-x">Local x
+						<input id="move-x" type="number" min="-10" max="10" step="0.1" value="-4.5" inputmode="decimal">
+					</label>
+					<label for="move-y">Local y
+						<input id="move-y" type="number" min="-10" max="10" step="0.1" value="-3" inputmode="decimal">
+					</label>
+				</div>
+				<button id="move-selected" class="button primary" type="button">Move Selected</button>
+				<p class="rule">Bounds −10 to 10 · minimum separation 3.0 units</p>
+			</section>
+
+			<section class="panel-section last-section">
+				<div id="error-message" class="message" role="alert" aria-live="polite">Ready. Bounds ±10 · minimum separation 3.0.</div>
+				<button id="reset-survey" class="button ghost" type="button">Reset Survey</button>
+			</section>
+
+			<footer class="editor-footer">Drag to orbit · scroll to zoom · click a post to select</footer>
+		</aside>
+
+		<script src="./source/js/perlin.js"></script>
+		<script type="module" src="./js/app.js"></script>
+	</body>
+</html>

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#03060d">
+  <title>The Truth — Orbital Timeline</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../../../vendor/three/build/three.module.js",
+        "three/addons/": "../../../vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="scene" aria-hidden="true"></div>
+
+  <header class="masthead">
+    <p class="eyebrow">A deterministic solar-system study</p>
+    <h1>THE TRUTH</h1>
+  </header>
+
+  <main class="hud" aria-label="Orbit timeline controls">
+    <div class="transport">
+      <div class="transport-buttons" role="group" aria-label="Playback controls">
+        <button id="playPause" class="button button-primary" type="button" aria-pressed="false" aria-label="Play">Play</button>
+        <button id="stepBack" class="button" type="button" aria-label="Step back one second">Step Back</button>
+        <button id="stepForward" class="button" type="button" aria-label="Step forward one second">Step Forward</button>
+        <button id="reset" class="button" type="button" aria-label="Reset timeline and pause">Reset</button>
+      </div>
+
+      <div class="field time-field">
+        <label for="timeInput">Time</label>
+        <div class="time-entry">
+          <input id="timeInput" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="0.00" aria-describedby="timeError" aria-label="Simulation time in seconds">
+          <span class="time-unit">/ <span id="timeEnd">120.00</span> s</span>
+        </div>
+      </div>
+
+      <div class="field speed-field">
+        <label for="speedSelect">Speed</label>
+        <select id="speedSelect" aria-label="Playback speed">
+          <option value="0.5">0.5×</option>
+          <option value="1" selected>1×</option>
+          <option value="2">2×</option>
+          <option value="4">4×</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="timeline-row">
+      <input id="timeline" type="range" min="0" max="120" step="0.05" value="0" aria-label="Simulation timeline">
+    </div>
+
+    <div class="status-row">
+      <span id="statusText" class="status" aria-live="polite">Paused at start</span>
+      <span id="timeError" class="error" role="alert" aria-live="polite"></span>
+    </div>
+  </main>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>

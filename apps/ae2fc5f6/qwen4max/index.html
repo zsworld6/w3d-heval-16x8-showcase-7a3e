@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Robot Queue Studio</title>
+    <meta
+      name="description"
+      content="Program a procedural robot with an editable queue of move, turn, and jump instructions in a walled 3D arena."
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <div>
+          <h1>Robot Queue Studio</h1>
+          <p class="tagline">Program · Preview · Play</p>
+        </div>
+      </div>
+      <div class="pose-readout" aria-label="Robot pose">
+        <span class="chip">x <strong id="pose-x">0.00</strong></span>
+        <span class="chip">z <strong id="pose-z">0.00</strong></span>
+        <span class="chip">heading <strong id="pose-heading">0°</strong></span>
+      </div>
+    </header>
+
+    <main class="layout">
+      <aside class="panel" aria-label="Instruction queue editor">
+        <div class="panel-head">
+          <h2>Instruction Queue</h2>
+          <span id="queue-count" class="count-badge">0 steps</span>
+        </div>
+
+        <div class="actions">
+          <button id="btn-play" class="btn btn-primary" type="button">▶ Play</button>
+          <button id="btn-reset" class="btn" type="button">Reset</button>
+        </div>
+        <div class="actions actions-secondary">
+          <button id="btn-sample" class="btn" type="button">Load Sample</button>
+          <button id="btn-save" class="btn" type="button">Save</button>
+          <button id="btn-load" class="btn" type="button">Load JSON</button>
+          <input id="file-input" type="file" accept=".json,application/json" hidden />
+        </div>
+
+        <form id="append-form" class="append-row">
+          <label class="visually-hidden" for="append-type">Step type</label>
+          <select id="append-type">
+            <option value="move">move</option>
+            <option value="turn">turn</option>
+            <option value="jump">jump</option>
+          </select>
+          <button id="btn-append" class="btn btn-append" type="submit">+ Append</button>
+        </form>
+
+        <ol id="queue-list" class="queue-list" aria-label="Queued steps"></ol>
+
+        <p id="status" class="status status-info" role="status" aria-live="polite">
+          Edit the queue, then press Play.
+        </p>
+        <p class="hint">
+          move / jump travel forward · turn rotates in place (+° clockwise) ·
+          jump arcs over the floor
+        </p>
+      </aside>
+
+      <section class="viewport" aria-label="3D arena">
+        <div id="scene-container"></div>
+        <div class="overlay overlay-legend">
+          <span class="legend-swatch legend-nose"></span> nose cone = forward
+          <span class="legend-swatch legend-path"></span> planned path
+        </div>
+        <div class="overlay overlay-help">drag to orbit · scroll / pinch to zoom</div>
+      </section>
+    </main>
+
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>

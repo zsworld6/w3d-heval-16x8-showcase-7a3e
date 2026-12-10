@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a0e12" />
+    <meta
+      name="description"
+      content="Inspect, recolor, and isolate a deterministic field of procedural 3D ribbons."
+    />
+    <title>Ribbon Field Inspector</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand" aria-label="Ribbon Field Inspector">
+          <svg class="brand-mark" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <path d="M8 27V14.5C8 10.9 10.9 8 14.5 8S21 10.9 21 14.5 18.1 21 14.5 21H8" />
+            <path d="M15 28V19.5c0-3.6 2.9-6.5 6.5-6.5S28 15.9 28 19.5V28" />
+          </svg>
+          <div class="brand-type">
+            <span class="brand-name">Ribbon Field</span>
+            <span class="brand-product">Inspector <span class="version">1.0</span></span>
+          </div>
+        </div>
+
+        <div class="project-identity">
+          <span class="project-label">PROCEDURAL STUDY</span>
+          <span class="project-name">Field 001 <span>/</span> Seed 2406</span>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="render-status"><span class="status-dot"></span> WebGL live</div>
+          <button class="reset-button" id="reset-camera" type="button">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M4.1 7.2A6.3 6.3 0 1 1 4 12.4M4.1 7.2V3.5m0 3.7h3.7" />
+            </svg>
+            <span>Reset Camera</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="workspace" id="workspace">
+        <section class="viewport" id="viewport" aria-label="Interactive 3D ribbon field">
+          <div class="canvas-mount" id="canvas-mount"></div>
+          <div class="scene-shade" aria-hidden="true"></div>
+
+          <div class="scene-heading">
+            <div class="scene-heading-left">
+              <span class="crosshair" aria-hidden="true"></span>
+              <span>3D FIELD VIEW</span>
+            </div>
+            <span class="view-mode" id="view-mode">PERSPECTIVE · OBLIQUE</span>
+          </div>
+
+          <div class="inspect-banner" id="inspect-banner" hidden>
+            <span class="inspect-banner-dot"></span>
+            ISOLATED SIDE ELEVATION
+          </div>
+
+          <div class="hover-label" id="hover-label" role="status" hidden>
+            <span class="hover-swatch" id="hover-swatch"></span>
+            <span>Ribbon</span>
+            <strong id="hover-id">08</strong>
+          </div>
+
+          <div class="axis-gizmo" aria-hidden="true">
+            <svg viewBox="0 0 72 72" fill="none">
+              <path class="axis-y" d="M34 39V12" />
+              <path class="axis-x" d="m34 39 24 12" />
+              <path class="axis-z" d="M34 39 13 52" />
+              <circle cx="34" cy="39" r="3" />
+              <text class="label-y" x="31" y="9">Y</text>
+              <text class="label-x" x="61" y="56">X</text>
+              <text class="label-z" x="5" y="58">Z</text>
+            </svg>
+          </div>
+        </section>
+
+        <aside class="inspector" aria-label="Ribbon inspector">
+          <div class="panel-heading">
+            <span>FIELD INSPECTOR</span>
+            <span class="selection-state" id="selection-state"><i></i> 1 SELECTED</span>
+          </div>
+
+          <div class="selection-summary">
+            <div>
+              <span class="selected-kicker">ACTIVE RIBBON</span>
+              <h1 id="selected-id">08<span>/24</span></h1>
+            </div>
+            <div class="color-name" id="color-name">
+              <span class="color-name-dot" id="color-name-dot"></span>
+              <span id="color-name-text">Sky</span>
+            </div>
+          </div>
+
+          <dl class="metrics">
+            <div>
+              <dt>Polyline length</dt>
+              <dd id="polyline-length">— <span>units</span></dd>
+            </div>
+            <div>
+              <dt>Control points</dt>
+              <dd id="control-points">—</dd>
+            </div>
+          </dl>
+
+          <section class="panel-section id-section">
+            <div class="section-label-row">
+              <label class="section-label" for="ribbon-id">Go to ribbon ID</label>
+              <span class="section-note">1–24</span>
+            </div>
+            <div class="id-input-row">
+              <div class="id-input-wrap">
+                <span>#</span>
+                <input
+                  id="ribbon-id"
+                  type="number"
+                  inputmode="numeric"
+                  step="1"
+                  min="1"
+                  max="24"
+                  value="8"
+                  aria-describedby="id-error"
+                />
+              </div>
+              <button class="go-button" id="go-to-ribbon" type="button" aria-label="Select ribbon ID">
+                Go
+                <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M3 8h9M9 4l4 4-4 4" />
+                </svg>
+              </button>
+            </div>
+            <p class="input-error" id="id-error" role="alert" hidden></p>
+          </section>
+
+          <section class="panel-section palette-section">
+            <div class="section-label-row">
+              <span class="section-label">Ribbon color</span>
+              <span class="section-note">6 TONES</span>
+            </div>
+            <div class="palette-grid" id="palette-grid">
+              <button class="color-button" data-color="amber" type="button" aria-pressed="false">
+                <span class="swatch swatch-amber"></span><span>Amber</span>
+              </button>
+              <button class="color-button" data-color="coral" type="button" aria-pressed="false">
+                <span class="swatch swatch-coral"></span><span>Coral</span>
+              </button>
+              <button class="color-button" data-color="sky" type="button" aria-pressed="true">
+                <span class="swatch swatch-sky"></span><span>Sky</span>
+              </button>
+              <button class="color-button" data-color="lilac" type="button" aria-pressed="false">
+                <span class="swatch swatch-lilac"></span><span>Lilac</span>
+              </button>
+              <button class="color-button" data-color="ice" type="button" aria-pressed="false">
+                <span class="swatch swatch-ice"></span><span>Ice</span>
+              </button>
+              <button class="color-button" data-color="mint" type="button" aria-pressed="false">
+                <span class="swatch swatch-mint"></span><span>Mint</span>
+              </button>
+            </div>
+            <button class="clear-colors" id="clear-colors" type="button">
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M3.3 5.8A5 5 0 1 1 3 10m.3-4.2V2.7m0 3.1h3.1" />
+              </svg>
+              Clear all colors
+            </button>
+          </section>
+
+          <section class="inspect-control">
+            <div class="inspect-copy">
+              <div class="inspect-title-row">
+                <span>Inspect mode</span>
+                <kbd>I</kbd>
+              </div>
+              <p>Isolate &amp; frame selection</p>
+            </div>
+            <button
+              class="switch"
+              id="inspect-toggle"
+              type="button"
+              role="switch"
+              aria-checked="false"
+              aria-label="Toggle inspect mode"
+            >
+              <span></span>
+            </button>
+          </section>
+        </aside>
+
+        <div class="scene-footer">
+          <div class="field-stat">
+            <span class="footer-label">COLLECTION</span>
+            <strong>24 ribbons</strong>
+            <span class="footer-separator"></span>
+            <span id="visible-count">24 visible</span>
+          </div>
+          <div class="interaction-hints" id="interaction-hints">
+            <span><i class="mouse-icon"></i> Drag to orbit</span>
+            <span><i class="scroll-icon"></i> Scroll to zoom</span>
+            <span><i class="click-icon"></i> Click to select</span>
+          </div>
+          <div class="orbit-status" id="orbit-status"><span></span> Orbit enabled</div>
+        </div>
+
+        <div class="toast" id="toast" role="status" hidden></div>
+      </main>
+    </div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

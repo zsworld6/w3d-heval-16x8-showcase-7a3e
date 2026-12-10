@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="An offline exhibit layout snapshot studio for composing and saving gallery scenes."
+    />
+    <title>Snapshot Studio — Exhibit Layout</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Snapshot Studio home">
+          <span class="brand-mark" aria-hidden="true">
+            <span></span>
+          </span>
+          <span class="brand-copy">
+            <span class="brand-kicker">Exhibit layout</span>
+            <span class="brand-title">Snapshot Studio</span>
+          </span>
+        </a>
+
+        <div class="topbar-context" aria-label="Current room">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>Gallery 01</span>
+          <span class="context-divider"></span>
+          <span class="muted">Open Hall</span>
+        </div>
+
+        <div class="topbar-actions">
+          <input
+            id="import-file"
+            class="visually-hidden"
+            type="file"
+            accept=".json,application/json"
+            aria-label="Choose a layout JSON file"
+          />
+          <button id="import-json" class="button button-ghost" type="button" aria-label="Import layout JSON">
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M8 11.5V2.5m0 9L4.75 8.25M8 11.5l3.25-3.25M2.75 12.25v1.25h10.5v-1.25" />
+            </svg>
+            <span>Import JSON</span>
+          </button>
+          <button id="export-json" class="button button-dark" type="button" aria-label="Export layout JSON">
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M8 2.5v9m0-9L4.75 5.75M8 2.5l3.25 3.25M2.75 12.25v1.25h10.5v-1.25" />
+            </svg>
+            <span>Export JSON</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="stage-panel" aria-label="Interactive gallery scene">
+          <div id="viewport" class="viewport" aria-label="3D gallery viewport"></div>
+
+          <div class="stage-shade" aria-hidden="true"></div>
+
+          <div class="stage-heading">
+            <span class="stage-index">01</span>
+            <span>
+              <span class="stage-kicker">Live snapshot</span>
+              <span class="stage-title">Open Hall</span>
+            </span>
+          </div>
+
+          <div class="stage-status" aria-live="polite">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="stage-status-text">Layout in bounds</span>
+          </div>
+
+          <div class="stage-footer">
+            <div class="stage-help">
+              <span><b>Drag</b> orbit</span>
+              <span><b>Scroll</b> zoom</span>
+              <span><b>Select</b> object</span>
+            </div>
+            <div class="axis-mark" aria-hidden="true">
+              <span class="axis-x">X</span>
+              <span class="axis-z">Z</span>
+            </div>
+          </div>
+
+          <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+        </section>
+
+        <aside class="inspector" aria-label="Layout inspector">
+          <div class="inspector-heading">
+            <div>
+              <p class="panel-kicker">Inspector</p>
+              <h1>Compose the room</h1>
+            </div>
+            <span id="revision-count" class="count-badge">0 saved</span>
+          </div>
+
+          <div class="inspector-body">
+            <section class="control-section element-section" aria-labelledby="element-heading">
+              <div class="section-heading">
+                <span class="section-number">01</span>
+                <h2 id="element-heading">Element</h2>
+              </div>
+
+              <label class="field-label" for="element-select">Top-level object</label>
+              <div class="select-wrap">
+                <select id="element-select" aria-describedby="element-description">
+                  <option value="plinth-panel">Plinth &amp; Panel</option>
+                  <option value="gallery-bench">Gallery Bench</option>
+                  <option value="ceramic-study">Ceramic Study</option>
+                </select>
+                <svg class="select-chevron" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="m4 6 4 4 4-4" />
+                </svg>
+              </div>
+              <p id="element-description" class="element-description">
+                <span class="element-swatch" aria-hidden="true"></span>
+                <span id="element-description-text">Nested group · 3 parts</span>
+              </p>
+            </section>
+
+            <section class="control-section transform-section" aria-labelledby="transform-heading">
+              <div class="section-heading">
+                <span class="section-number">02</span>
+                <h2 id="transform-heading">Transform</h2>
+                <span id="bounds-mode" class="section-meta">In bounds</span>
+              </div>
+
+              <div class="coordinate-grid">
+                <label class="number-field" for="position-x">
+                  <span class="field-label">Position X</span>
+                  <span class="input-shell">
+                    <input
+                      id="position-x"
+                      name="position-x"
+                      type="number"
+                      inputmode="decimal"
+                      step="0.01"
+                      aria-describedby="bounds-note field-error"
+                    />
+                    <span class="unit">m</span>
+                  </span>
+                </label>
+                <label class="number-field" for="position-z">
+                  <span class="field-label">Position Z</span>
+                  <span class="input-shell">
+                    <input
+                      id="position-z"
+                      name="position-z"
+                      type="number"
+                      inputmode="decimal"
+                      step="0.01"
+                      aria-describedby="bounds-note field-error"
+                    />
+                    <span class="unit">m</span>
+                  </span>
+                </label>
+              </div>
+
+              <div class="rotation-block">
+                <div class="rotation-heading">
+                  <label class="field-label" for="rotation-y">Rotation Y</label>
+                  <span class="input-shell compact">
+                    <input
+                      id="rotation-y"
+                      name="rotation-y"
+                      type="number"
+                      inputmode="decimal"
+                      step="1"
+                      aria-describedby="bounds-note field-error"
+                    />
+                    <span class="unit">deg</span>
+                  </span>
+                </div>
+                <input
+                  id="rotation-range"
+                  class="range-input"
+                  type="range"
+                  min="-180"
+                  max="180"
+                  step="1"
+                  aria-label="Rotation Y angle in degrees"
+                />
+                <div class="range-labels" aria-hidden="true">
+                  <span>−180°</span>
+                  <span>0°</span>
+                  <span>180°</span>
+                </div>
+              </div>
+
+              <div class="visibility-row">
+                <div>
+                  <span id="visibility-label" class="field-label">Visibility</span>
+                  <span class="visibility-caption">Include in current snapshot</span>
+                </div>
+                <label class="switch">
+                  <input id="visibility-toggle" type="checkbox" checked aria-labelledby="visibility-label" />
+                  <span class="switch-track" aria-hidden="true"><span></span></span>
+                  <span class="visually-hidden">Toggle element visibility</span>
+                </label>
+              </div>
+
+              <p id="field-error" class="field-error" role="alert"></p>
+              <p id="bounds-note" class="bounds-note">
+                <span class="bounds-icon" aria-hidden="true"></span>
+                <span id="bounds-readout">X −4.75 to 4.75 · Z −4.15 to 4.15 m</span>
+              </p>
+            </section>
+
+            <section class="control-section camera-section" aria-labelledby="camera-heading">
+              <div class="section-heading">
+                <span class="section-number">03</span>
+                <h2 id="camera-heading">Camera bookmarks</h2>
+              </div>
+              <div class="camera-grid">
+                <button id="camera-overview" class="camera-button is-active" type="button" aria-pressed="true">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3.5 8.5 12 4l8.5 4.5v7L12 20l-8.5-4.5zM3.5 8.5 12 13m8.5-4.5L12 13m0 7v-7" />
+                  </svg>
+                  <span><b>Overview</b><small>Curated wide view</small></span>
+                </button>
+                <button id="camera-person" class="camera-button" type="button" aria-pressed="false">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="7" r="2.4" />
+                    <path d="M7.5 20v-4.5a4.5 4.5 0 0 1 9 0V20M8.5 12.5h7" />
+                  </svg>
+                  <span><b>Person</b><small>1.65 m eye level</small></span>
+                </button>
+              </div>
+            </section>
+
+            <section class="control-section revisions-section" aria-labelledby="revisions-heading">
+              <div class="section-heading">
+                <span class="section-number">04</span>
+                <h2 id="revisions-heading">Layout revisions</h2>
+              </div>
+
+              <div class="save-row">
+                <input
+                  id="revision-name"
+                  class="text-input"
+                  type="text"
+                  maxlength="48"
+                  placeholder="Name this revision"
+                  aria-label="Revision name"
+                />
+                <button id="save-revision" class="button button-accent" type="button">Save</button>
+              </div>
+
+              <div id="revision-list" class="revision-list" aria-live="polite"></div>
+
+              <button id="reset-layout" class="reset-button" type="button">
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M3.25 5.5A5.25 5.25 0 1 1 2.75 9M3.25 5.5V2.25M3.25 5.5H6.5" />
+                </svg>
+                Reset to original layout
+              </button>
+            </section>
+          </div>
+        </aside>
+      </main>
+    </div>
+
+    <noscript>
+      <div class="noscript-message">This studio needs JavaScript to render the gallery scene.</div>
+    </noscript>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
