@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conduit / Network Flow</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">{"imports":{"three":"../../../vendor/three/build/three.module.js","three/addons/":"../../../vendor/three/examples/jsm/"}}</script>
+</head>
+<body>
+  <header><a class="brand" href="./"><span class="brand-mark">≋</span> CONDUIT <span class="divider"></span><span class="subbrand">Network operations</span></a><span class="environment"><i></i> MACHINE ROOM <b>04</b></span></header>
+  <main>
+    <div class="page-heading"><div><div class="eyebrow">INFRASTRUCTURE / FLOW MONITOR</div><h1>Network flow</h1><p>Machine room topology & traffic playback</p></div><div class="source"><i></i><div>DATA SOURCE<strong>flow-rates.json <span>v1.0</span></strong></div></div></div>
+    <div class="workspace">
+      <section class="viewport"><div class="view-top"><span><i></i> LIVE TOPOLOGY</span><span class="view-mode">PERSPECTIVE <span> / </span> 3D</span></div><div id="scene"></div><div class="view-bottom"><span><i class="cyan"></i> Dedicated network <i class="rose"></i> Mobile network</span><span>7 CONNECTIONS <b>•</b> 2 ZONES</span></div><div class="axis"><span>Y</span><span>Z</span><span>X</span></div></section>
+      <aside><div class="aside-heading">Network overview <span>02</span></div><div class="zone"><div class="zone-title"><span class="zone-number">01</span><span>Dedicated network<small>专线网络接入区</small></span><i class="cyan"></i></div><div class="metrics"><div><strong>100</strong><span>Machines</span></div><div><strong>05</strong><span>Connections</span></div></div><div class="risk"><span><i></i> High-risk machines</span><strong>10 <small>/ 10%</small></strong></div></div><div class="zone"><div class="zone-title"><span class="zone-number">02</span><span>Mobile network<small>移动网络接入区</small></span><i class="rose"></i></div><div class="metrics"><div><strong>59</strong><span>Machines</span></div><div><strong>02</strong><span>Connections</span></div></div><div class="risk low"><span><i></i> Low-risk machines</span><strong>5 <small>/ 8%</small></strong></div></div><div class="connections"><div class="aside-heading">Flow channels <span>RATE / SEC</span></div><div id="channels"></div></div><div class="data-status"><i></i><span id="data-status">Loading flow data…</span></div></aside>
+    </div>
+    <section class="transport"><div class="transport-title"><span class="eyebrow">PLAYBACK</span><strong id="playback-status">Paused</strong></div><div class="transport-buttons"><button id="play" class="primary" title="Play" aria-label="Play"><svg viewBox="0 0 24 24"><path d="m9 5 10 7-10 7Z"/></svg></button><button id="step" title="Step one frame" aria-label="Step one frame"><svg viewBox="0 0 24 24"><path d="m5 5 10 7-10 7Z"/><path d="M19 5v14"/></svg></button><button id="reset" title="Reset playback" aria-label="Reset playback"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 8M4 4v6h6"/></svg></button></div><div class="time"><strong id="time">00:00.000</strong><span>ELAPSED TIME</span></div><div class="direction"><label>Direction</label><div class="segmented"><button id="forward" aria-pressed="true">Forward <span>→</span></button><button id="reverse" aria-pressed="false">Reverse <span>←</span></button></div></div><div class="speed"><label for="speed">Speed</label><select id="speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1.0×</option><option value="2">2.0×</option><option value="4">4.0×</option></select></div><button id="reload" class="reload"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 0 0-14-4L3 9m0-6v6h6m-5 5a8 8 0 0 0 14 4l3-3m0 6v-6h-6"/></svg>Reload Data</button></section>
+    <div class="footer"><span><i></i> All systems connected</span><span>CONDUIT <b>/</b> MACHINE ROOM 04</span><span>DETERMINISTIC PLAYBACK <b>·</b> 60 FPS STEP</span></div><div id="error" role="alert" hidden></div>
+  </main><script type="module" src="./app.js"></script>
+</body></html>

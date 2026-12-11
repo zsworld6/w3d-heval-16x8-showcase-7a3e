@@ -1,0 +1,44 @@
+:root { color-scheme: dark; font-family: Arial, sans-serif; }
+body { font-family: Arial, sans-serif; background: #193f46; }
+.identity { position: fixed; z-index: 4; left: 32px; top: 28px; display: flex; align-items: center; gap: 12px; color: #fff; font-size: 19px; font-weight: 700; letter-spacing: 0; pointer-events: none; }
+.brand-mark { font-size: 38px; color: #94e5da; }
+.identity small { display: block; font-size: 9px; font-weight: 400; margin-top: 5px; }
+.live { margin-left: 24px; font-size: 10px; padding-left: 12px; border-left: 1px solid #ffffff50; color: #c4e6df; }
+.trench-shell { position: fixed; z-index: 4; top: 108px; left: 32px; width: 310px; color: #e6eeed; background: #12282bec; border: 1px solid #839f9d55; border-radius: 6px; box-shadow: 0 12px 40px #001c2440; overflow: auto; max-height: calc(100dvh - 140px); touch-action: pan-y; }
+#trench-toggle { display: flex; justify-content: space-between; width: 100%; padding: 15px 20px; color: #e2eeec; background: #ffffff06; border-bottom: 1px solid #ffffff16; font-size: 12px; font-weight: 500; }
+#toggle-symbol { font-size: 18px; }
+#trench-panel { padding: 22px 20px 0; }
+#trench-panel[hidden] { display: none; }
+.panel-kicker { font-size: 9px; color: #8ca9a8; display: flex; justify-content: space-between; }
+h1 { font-size: 25px; font-weight: 500; margin: 10px 0 26px; }
+fieldset { border: 0; border-top: 1px solid #ffffff18; padding: 16px 0 22px; margin: 0; }
+legend { padding: 0 10px 0 0; font-size: 9px; color: #92aaa9; }
+.field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 17px 12px; }
+label { font-size: 11px; color: #b7c8c6; min-width: 0; }
+label span { float: right; color: #6f9290; font-size: 10px; }
+input[type=number] { display: block; box-sizing: border-box; margin-top: 8px; width: 100%; height: 39px; border: 1px solid #55716f; border-radius: 3px; background: #0c2023; color: #f0f7f5; font: 14px Arial, sans-serif; padding: 8px 10px; user-select: text; }
+input:focus { outline: 2px solid #72d6bc; outline-offset: 1px; }
+#trench-form button { width: 100%; height: 41px; border-radius: 3px; font-size: 12px; justify-content: space-between; padding: 0 14px; }
+.apply { background: #a5e3ca; color: #133b31; margin-bottom: 9px; }
+.reset { background: transparent; color: #c1d0cc; border: 1px solid #68817b; }
+.status-area { border-top: 1px solid #ffffff18; margin-top: 22px; padding: 18px 0; }
+.status-label { font-size: 9px; color: #91aaa4; margin-bottom: 10px; }
+.status-label i { display: inline-block; background: #a5e3ca; width: 5px; height: 5px; border-radius: 50%; margin-right: 5px; }
+output { font-size: 12px; line-height: 1.7; color: #cee3dc; display: block; }
+#trench-error { color: #ffb6a7; font-size: 12px; line-height: 1.5; margin: 5px 0 0; }
+#trench-error:empty { display: none; }
+.trench-shell footer { border-top: 1px solid #ffffff18; margin: 0 -20px; padding: 14px 20px; display: flex; justify-content: space-between; font-size: 8px; color: #839f98; }
+.scene-caption { position: fixed; z-index: 2; right: 28px; bottom: 26px; color: #efffff; text-align: right; pointer-events: none; }
+.scene-caption span { display: block; font-size: 10px; margin-top: 7px; }
+.scene-caption span:first-child { font-size: 12px; }
+body > div > button { color: #dcece6; background: #142e31cc; border: 1px solid #8baba355; }
+@media (max-width: 600px) {
+ .identity { left: 18px; top: 16px; font-size: 15px; gap: 8px; }
+ .brand-mark { font-size: 30px; }
+ .live { display: none; }
+ .trench-shell { left: 16px; top: 85px; width: 272px; max-height: calc(100dvh - 114px); }
+ #trench-panel { padding: 18px 17px 0; }
+ h1 { font-size: 23px; margin-bottom: 20px; }
+ .trench-shell footer { margin: 0 -17px; padding: 12px 17px; }
+ .scene-caption { right: 16px; bottom: 18px; }
+}

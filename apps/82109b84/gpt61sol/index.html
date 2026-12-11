@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orbit / Solar System Timeline</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{"imports":{"three":"../../../vendor/three/build/three.module.js","three/addons/":"../../../vendor/three/examples/jsm/"}}</script>
+</head>
+<body>
+  <main id="universe" aria-label="Interactive solar system"></main>
+  <header><a class="brand" href="./">O<span class="brand-orbit">◌</span>RBIT<span class="brand-dot">.</span></a><span class="edition">SOLAR SYSTEM OBSERVATORY</span><span class="live"><i></i> SIMULATION / 01</span></header>
+  <section class="heading"><div class="eyebrow">CELESTIAL MECHANICS</div><h1>A moment in orbit.</h1><p>Eight worlds. One shared timeline.</p></section>
+  <aside class="scene-key"><span class="key-line"></span> HELIOCENTRIC ORBITS <span class="key-separator">/</span> TIME IN SECONDS</aside>
+  <section class="timeline" aria-label="Orbit timeline controls">
+    <div class="panel-top"><div class="timeline-title"><span class="eyebrow">MISSION TIMELINE</span><span id="status">Paused</span></div><div class="time-field"><label for="time">SIMULATION TIME</label><div><input id="time" type="text" inputmode="decimal" value="0.00" aria-describedby="error" aria-label="Simulation time in seconds"><span>s</span><span class="duration">/ 120.00 s</span></div></div></div>
+    <div class="track"><input id="timeline" type="range" min="0" max="120" step="0.01" value="0" aria-label="Timeline"><div class="ticks"><span>00</span><span>30</span><span>60</span><span>90</span><span>120 s</span></div></div>
+    <div class="panel-bottom"><div class="transport"><button id="play" class="primary" title="Play" aria-label="Play"><span id="play-icon">▶</span><span id="play-label">Play</span></button><button id="back" class="icon" title="Step back 1 second" aria-label="Step back 1 second">❮</button><button id="forward" class="icon" title="Step forward 1 second" aria-label="Step forward 1 second">❯</button><span class="divider"></span><button id="reset" class="icon" title="Reset timeline" aria-label="Reset timeline">↺</button></div><div class="speed"><label for="speed">PLAYBACK SPEED</label><select id="speed" aria-label="Playback speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option></select></div></div>
+    <p id="error" role="alert" aria-live="polite"></p>
+  </section>
+  <footer><span>ORBITAL STUDIES <b>001—008</b></span><span>A SYSTEM IN MOTION</span></footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

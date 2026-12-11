@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101513">
+  <title>Ribbon Field Inspector</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{"imports":{"three":"../../../vendor/three/build/three.module.js","three/addons/":"../../../vendor/three/examples/jsm/"}}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="brand">Ribbon Field <span>Inspector</span></div>
+    <span class="version">V.01</span>
+    <div class="local"><span class="status-dot"></span> LOCAL WORKSPACE</div>
+  </header>
+  <main>
+    <aside class="inspector">
+      <div class="panel-heading"><span>FIELD / 001</span><span class="live-dot"></span></div>
+      <h1>Follow the flow.</h1>
+      <p class="subtitle">Procedural ribbon study</p>
+      <div class="field-stats"><div><strong>64</strong><span>RIBBONS</span></div><div><strong>3D</strong><span>POLYLINES</span></div><div><strong>06</strong><span>COLORS</span></div></div>
+      <section class="selection-section">
+        <div class="section-label">01 <h2>Selection</h2><span id="selection-dot"></span></div>
+        <label for="ribbon-id">Ribbon ID <span>00 - 63</span></label>
+        <div class="id-entry"><span>#</span><input id="ribbon-id" type="number" min="0" max="63" step="1" placeholder="Select a ribbon" aria-describedby="id-error"><button id="select-id" title="Select ribbon" aria-label="Select ribbon">↵</button></div>
+        <div id="id-error" role="alert"></div>
+        <dl><div><dt>Polyline length</dt><dd id="length">—</dd></div><div><dt>Color</dt><dd class="color-value"><i id="color-dot"></i><span id="color-name">—</span></dd></div></dl>
+      </section>
+      <section>
+        <div class="section-label">02 <h2>Color palette</h2></div>
+        <div class="palette" id="palette"></div>
+        <button class="clear-button" id="clear-colors"><span aria-hidden="true">↺</span> Clear all colors</button>
+      </section>
+      <section class="inspect-section">
+        <div class="section-label">03 <h2>Isolate</h2></div>
+        <label class="toggle-row" for="inspect"><span>Inspect Mode <kbd>I</kbd></span><input id="inspect" type="checkbox" role="switch"><span class="switch" aria-hidden="true"></span></label>
+        <div class="view-description" id="view-description">Full field <span>Perspective view</span></div>
+      </section>
+      <div class="sidebar-footer"><span class="tiny-mark">∿</span><div>ORDER IN MOTION<span>Deterministic geometry · Seed 042</span></div></div>
+    </aside>
+    <div class="viewport" id="viewport">
+      <div class="scene-top"><div class="scene-title"><span class="status-dot"></span><span id="scene-mode">FIELD VIEW</span><span class="scene-separator">/</span><span id="visible-count">64 objects</span></div><button id="reset-camera" class="reset-button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 10a9 9 0 1 1 1 7M3 4v6h6"/></svg><span>Reset Camera</span></button></div>
+      <div class="scene-index"><span>R / F</span><div>RIBBON FIELD<span>GENERATIVE SERIES — 001</span></div></div>
+      <div id="hover-label" hidden></div>
+      <div class="scene-bottom"><span id="hover-status">HOVER <b>—</b></span><span id="camera-status">PERSPECTIVE <span class="small-cross">+</span></span></div>
+      <div class="axis" aria-label="3D coordinate axes"><span class="axis-y">Y</span><span class="axis-z">Z</span><span class="axis-x">X</span><i></i><b></b><em></em></div>
+    </div>
+  </main>
+  <footer class="statusbar"><span><i class="status-dot"></i> Scene ready <span class="footer-divider">/</span> <span id="selected-status">No selection</span></span><span>WEBGL <i class="footer-divider">/</i> <span>100% PROCEDURAL</span></span></footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

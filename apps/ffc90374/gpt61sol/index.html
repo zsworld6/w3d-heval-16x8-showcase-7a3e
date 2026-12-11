@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Periodic Centroid Cell Workbench</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">{"imports":{"three":"../../../vendor/three/build/three.module.js","three/addons/":"../../../vendor/three/examples/jsm/"}}</script>
+</head>
+<body>
+  <header><a class="brand" href="./"><span class="brand-icon">⌘</span> CELL / LAB</a><span class="header-label">GEOMETRY EXPLORATIONS</span><span class="local"><i></i> Local workspace</span></header>
+  <main>
+    <div class="page-title"><div><div class="eyebrow">WORKBENCH 01 <span>/</span> COMPUTATIONAL GEOMETRY</div><h1>Periodic Centroid Cell</h1><p>A fixed topology. A continuous space of possibilities.</p></div><button id="export" class="export"><span>↥</span> Export JSON</button></div>
+    <div class="workspace">
+      <section class="viewport-panel"><div class="viewport-top"><div><span class="live-dot"></span> Unit cell <span class="subtle">/ 3D viewport</span></div><span id="mode-badge">PERIODIC SPACE</span></div><div id="viewport"><div class="axis-caption">[0, 1]³ <span>UNIT CUBE</span></div><button id="home" title="Fit view" aria-label="Fit view">⌖</button><div class="scene-legend"><span><i class="point-key"></i>Point</span><span><i class="center-key"></i>Barycenter</span><span><i class="link-key"></i>Dual link</span></div></div><div class="viewport-bottom"><span><i></i> <span id="scene-status">Periodic boundaries active</span></span><span>8 vertices <b>·</b> 6 tetrahedra <b>·</b> 6 dual links</span></div></section>
+      <aside><section class="control-section"><div class="section-heading"><h2>Space & layers</h2><span>01</span></div><label class="periodic-row" for="periodic"><span><strong>Periodic boundaries</strong><small id="mode-description">Minimum-image convention</small></span><input id="periodic" type="checkbox" checked role="switch"><span class="switch"></span></label><div class="layer-list"><label><input id="points-visible" type="checkbox" checked><span class="layer-icon points-icon">●</span>Points<span class="count">08</span></label><label><input id="tets-visible" type="checkbox" checked><span class="layer-icon tet-icon">△</span>Tetrahedra<span class="count">06</span></label><label><input id="links-visible" type="checkbox" checked><span class="layer-icon dual-icon">⌁</span>Dual links<span class="count">06</span></label></div></section>
+      <section class="control-section editor"><div class="section-heading"><h2>Edit point</h2><span>02</span></div><label class="field-label" for="point-select">VERTEX</label><select id="point-select"></select><div class="coordinates"><label>X<input id="coord-x" type="text" inputmode="decimal"></label><label>Y<input id="coord-y" type="text" inputmode="decimal"></label><label>Z<input id="coord-z" type="text" inputmode="decimal"></label></div><div id="error" role="alert"></div><button id="apply" class="primary">Apply coordinates <span>↗</span></button><div class="range-note">Coordinate range <span>0.000 — 1.000</span></div></section>
+      <section class="topology"><div class="section-heading"><h2>Topology</h2><span>FIXED</span></div><div class="topology-stats"><div><strong>8</strong><span>POINTS</span></div><div><strong>6</strong><span>CELLS</span></div><div><strong>6</strong><span>LINKS</span></div></div><button id="reset">↺ <span>Reset workbench</span></button></section></aside>
+    </div>
+    <section class="data-panel"><div class="data-heading"><div><h2>Cell barycenters <span>LIVE DATA</span></h2><p id="data-description">Wrapped centroids in the unit cube</p></div><span class="data-symbol">x̄, ȳ, z̄</span></div><div class="table-scroll"><table><thead><tr><th>CELL</th><th>VERTICES</th><th>X</th><th>Y</th><th>Z</th><th>ADJACENT CELLS</th></tr></thead><tbody id="cell-data"></tbody></table></div></section>
+    <footer><span>CELL / LAB <b>·</b> Periodic geometry studies</span><span>UNIT CUBE <b>/</b> CENTROID DUAL</span></footer>
+  </main><script type="module" src="./app.js"></script>
+</body>
+</html>

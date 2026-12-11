@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pelagic | Seabed Trench</title>
+  <base href="./source/">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="trench.css">
+  <script type="importmap">{"imports":{"three":"../../../../vendor/three/build/three.module.js","three/addons/":"../../../../vendor/three/examples/jsm/"}}</script>
+</head>
+<body>
+  <header class="identity"><span class="brand-mark">≋</span><div>PELAGIC<small>OCEAN EXPLORER</small></div><span class="live">LIVE SCENE</span></header>
+  <aside class="trench-shell">
+    <button id="trench-toggle" aria-expanded="true" aria-controls="trench-panel"><span>Seabed Trench</span><span id="toggle-symbol">−</span></button>
+    <section id="trench-panel">
+      <div class="panel-kicker">TERRAIN OPERATIONS <span>01</span></div>
+      <h1>Seabed Trench</h1>
+      <form id="trench-form" novalidate>
+        <fieldset><legend>CENTER POSITION</legend><div class="field-grid">
+          <label for="centerX">X coordinate <span>m</span><input id="centerX" name="centerX" type="number" value="0" min="-512" max="512" step="any"></label>
+          <label for="centerZ">Z coordinate <span>m</span><input id="centerZ" name="centerZ" type="number" value="-80" min="-512" max="512" step="any"></label>
+        </div></fieldset>
+        <fieldset><legend>EXCAVATION</legend><div class="field-grid">
+          <label for="length">Length <span>m</span><input id="length" name="length" type="number" value="160" min="1" max="1024" step="any"></label>
+          <label for="width">Width <span>m</span><input id="width" name="width" type="number" value="60" min="1" max="1024" step="any"></label>
+          <label for="depth">Depth <span>m</span><input id="depth" name="depth" type="number" value="100" min="1" max="1000" step="any"></label>
+          <label for="heading">Heading <span>deg</span><input id="heading" name="heading" type="number" value="0" min="0" max="360" step="any"></label>
+        </div></fieldset>
+        <button class="apply" type="submit">Apply Trench <span>↘</span></button>
+        <button class="reset" id="reset-terrain" type="button">Reset Terrain <span>↺</span></button>
+      </form>
+      <div class="status-area"><div class="status-label"><i></i> TERRAIN STATUS</div><output id="trench-status" aria-live="polite">Original terrain</output><p id="trench-error" role="alert"></p></div>
+      <footer><span>PROCEDURAL SEABED</span><span>1,024 × 1,024 m</span></footer>
+    </section>
+  </aside>
+  <div class="scene-caption"><span>OPEN WATER</span><span>North Atlantic / Simulation</span></div>
+  <script type="module" src="script.js"></script>
+  <script type="module" src="trench.js"></script>
+</body>
+</html>

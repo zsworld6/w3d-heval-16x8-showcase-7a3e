@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Array Deployment Choreographer</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="layout.css">
+  <script type="importmap">{"imports":{"three":"../../../vendor/three/build/three.module.js","three/addons/":"../../../vendor/three/examples/jsm/"}}</script>
+</head>
+<body>
+  <header class="topbar"><div class="brand"><span class="brand-mark">▦</span> ORBITAL <span class="brand-sub">/ ENGINEERING TOOLS</span></div><div class="local"><span></span> LOCAL WORKSPACE</div></header>
+  <main>
+    <div class="page-heading"><div><div class="eyebrow">MISSION SYSTEMS <span>/</span> MOTION STUDIES</div><h1>Array Deployment Choreographer</h1><p>Dual-wing solar array · Transform & deployment study</p></div><button id="reset" class="quiet" title="Restore the initial scene">↺ <span>Reset Scene</span></button></div>
+    <div class="workspace">
+      <section class="viewport" aria-label="Satellite 3D viewport"><div class="view-header"><span><i class="live-dot"></i> PERSPECTIVE VIEW</span><span class="view-meta">SAT–02 <b>/</b> SOLAR ARRAY</span></div><div id="scene"></div><div class="scene-label"><span class="crosshair">+</span><div>DEPLOYMENT ASSEMBLY<span>2 articulated wings / 1 fixed bus</span></div></div><div class="axis-key"><span class="x">X</span><span class="y">Y</span><span class="z">Z</span><small>WORLD</small></div><div class="view-bottom"><span><i></i> SCENE READY</span><span>GRID 1 m <b>·</b> PERSPECTIVE</span></div></section>
+      <aside class="inspector"><div class="panel-title"><h2>Transform inspector</h2><span>01</span></div><label class="field-label" for="wing">SELECTED OBJECT</label><select id="wing"><option value="wing-left">wing-left</option><option value="wing-right">wing-right</option></select><div class="object-status"><span class="object-chip"></span><span id="object-material">PORT ARRAY</span><span class="editable">EDITABLE</span></div>
+        <form id="transform-form" novalidate><fieldset><legend>Position <span>m</span></legend><div class="triple" id="position-fields"></div></fieldset><fieldset><legend>Rotation <span>deg</span></legend><div class="triple" id="rotation-fields"></div></fieldset><fieldset><legend>Uniform scale <span>×</span></legend><div class="scale-input"><label for="scale">XYZ</label><input id="scale" type="number" step="any" min="0.1" max="3" required></div></fieldset><div class="at-time"><span>KEYFRAME AT</span><strong id="inspector-time">00.00 <small>s</small></strong></div><button class="primary" type="submit"><span>◇</span> Apply Transform <span class="button-arrow">↗</span></button><p id="message" role="status" aria-live="polite">Ready to edit</p></form><div class="inspector-foot"><span class="tiny-square"></span> COMPONENT-WISE LINEAR INTERPOLATION</div></aside>
+      <section class="timeline"><div class="timeline-heading"><div><h2>Deployment timeline</h2><span class="sequence">SEQUENCE 01</span></div><div class="file-actions"><button id="export" title="Export timeline JSON">↓ <span>Export JSON</span></button><button id="import" title="Import timeline JSON">↑ <span>Import JSON</span></button><input id="import-file" type="file" accept=".json,application/json" hidden></div></div><div class="timeline-body"><div class="transport"><button id="play" class="play" aria-label="Play">▶</button><button id="restart" class="restart" title="Restart" aria-label="Restart">↶</button><div class="time-readout"><strong id="time-display">00.00</strong><span>/ 12.00 s</span></div></div><div class="tracks"><div class="ruler"><span>0 s</span><span>2</span><span>4</span><span>6</span><span>8</span><span>10</span><span>12 s</span></div><div class="track"><span class="track-name"><i></i>wing-left</span><div class="track-line" id="left-keys"></div></div><div class="track right-track"><span class="track-name"><i></i>wing-right</span><div class="track-line" id="right-keys"></div></div><input id="scrubber" class="scrubber" type="range" min="0" max="12" step="0.01" value="0" aria-label="Deployment timeline time"></div></div><div class="timeline-footer"><span><i class="diamond"></i> <span id="key-count">6</span> KEYFRAMES <b>·</b> <span id="play-status">PAUSED</span></span><span>12 SECOND DEPLOYMENT <b>/</b> LINEAR</span></div></section>
+    </div><footer><span>ORBITAL LAB <b>/</b> ARRAY KINEMATICS</span><span><i class="live-dot"></i> ALL SYSTEMS NOMINAL</span></footer>
+  </main><script type="module" src="app.js"></script>
+</body>
+</html>

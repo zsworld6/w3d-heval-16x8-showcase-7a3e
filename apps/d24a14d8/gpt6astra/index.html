@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f4ef">
+  <title>Fieldwork — Isosurface Laboratory</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{"imports":{"three":"../../../vendor/three/build/three.module.js","three/addons/":"../../../vendor/three/examples/jsm/"}}</script>
+</head>
+<body>
+  <header><a class="brand" href="./"><span class="brand-mark">f.</span> FIELDWORK<span class="brand-slash">/</span><span class="brand-sub">COMPUTATIONAL STUDIES</span></a><span class="edition">VOL. 01 <span>—</span> IMPLICIT GEOMETRY</span><a class="index-link" href="#parameters">LAB 001 <span>↗</span></a></header>
+  <main>
+    <section class="viewport" aria-label="Interactive three-dimensional metaball surface">
+      <div id="scene"></div>
+      <div class="intro"><div class="eyebrow"><span></span> INTERACTIVE FIELD STUDY / 001</div><h1>Isosurface<br><em>Laboratory</em></h1><p>Form, emerging from a field.</p></div>
+      <div class="scene-tag"><span class="live-dot"></span> PERSPECTIVE <span class="tag-divider">/</span> ORBIT</div>
+      <div class="axis-key"><span class="axis-x">X</span><span class="axis-y">Y</span><span class="axis-z">Z</span> WORLD SPACE</div>
+      <div class="surface-label"><span class="label-line"></span><span>Σ FIELD<br><b>f(x, y, z) = τ</b></span></div>
+      <div class="viewport-footer"><span><i class="status-dot"></i><span id="scene-status">SIMULATION PAUSED</span></span><span>BOUNDED VOLUME <b>2 × 2 × 2</b></span></div>
+      <div id="webgl-error" hidden>WebGL is unavailable. Enable hardware acceleration to view the surface.</div>
+    </section>
+    <aside id="parameters">
+      <div class="panel-heading"><span>Control room</span><span class="small-square">01</span></div>
+      <section class="control-section"><div class="section-label"><span>01 / SIMULATION</span><span id="state-label">PAUSED</span></div>
+        <div class="transport"><button id="play" class="primary"><span id="play-icon">▶</span><span id="play-label">Play</span></button><button id="step" title="Advance one simulation step"><span>▹│</span> Step</button></div>
+        <div class="label-row"><label>Playback speed</label><span class="unit">×</span></div><div class="segmented" role="group" aria-label="Playback speed"><button data-speed="0.25">0.25×</button><button data-speed="0.5">0.5×</button><button data-speed="1" class="selected" aria-pressed="true">1×</button><button data-speed="2">2×</button></div>
+        <div class="label-row timeline-label"><label for="timeline">Timeline</label><output id="time-output">00.00 <span>s</span></output></div><input id="timeline" type="range" min="0" max="20" step="0.01" value="0" aria-label="Simulation timeline"><div class="range-labels"><span>0 s</span><span class="loop">↻ LOOP</span><span>20 s</span></div>
+      </section>
+      <section class="control-section"><div class="section-label"><span>02 / SURFACE</span><span>SCALAR FIELD</span></div><div class="label-row"><label for="isolevel">Isolevel <span class="tau">τ</span></label><span class="unit">0.5 – 3.0</span></div><div class="number-field"><input id="isolevel" type="number" min="0.5" max="3" step="0.05" value="1.20" aria-describedby="iso-error"><span>τ</span></div><p id="iso-error" class="error" role="alert"></p><div class="detail-row"><span>Extraction</span><b>Marching cubes</b></div><div class="detail-row"><span>Interpolation</span><b>Linear</b></div><div class="detail-row"><span>Grid resolution</span><b>40 × 40 × 40</b></div></section>
+      <section class="control-section metrics"><div class="section-label"><span>03 / LIVE METRICS</span><span class="live-dot"></span></div><div class="metric-row"><div><label>Triangles</label><output id="triangles">—</output></div><span class="mesh-icon">△</span></div><div class="detail-row"><span>Simulation time</span><b id="metric-time">0.00 s</b></div><div class="detail-row"><span>Field sources</span><b>5 orbital centers</b></div></section>
+      <button id="reset" class="reset"><span>↺</span> Reset laboratory <span class="reset-end">↗</span></button>
+      <div class="panel-bottom"><span class="live-dot"></span> LOCAL COMPUTATION <span>WEBGL / THREE.JS</span></div>
+    </aside>
+  </main>
+  <footer><div class="footer-title">Continuous field.<br><em>Discrete surface.</em></div><div class="footer-note"><span>THE METHOD</span><p>Five orbital sources. One shared density field.<br>A surface traced at the threshold between inside and out.</p></div><div class="formula">f(p) = Σ <span>wᵢ / ‖p − cᵢ‖²</span><small>f(p) = τ</small></div><span class="footer-number">001 — ∞</span></footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

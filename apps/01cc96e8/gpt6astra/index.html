@@ -1,0 +1,125 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Weltbuilder | Terrain Studio</title><link rel="stylesheet" href="style.css"><script type="importmap">{"imports":{"three":"../../../vendor/three/build/three.module.js","three/addons/":"../../../vendor/three/examples/jsm/"}}</script></head><body><header><div class="brand"><span class="brand-mark">W</span><strong>Weltbuilder</strong><span class="studio">TERRAIN STUDIO</span></div><div class="project-actions"><button id="importProject">Import Project</button><button id="exportProject">Export Project</button><input id="projectFile" type="file" accept=".json,application/json" hidden></div></header><main><section id="viewport"><canvas id="canvas"></canvas><div class="viewport-top"><span class="scene-name"><i></i> Untitled landscape</span><button id="modeToggle">Mode: Orbit</button></div><div id="preview"><span>HEIGHTFIELD</span></div><div class="viewport-bottom"><span>Perspective <b> / </b> Shaded</span><label><input type="checkbox" id="gridToggle" checked> Grid</label></div><div id="projectMessage" role="status" aria-live="polite"></div></section><aside><div class="inspector-title"><span>Landscape</span><span class="badge">PROCEDURAL</span></div><div id="controls">
+            <div class="control-group">
+                <h3>Terrain Generation</h3>
+                
+                <div class="control-item">
+                    <label for="terrainSize">Size (km)</label><input type="range" id="terrainSize" min="1" max="20" value="5" step="1">
+                    <div class="value-display" id="terrainSizeValue">5 km</div>
+                </div>
+                
+                <div class="control-item">
+                    <label for="geologicalComplexity">Geological Complexity</label><input type="range" id="geologicalComplexity" min="0.0" max="2.0" value="1.0" step="0.1">
+                    <div class="value-display" id="geologicalComplexityValue">1.0</div>
+                    
+                </div>
+                
+                <div class="control-item">
+                    <label for="domainWarping">Domain Warping</label><input type="range" id="domainWarping" min="0.0" max="1.0" value="0.5" step="0.05">
+                    <div class="value-display" id="domainWarpingValue">0.50</div>
+                    
+                </div>
+                
+                <div class="control-item">
+                    <label for="reliefAmplitude">Relief Amplitude</label><input type="range" id="reliefAmplitude" min="0.2" max="4.0" value="2.0" step="0.1">
+                    <div class="value-display" id="reliefAmplitudeValue">2.0x</div>
+                    
+                </div>
+                
+                <div class="control-item">
+                    <label for="featureScale">Feature Scale</label><input type="range" id="featureScale" min="0.1" max="3.0" value="1.5" step="0.1">
+                    <div class="value-display" id="featureScaleValue">1.5x</div>
+                    
+                </div>
+                
+                <div class="control-item">
+                    <label>Seed</label>
+                    <div style="display: flex; gap: 8px; align-items: center;">
+                        <input type="number" id="seed" value="123456" style="flex: 1;">
+                        <button title="Randomize seed" aria-label="Randomize seed" id="randomizeSeed" style="width: auto; padding: 6px 8px; font-size: 11px;">&#9858;</button>
+                    </div>
+                    <div class="value-display" id="seedValue">123456</div>
+                </div>
+                
+                
+            </div>
+            
+            <div class="control-group">
+                <h3>Brush Tools</h3>
+                
+                <div class="brush-modes">
+                    <div class="brush-mode active" data-mode="raise">Raise</div>
+                    <div class="brush-mode" data-mode="lower">Lower</div>
+                    <div class="brush-mode" data-mode="smooth">Smooth</div>
+                    <div class="brush-mode" data-mode="flatten">Flatten</div>
+                    <div class="brush-mode" data-mode="mountain">Mountain</div>
+                </div>
+                
+                <div class="control-item">
+                    <label for="brushSize">Brush Size</label><input type="range" id="brushSize" min="1" max="500" value="10" step="1">
+                    <div class="value-display" id="brushSizeValue">10m</div>
+                </div>
+                
+                <div class="control-item">
+                    <label for="brushStrength">Brush Strength</label><input type="range" id="brushStrength" min="0.1" max="2.0" value="0.5" step="0.1">
+                    <div class="value-display" id="brushStrengthValue">0.5</div>
+                </div>
+            </div>
+            
+            <div class="control-group">
+                <h3>Mountain Presets</h3>
+                
+                <div class="control-item">
+                    <button id="alaskanPreset" class="mountain-preset"> Alaskan/Everest</button>
+                </div>
+                
+                <div class="control-item">
+                    <button id="desertMountainPreset" class="mountain-preset"> Nevada/New Mexico</button>
+                </div>
+                
+                
+            </div>
+            
+            <div class="control-group">
+                <h3>Erosion Presets</h3>
+                
+                <div class="control-item">
+                    <button id="gentleErosion" class="erosion-preset"> Gentle Rain</button>
+                </div>
+                
+                <div class="control-item">
+                    <button id="createRiver" class="erosion-preset"> Create River</button>
+                </div>
+            </div>
+            
+            <div class="control-group">
+                <h3>Custom Erosion</h3>
+                
+                <div class="control-item">
+                    <label for="erosionIterations">Iterations</label><input type="range" id="erosionIterations" min="10" max="500" value="100" step="10">
+                    <div class="value-display" id="erosionIterationsValue">100</div>
+                </div>
+                
+                <div class="control-item">
+                    <label for="rainStrength">Rain Strength</label><input type="range" id="rainStrength" min="0.001" max="0.1" value="0.02" step="0.001">
+                    <div class="value-display" id="rainStrengthValue">0.020</div>
+                </div>
+                
+                <div class="control-item">
+                    <label for="erosionStrength">Erosion Strength</label><input type="range" id="erosionStrength" min="0.1" max="1.0" value="0.3" step="0.05">
+                    <div class="value-display" id="erosionStrengthValue">0.30</div>
+                </div>
+                
+                <div class="control-item">
+                    <label for="thermalRate">Thermal Rate</label><input type="range" id="thermalRate" min="0.01" max="0.5" value="0.1" step="0.01">
+                    <div class="value-display" id="thermalRateValue">0.10</div>
+                </div>
+                
+                <div class="control-item">
+                    <button id="applyCustomErosion">Apply Custom Erosion</button>
+                </div>
+                
+                
+            </div>
+            
+
+        <div class="control-group"><h3>Terrain setup</h3><div class="control-item"><label for="terrainType">Landscape</label><select id="terrainType"><option value="continental">continental</option><option value="island_chain">island chain</option><option value="mountain_range">mountain range</option><option value="valley_system">valley system</option><option value="plateau">plateau</option><option value="coastal">coastal</option><option value="desert">desert</option><option value="volcanic">volcanic</option><option value="glacier">glacier</option><option value="canyon">canyon</option></select></div><div class="control-item"><label for="resolution">Resolution</label><input id="resolution" type="number" min="2" max="256" value="256"></div><label class="check"><input type="checkbox" id="advancedMode" checked> Advanced generation</label></div></div><div class="export-footer"><button id="exportHeightmap">Export Heightmap <span>PNG</span></button></div></aside></main><footer><span><i></i> Local workspace</span><span>WELTBUILDER <b> / </b> 1.0</span></footer><script type="module" src="app/main.js"></script></body></html>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pelagic / Ocean Lab</title>
+  <base href="./source/">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./trench.css">
+  <script type="importmap">{"imports":{"three":"../../../../vendor/three/build/three.module.js","three/addons/":"../../../../vendor/three/examples/jsm/"}}</script>
+</head>
+<body>
+  <header class="lab-header"><a class="brand" href="../"><span class="brand-mark">P</span> PELAGIC <span class="brand-detail">OCEAN LAB</span></a><span class="live-state"><i></i> LIVE SIMULATION</span></header>
+  <aside class="trench-shell" aria-label="Terrain tools">
+    <button id="trench-toggle" aria-expanded="true" aria-controls="trench-panel"><span class="tool-icon">&#8862;</span><span>Seabed Trench</span><span id="toggle-symbol">−</span></button>
+    <section id="trench-panel">
+      <div class="panel-intro"><span class="eyebrow">TERRAIN / 01</span><h1>Seabed Trench</h1><span class="panel-tag">Rectangular excavation</span></div>
+      <form id="trench-form" novalidate>
+        <fieldset><legend>POSITION</legend><div class="field-grid" id="position-fields"></div></fieldset>
+        <fieldset><legend>DIMENSIONS</legend><div class="field-grid" id="dimension-fields"></div></fieldset>
+        <fieldset><legend>ORIENTATION</legend><div id="heading-fields"></div></fieldset>
+        <button class="apply-button" type="submit"><span>Apply Trench</span><span aria-hidden="true">↗</span></button>
+        <button class="reset-button" id="reset-terrain" type="button"><span aria-hidden="true">↺</span> Reset Terrain</button>
+      </form>
+      <div class="status-section"><span class="eyebrow">TERRAIN STATUS</span><p id="trench-status" role="status">Original terrain</p><p id="trench-error" role="alert" hidden></p></div>
+      <div class="panel-footer"><span>WORLD SPACE</span><span>METERS / DEGREES</span></div>
+    </section>
+  </aside>
+  <footer class="scene-footer"><span><i></i> OCEAN ENVIRONMENT</span><span>PROCEDURAL SEABED <b>/</b> 1,024 × 1,024 m</span></footer>
+  <script type="module" src="./script.js"></script>
+  <script type="module" src="./scripts/TrenchPanel.js"></script>
+</body>
+</html>

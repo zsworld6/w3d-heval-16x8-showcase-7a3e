@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Periodic Centroid Cell Workbench</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{"imports":{"three":"../../../vendor/three/build/three.module.js","three/addons/":"../../../vendor/three/examples/jsm/"}}</script>
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="./"><span class="brand-icon">⌘</span> CELL<span class="brand-light">LAB</span></a><span class="header-divider"></span><span class="workspace-name">Geometry workspace</span><span class="local"><i></i> Local workspace</span><span class="version">v1.0</span></header>
+  <main>
+    <div class="page-heading"><div><div class="eyebrow">COMPUTATIONAL GEOMETRY <span>/</span> EXPLORER 01</div><h1>Periodic Centroid Cell Workbench</h1><p>A fixed tetrahedral topology. A different perspective on connectivity.</p></div><button id="export" class="button primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v12m-4-4 4 4 4-4M5 15v5h14v-5"/></svg>Export JSON</button></div>
+    <div class="workbench">
+      <section class="viewport-panel" aria-label="Interactive three dimensional cell">
+        <div class="viewport-bar"><span><i class="status-dot"></i> UNIT CELL <span class="bar-detail">/ 3D VIEW</span></span><span class="mode-badge" id="mode-badge">PERIODIC</span></div>
+        <div id="viewport"><div class="scene-label"><strong>Ω <span>[0, 1]³</span></strong><span>UNIT CUBE</span></div><div class="view-tools"><button id="home-view" title="Restore camera view" aria-label="Restore camera view">⌂</button></div><div class="scene-key"><span><i class="point-key"></i>Vertex</span><span><i class="center-key"></i>Barycenter</span><span><i class="line-key"></i>Dual link</span></div><div class="axis-caption">RIGHT-HANDED · XYZ</div></div>
+        <div class="viewport-footer"><span><i class="status-dot"></i> <span id="scene-status">Geometry synchronized</span></span><span>UNIT SCALE <b>1.000</b></span></div>
+      </section>
+      <aside class="controls">
+        <section class="control-section"><div class="section-heading"><h2>Cell configuration</h2><span class="section-number">01</span></div><div class="toggle-row"><div><label for="periodic">Periodic boundaries</label><span id="boundary-description">Minimum-image convention</span></div><label class="switch"><input id="periodic" type="checkbox" checked><span></span></label></div><div class="properties"><span>Domain <b>Unit cube</b></span><span>Topology <b>Fixed tetrahedral</b></span></div></section>
+        <section class="control-section"><div class="section-heading"><h2>Scene layers</h2><span class="section-number">02</span></div><label class="layer"><input id="points-visible" type="checkbox" checked><i class="point-key"></i><span>Points</span><b>8</b></label><label class="layer"><input id="tets-visible" type="checkbox" checked><i class="tet-key"></i><span>Tetrahedra</span><b>6</b></label><label class="layer"><input id="links-visible" type="checkbox" checked><i class="line-key"></i><span>Dual links</span><b>6</b></label></section>
+        <section class="control-section edit-section"><div class="section-heading"><h2>Edit point</h2><span class="section-number">03</span></div><label class="field-label" for="point-select">VERTEX</label><select id="point-select"></select><form id="point-form" novalidate><div class="coordinates"><label><span class="x-color">X</span><input id="coord-x" aria-label="X coordinate" type="number" step="0.01" min="0" max="1" required></label><label><span class="y-color">Y</span><input id="coord-y" aria-label="Y coordinate" type="number" step="0.01" min="0" max="1" required></label><label><span class="z-color">Z</span><input id="coord-z" aria-label="Z coordinate" type="number" step="0.01" min="0" max="1" required></label></div><div class="coordinate-range">COORDINATE RANGE <span>0.00 – 1.00</span></div><button class="button apply" type="submit">Apply coordinates <span>↗</span></button><p id="input-message" role="status" aria-live="polite"></p></form></section>
+        <section class="control-section summary-section"><div class="section-heading"><h2>Topology summary</h2><span class="section-number">04</span></div><div class="metrics"><div><strong>8</strong><span>VERTICES</span></div><div><strong>6</strong><span>CELLS</span></div><div><strong>6</strong><span>LINKS</span></div></div><div class="topology-note"><i></i> Shared triangular faces</div></section>
+        <div class="reset-row"><button id="reset"><span>↺</span> Reset defaults</button><span>CAMERA PRESERVED</span></div>
+      </aside>
+    </div>
+    <section class="data-strip"><div class="data-title"><span class="eyebrow">CELL COMPLEX</span><h2>Fixed topology</h2></div><div class="tet-list" id="tet-list"></div></section>
+    <footer><span>CELLLAB <span class="footer-dot">/</span> PERIODIC GEOMETRY SERIES</span><span>Three.js <span class="footer-dot">·</span> Local computation</span></footer>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

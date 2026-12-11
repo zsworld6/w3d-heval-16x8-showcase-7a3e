@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orbit / Solar System Timeline</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{"imports":{"three":"../../../vendor/three/build/three.module.js","three/addons/":"../../../vendor/three/examples/jsm/"}}</script>
+</head>
+<body>
+  <main id="universe" aria-label="Interactive solar system"></main>
+  <header><div class="brand"><span class="brand-icon">◎</span> ORBIT<span class="divider"></span><span class="subtitle">SOLAR SYSTEM</span></div><div class="edition">SIMULATION / 001</div></header>
+  <section class="heading"><div class="eyebrow">CELESTIAL MECHANICS</div><h1>A moment in orbit.</h1><p>Eight worlds. One shared clock.</p></section>
+  <aside class="bodies"><div class="eyebrow">ORBITAL BODIES <span>08</span></div><ol id="planet-list"></ol><div class="origin"><span>■</span> Monolith <small>ORIGIN</small></div></aside>
+  <section class="timeline" aria-label="Orbit timeline">
+    <div class="timeline-top"><div class="timeline-title"><span id="status-dot"></span><span id="status">PAUSED</span></div><div class="time-field"><label for="time-input">SIMULATION TIME</label><input id="time-input" type="text" inputmode="decimal" value="0.00" autocomplete="off" aria-describedby="time-error"><span>s</span><span class="duration">/ 120.00 s</span></div></div>
+    <div class="track"><input id="timeline-slider" aria-label="Simulation timeline" type="range" min="0" max="120" step="0.01" value="0"><div class="ticks"><span>0 s</span><span>30 s</span><span>60 s</span><span>90 s</span><span>120 s</span></div></div>
+    <div class="toolbar"><div class="transport"><button id="reset" title="Reset" aria-label="Reset">↺</button><span class="separator"></span><button id="step-back" title="Step Back" aria-label="Step Back">❮</button><button id="play" class="primary" aria-label="Play"><span id="play-icon">▶</span><span id="play-label">Play</span></button><button id="step-forward" title="Step Forward" aria-label="Step Forward">❯</button></div><div class="speed"><label for="speed">SPEED</label><select id="speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option></select></div><span class="step-note">STEP / 0.5 s</span></div>
+    <div id="time-error" role="alert"></div>
+  </section>
+  <footer><span>THE MONOLITH PROJECT</span><span>LOCAL TIME · DETERMINISTIC ORBITS</span></footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

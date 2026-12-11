@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fieldwork — Isosurface Laboratory</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{"imports":{"three":"../../../vendor/three/build/three.module.js","three/addons/":"../../../vendor/three/examples/jsm/"}}</script>
+</head>
+<body>
+  <header><a class="brand" href="./"><span class="brand-mark">f<span>↗</span></span>fieldwork<span class="brand-dot">®</span></a><div class="header-right"><span class="lab-tag">EXPERIMENT 001</span><span class="status-dot"></span><span>REAL-TIME GEOMETRY</span></div></header>
+  <main>
+    <div class="page-heading"><div><div class="eyebrow">COMPUTATIONAL FORMS / VOLUME 01</div><h1>Isosurface Laboratory<span>.</span></h1><p>Continuous fields. Emergent forms.</p></div><div class="heading-note"><span class="tiny-cross">+</span> AN INTERACTIVE STUDY<br>IN IMPLICIT GEOMETRY</div></div>
+    <section class="workspace">
+      <div class="viewport"><div class="view-top"><span><i class="status-dot"></i> LIVE FIELD</span><span>PERSPECTIVE <span class="muted">/ 01</span></span></div><div id="scene" aria-label="Interactive three-dimensional metaball surface"></div><div class="axis-key"><span class="axis-y">Y</span><span class="axis-x">X</span><span class="axis-z">Z</span><i></i></div><div class="view-bottom"><span><span class="small-square"></span> METABALL SYSTEM</span><span>ISO <b id="iso-label">1.00</b></span></div></div>
+      <aside><div class="panel-title"><h2>Field controls</h2><span>01 — 03</span></div>
+        <section class="control-section"><div class="section-label"><span>01 / SIMULATION</span><span id="state-label" class="state">PAUSED</span></div><div class="play-row"><button id="play" class="primary"><span id="play-icon">▶</span><span id="play-label">Play simulation</span></button><button id="step" class="icon-button" title="Advance one simulation step" aria-label="Advance one simulation step">▹|</button></div><div class="label-row"><label>Playback speed</label><span id="speed-value">1.0×</span></div><div class="segments" aria-label="Playback speed"><button data-speed="0.25">0.25×</button><button data-speed="0.5">0.5×</button><button data-speed="1" class="active" aria-pressed="true">1×</button><button data-speed="2">2×</button></div><div class="label-row timeline-label"><label for="timeline">Timeline</label><span><b id="time-value">0.00</b><span class="subtle"> / 20.00 s</span></span></div><input id="timeline" type="range" min="0" max="20" step="0.01" value="0"><div class="range-labels"><span>0 s</span><span>10 s</span><span>20 s</span></div></section>
+        <section class="control-section"><div class="section-label"><span>02 / SURFACE</span><span class="mini-symbol">◇</span></div><div class="label-row"><label for="isolevel">Isolevel <span class="subtle">τ</span></label><span class="subtle">0.30 – 3.00</span></div><div class="number-field"><input id="isolevel" type="number" min="0.3" max="3" step="0.05" value="1.00" aria-describedby="iso-error"><span>DENSITY</span></div><p id="iso-error" role="alert"></p><div class="property-row"><span>Extraction</span><span>Marching cubes</span></div><div class="property-row"><span>Interpolation</span><span>Linear</span></div><div class="property-row"><span>Sample grid</span><span>40 × 40 × 40</span></div></section>
+        <section class="control-section readout"><div class="section-label"><span>03 / FIELD DATA</span><span class="data-dot"></span></div><div class="data-row"><div><span class="data-label">TRIANGLES</span><strong id="triangle-count">—</strong></div><span class="data-chart">▁▂▅▃▆▄▇▅</span></div><div class="property-row"><span>Simulation time</span><span><b id="simulation-time">0.00</b> s</span></div><div class="property-row"><span>Orbital centers</span><span>5</span></div></section>
+        <div class="reset-wrap"><button id="reset"><span>↺</span> Reset experiment</button></div>
+      </aside>
+    </section>
+    <footer><span><span class="footer-dot"></span> THREE.JS <span class="footer-divider">/</span> WEBGL RENDERER</span><span>FORM IS A FUNCTION OF THE FIELD <span class="footer-arrow">↗</span></span></footer>
+  </main>
+  <style>
+    @media(min-width:621px){
+      .panel-title{padding-top:18px;padding-bottom:18px}
+      .control-section{padding-top:16px;padding-bottom:16px}
+      .section-label{margin-bottom:13px}
+      .play-row{margin-bottom:15px}
+      .timeline-label{margin-top:15px}
+      .number-field{margin-bottom:10px}
+      .property-row{line-height:1.9}
+      .property-row>span:last-child{line-height:2.1}
+      .reset-wrap{padding-top:13px;padding-bottom:13px}
+      .data-row{margin-bottom:8px}
+    }
+  </style>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

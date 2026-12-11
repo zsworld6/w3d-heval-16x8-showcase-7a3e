@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><base href="./source/"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SketchSphere | Pose Review</title>
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">{"imports":{"three":"../../../../vendor/three/build/three.module.js","three/addons/":"../../../../vendor/three/examples/jsm/"}}</script>
+<script type="module" src="./universe.js"></script></head><body>
+<header><a class="brand" href="../index.html"><span class="brand-mark">S</span>SketchSphere</a><span class="workspace">STUDIO <span>/</span> POSE REVIEW</span><span class="local"><i></i> Local workspace</span></header>
+<main><section id="canvas-holder" aria-label="Interactive model viewer"><canvas id="canvas" aria-label="Drogon 3D model"></canvas><div class="viewport-label"><span class="eyebrow">MODEL / 001</span><h1>Drogon</h1><span class="file-name">low_drogon-scaled.stl</span></div><div id="loading">Loading model...</div><div class="viewport-footer"><span><i></i> <span id="model-state">LOADING MODEL</span></span><span>PERSPECTIVE <b> / </b> TOON</span></div></section>
+<aside><div class="panel-title"><div><span class="eyebrow">TRANSFORM</span><h2>Pose</h2></div><span class="badge">XYZ</span></div>
+<section class="pose-fields"><div class="field-heading">Position <span>units</span></div><div class="triple">
+<label><span class="x">X</span><input aria-label="Position X" data-pose="position.0" type="number" min="-1000" max="1000" step="0.1" value="0"></label>
+<label><span class="y">Y</span><input aria-label="Position Y" data-pose="position.1" type="number" min="-1000" max="1000" step="0.1" value="-1"></label>
+<label><span class="z">Z</span><input aria-label="Position Z" data-pose="position.2" type="number" min="-1000" max="1000" step="0.1" value="0"></label></div>
+<div class="field-heading">Rotation <span>degrees</span></div><div class="triple">
+<label><span class="x">X</span><input aria-label="Rotation X" data-pose="rotationDeg.0" type="number" min="-360" max="360" step="1" value="-90"></label>
+<label><span class="y">Y</span><input aria-label="Rotation Y" data-pose="rotationDeg.1" type="number" min="-360" max="360" step="1" value="0"></label>
+<label><span class="z">Z</span><input aria-label="Rotation Z" data-pose="rotationDeg.2" type="number" min="-360" max="360" step="1" value="0"></label></div>
+<div class="field-heading">Uniform scale <span>factor</span></div><input class="full" aria-label="Uniform scale" data-pose="scale" type="number" min="0.001" max="10" step="0.001" value="0.04"><button id="reset" class="reset">Reset Pose</button></section>
+<section class="bookmarks-section"><div class="section-heading"><h2>Bookmarks</h2><span id="count" class="count">00</span></div><div class="save-row"><input id="name" aria-label="Bookmark name" placeholder="Name this view" maxlength="80"><button id="save" class="primary">Save</button></div><label class="small-label" for="bookmarks">SAVED VIEWS</label><select id="bookmarks"><option value="">Select a bookmark</option></select><div class="actions"><button id="export" disabled>Export JSON</button><button id="delete" disabled>Delete</button></div></section>
+<section class="json-section"><div class="section-heading"><h2>Import a pose</h2><span class="code-mark">{ }</span></div><textarea id="json" aria-label="Bookmark JSON" placeholder="Paste bookmark JSON here" spellcheck="false"></textarea><button id="import" class="full">Import JSON</button></section>
+<p id="status" role="status" aria-live="polite">Ready for review</p><div class="panel-footer">SKETCHSPHERE <span>POSE REVIEW / 01</span></div></aside></main></body></html>

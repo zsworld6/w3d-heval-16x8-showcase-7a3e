@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f6f7f5"><title>Vibe Draw — World Studio</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="importmap">{"imports":{"three":"../../../vendor/three/build/three.module.js","three/addons/":"../../../vendor/three/examples/jsm/"}}</script>
+  <script src="./node_modules/lucide/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+  <header class="header">
+    <a class="brand" href="./"><span class="brand-symbol"><i data-lucide="box"></i></span>vibe draw<span class="beta">STUDIO</span></a>
+    <nav class="tabs" aria-label="Workspace"><button id="canvas-tab" role="tab" aria-selected="false"><i data-lucide="pen-tool"></i><span>Canvas</span></button><button id="world-tab" class="active" role="tab" aria-selected="true"><i data-lucide="boxes"></i><span>World</span></button></nav>
+    <div class="header-end"><span class="local-label"><span class="dot"></span>Local workspace</span><button id="export" class="button"><i data-lucide="download"></i><span>Export Scene</span><span class="filetype">.gltf</span></button></div>
+  </header>
+  <div class="projectbar"><div class="breadcrumb"><i data-lucide="folder-open"></i><span>My workspace</span><span class="slash">/</span><strong>Untitled world</strong><span class="unsaved-dot" id="dirty-dot" title="Unsaved changes"></span></div><div class="project-meta"><span id="object-count">5 objects</span><span class="separator"></span><i data-lucide="globe-2"></i><span>3D scene</span></div></div>
+  <main class="workspace" id="world-workspace">
+    <aside class="left-panel">
+      <div class="section-title">SCENE <span id="scene-count" class="count">5</span><button class="icon-button" id="new-world" title="New empty world" aria-label="New empty world"><i data-lucide="file-plus-2"></i></button></div>
+      <div class="scene-root"><i data-lucide="chevron-down"></i><i data-lucide="boxes"></i><span>Untitled world</span></div>
+      <div id="object-list" class="object-list"></div>
+      <div class="add-section"><div class="section-title">ADD OBJECT</div><div class="primitive-grid">
+        <button data-add="Box"><i data-lucide="box"></i>Cube</button><button data-add="Sphere"><i data-lucide="circle"></i>Sphere</button><button data-add="Cylinder"><i data-lucide="cylinder"></i>Cylinder</button><button data-add="Torus"><i data-lucide="circle-dot"></i>Torus</button><button data-add="Cone"><i data-lucide="cone"></i>Cone</button><button data-add="Group"><i data-lucide="group"></i>Group</button>
+      </div></div>
+      <div class="left-bottom"><span class="small-logo"><i data-lucide="sparkles"></i></span><div>A little space for big ideas.<br><span>Make something your own.</span></div></div>
+    </aside>
+    <section class="viewport" aria-label="Interactive 3D world">
+      <div id="three-container"></div>
+      <div class="viewport-top"><div class="view-chip"><span class="dot"></span>Perspective<i data-lucide="chevron-down"></i></div><span class="viewport-label">WORLD VIEW</span></div>
+      <div class="toolrail" aria-label="Transform tools"><button class="icon-button active" data-mode="select" title="Select" aria-label="Select"><i data-lucide="mouse-pointer-2"></i></button><span></span><button class="icon-button" data-mode="translate" title="Move" aria-label="Move"><i data-lucide="move"></i></button><button class="icon-button" data-mode="rotate" title="Rotate" aria-label="Rotate"><i data-lucide="rotate-3d"></i></button><button class="icon-button" data-mode="scale" title="Scale" aria-label="Scale"><i data-lucide="maximize"></i></button></div>
+      <div class="axis"><span class="axis-y">Y</span><span class="axis-z">Z</span><span class="axis-x">X</span><b></b></div>
+      <div class="viewport-bottom"><div class="view-controls"><button class="icon-button" id="toggle-grid" title="Toggle grid" aria-label="Toggle grid" aria-pressed="true"><i data-lucide="grid-2x2"></i></button><span></span><button class="icon-button" id="zoom-out" title="Zoom out" aria-label="Zoom out"><i data-lucide="minus"></i></button><span id="zoom-label">100%</span><button class="icon-button" id="zoom-in" title="Zoom in" aria-label="Zoom in"><i data-lucide="plus"></i></button><span></span><button class="icon-button" id="frame" title="Frame world" aria-label="Frame world"><i data-lucide="scan"></i></button></div><span class="render-label"><span class="dot"></span>Live render</span></div>
+    </section>
+    <aside class="right-panel">
+      <div class="inspector-heading">Inspector<i data-lucide="sliders-horizontal"></i></div>
+      <div class="selected-summary"><div class="selected-icon"><i data-lucide="box"></i></div><div><strong id="selected-title">Mint cube</strong><span id="selected-kind">Box geometry</span></div><button id="delete" class="icon-button" title="Delete selected object" aria-label="Delete selected object"><i data-lucide="trash-2"></i></button></div>
+      <div class="properties" id="properties">
+        <label class="field-label" for="object-name">Name</label><input id="object-name" class="name-input" value="Mint cube">
+        <div class="property-section"><h3>Transform<button id="reset-transform" class="icon-button" title="Reset transform" aria-label="Reset transform"><i data-lucide="rotate-ccw"></i></button></h3><div id="transform-inputs"></div></div>
+        <div class="property-section"><h3>Material<span id="material-kind">Standard</span></h3><div class="color-row"><label for="object-color">Base color</label><div class="color-value"><input type="color" id="object-color" value="#9dcab1"><span id="color-hex">#9DCAB1</span></div></div><label class="slider-label" for="roughness">Roughness<span id="roughness-value">0.45</span></label><input id="roughness" type="range" min="0" max="1" step="0.01" value="0.45"><label class="slider-label" for="metalness">Metalness<span id="metalness-value">0.00</span></label><input id="metalness" type="range" min="0" max="1" step="0.01" value="0"></div>
+      </div>
+      <div class="storage-section"><div class="storage-heading"><i data-lucide="hard-drive"></i><h3>Local snapshot</h3><span class="offline-badge">OFFLINE</span></div><div id="save-status" class="save-status" role="status" aria-live="polite"><span class="status-dot"></span><span id="status-text">No saved world yet</span></div><button class="button primary" id="save-world"><i data-lucide="save"></i>Save World</button><button class="button" id="load-world"><i data-lucide="folder-open"></i>Load World</button><button class="clear-button" id="clear-saved-world"><i data-lucide="trash-2"></i>Clear Saved World</button><div class="storage-note"><i data-lucide="lock-keyhole"></i>Stored only in this browser</div></div>
+    </aside>
+  </main>
+  <section id="canvas-workspace" hidden><div class="drawing-header"><span>Untitled canvas</span><div><input id="pen-color" type="color" value="#39745b" aria-label="Pen color"><button class="button" id="clear-canvas"><i data-lucide="trash-2"></i>Clear canvas</button></div></div><canvas id="drawing"></canvas></section>
+  <footer><span><span class="dot"></span>All systems local</span><span>Vibe Draw <span class="footer-dot">·</span> A world of possibilities</span><span>WebGL <span class="footer-dot">/</span> v1.0</span></footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

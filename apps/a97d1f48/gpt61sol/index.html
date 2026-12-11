@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101513">
+  <title>Ribbon Field Inspector</title>
+  <link rel="stylesheet" href="style.css">
+  <style>@media(min-width:801px){.inspector{min-height:0;overflow-y:auto}.sidebar-title{padding:24px 26px 20px}section.collection,section.selection-section,section.palette-section,section.inspect-section{padding:16px 26px}.section-heading{margin-bottom:14px}.view-description{margin-top:17px;padding-top:13px}.sidebar-bottom{padding:14px 26px}.workspace{min-height:0}}</style>
+  <script type="importmap">{"imports":{"three":"../../../vendor/three/build/three.module.js","three/addons/":"../../../vendor/three/examples/jsm/"}}</script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Ribbon Field Inspector home"><span class="brand-icon"><i></i><i></i><i></i></span><span>FIELDWORK<span class="brand-sub"> / SPATIAL TOOLS</span></span></a>
+    <span class="project-name">Ribbon Field Inspector <span class="version">v.01</span></span>
+    <span class="live"><i></i> LOCAL WORKSPACE</span>
+  </header>
+  <main>
+    <aside class="inspector">
+      <div class="sidebar-title"><span class="eyebrow">GEOMETRY EXPLORER</span><h1>Ribbon Field<br>Inspector<span>.</span></h1><p>A study in movement &amp; continuity.</p></div>
+      <section class="collection"><div class="section-heading"><h2>Collection</h2><span class="tag">PROCEDURAL</span></div><div class="collection-row"><span class="field-icon">≋</span><div><strong>Undulating field</strong><small>Deterministic polyline ribbons</small></div><span class="count">60</span></div><div class="mini-stats"><span><i></i>60 ribbons</span><span>128 points / ribbon</span></div></section>
+      <section class="selection-section"><div class="section-heading"><h2>Selection</h2><span id="selection-status" class="subtle">01 ACTIVE</span></div><label for="ribbon-id">Ribbon ID <span>001 — 060</span></label><div class="id-entry"><span>#</span><input id="ribbon-id" type="text" inputmode="numeric" autocomplete="off" value="24" aria-describedby="id-error"><button id="select-id" title="Select ribbon" aria-label="Select ribbon">↵</button></div><p id="id-error" role="alert"></p><div id="selected-info" class="metadata"><div><span>Polyline length</span><strong id="length">—</strong></div><div><span>Assigned color</span><strong><i id="color-dot"></i><span id="color-name">—</span></strong></div></div></section>
+      <section class="palette-section"><div class="section-heading"><h2>Color palette</h2><span class="subtle">06 COLORS</span></div><div id="palette" class="palette"></div><button id="clear-colors" class="text-button"><span>↺</span> Clear all colors</button></section>
+      <section class="inspect-section"><div class="inspect-line"><div><h2>Inspect mode <kbd>I</kbd></h2><p>Isolate selected ribbon</p></div><button id="inspect-toggle" class="switch" role="switch" aria-checked="false" aria-label="Inspect mode"><span></span></button></div><div class="view-description"><span class="view-icon">⌖</span><span id="view-description">Perspective view<span>Orbit camera enabled</span></span></div></section>
+      <div class="sidebar-bottom"><span class="seed-icon">⌘</span><span>FIXED SEED <strong>042</strong></span><span class="subtle">WEBGL</span></div>
+    </aside>
+    <section class="workspace" aria-label="Interactive ribbon field">
+      <div id="viewport"></div>
+      <div class="viewport-top"><div class="scene-label"><i></i><span id="scene-title">FIELD / PERSPECTIVE</span></div><button id="reset-camera" class="reset-button"><span>↺</span> Reset Camera</button></div>
+      <div class="scene-caption"><span class="eyebrow">EXPERIMENT 001</span><h2>Order in the flow.</h2><p>60 paths. One continuous landscape.</p></div>
+      <div id="inspect-badge" hidden>ISOLATED VIEW <span id="isolated-id"></span></div>
+      <div class="axis" aria-hidden="true"><span class="axis-y">Y</span><span class="axis-z">Z</span><span class="axis-x">X</span><i></i><b></b><em></em></div>
+      <div class="viewport-bottom"><div><span class="mouse-symbol">⌖</span><span id="hover-label">HOVER <b>—</b></span></div><span id="visible-count">60 / 60 VISIBLE</span><span class="render-state"><i></i> LIVE RENDER</span></div>
+    </section>
+  </main>
+  <footer><span>FIELDWORK <span class="footer-dim">/</span> RIBBON STUDIES</span><span>GENERATED GEOMETRY <i>·</i> NO EXTERNAL ASSETS</span><span class="footer-right">XYZ <span class="footer-dim">/</span> 3D WORKSPACE</span></footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

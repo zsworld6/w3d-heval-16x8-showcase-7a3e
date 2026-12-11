@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Fieldwork | Terrain Survey</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{"imports":{"three":"../../../vendor/three/build/three.module.js","three/addons/":"../../../vendor/three/examples/jsm/"}}</script>
+  <script src="source/js/perlin.js"></script>
+</head>
+<body>
+  <header><a class="brand" href="./"><span class="brand-icon">⌖</span> FIELDWORK</a><span class="project">Procedural terrain <span>/</span> Survey editor</span><span class="session"><i></i> LOCAL SESSION</span></header>
+  <main>
+    <section class="viewport" aria-label="Interactive terrain survey">
+      <div class="view-heading"><span class="eyebrow">TERRAIN / 001</span><h1>Terrain survey</h1><p>Procedural surface study</p></div>
+      <div id="scene"></div>
+      <div class="view-tag"><i></i> <span id="live-state">LIVE SURFACE</span></div>
+      <div class="scale"><span></span> 5 units</div>
+      <div class="view-footer"><span>20 × 20 <b>LOCAL UNITS</b></span><span>100 × 100 <b>SEGMENTS</b></span><span>05 <b>OCTAVES</b></span></div>
+    </section>
+    <aside>
+      <div class="panel-title"><span class="eyebrow">SURVEY CONTROLS</span><span class="small-square">01</span></div>
+      <section class="control-section"><div class="section-heading"><h2>Surface time</h2><span id="status">Running</span></div>
+        <div class="clock"><output id="time-display">0.00</output><span>SECONDS</span><button id="pause" class="secondary">Ⅱ Pause</button></div>
+        <form id="time-form"><label for="time">Time (seconds)</label><div class="input-action"><input id="time" type="number" min="0" step="any" value="0"><button type="submit">Apply Time</button></div></form>
+      </section>
+      <section class="control-section"><div class="section-heading"><h2>Survey posts</h2><span class="count">03</span></div><div id="post-list" role="group" aria-label="Survey posts"></div></section>
+      <section class="control-section"><div class="section-heading"><h2>Position</h2><span id="selected-label">survey-1</span></div>
+        <form id="move-form"><div class="coordinates"><label for="x">Local X<input id="x" type="number" step="any" value="-5"></label><label for="y">Local Y<input id="y" type="number" step="any" value="-4"></label></div><button class="move" type="submit">Move Selected <span>↗</span></button></form>
+        <div class="bounds"><span>Bounds <b>−10 to 10</b></span><span>Min. spacing <b>2 units</b></span></div>
+        <p id="message" role="status" aria-live="polite"></p>
+      </section>
+      <div class="reset-area"><button id="reset" class="secondary">↺ Reset Survey</button><span>SEED 042</span></div>
+    </aside>
+  </main>
+  <footer><span><i></i> TERRAIN LAB</span><span>DETERMINISTIC SIMPLEX / LOCAL COORDINATES</span><span>FIELDWORK <b>001</b></span></footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

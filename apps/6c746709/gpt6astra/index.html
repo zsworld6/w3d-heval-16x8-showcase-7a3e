@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f6f7f5">
+  <title>Seabed Survey · Terrain Workbench</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{"imports":{"three":"../../../vendor/three/build/three.module.js","three/addons/":"../../../vendor/three/examples/jsm/"}}</script>
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="./"><span class="brand-mark">≋</span> FIELDWORK<span class="brand-divider"></span><span class="product">Ocean systems</span></a><span class="edition">EXPERIMENTAL TOOLS <span class="version">V.01</span></span></header>
+  <main>
+    <section class="heading"><div><div class="eyebrow"><span></span> BATHYMETRY LAB / 001</div><h1>Seabed Survey<span class="title-dot">.</span></h1><p>Procedural terrain. A different perspective beneath the surface.</p></div><div class="workspace-status"><span class="status-dot"></span> WORKBENCH READY <span class="local">LOCAL SESSION</span></div></section>
+    <div class="workbench">
+      <section class="viewport" aria-label="Interactive 3D seabed survey">
+        <div class="viewport-top"><span><i class="status-dot"></i> LIVE TERRAIN</span><span class="view-label">PERSPECTIVE <span class="tiny-divider">/</span> 3D</span></div>
+        <canvas id="scene" aria-label="3D terrain. Drag to orbit, scroll to zoom, and click a vertex to probe."></canvas>
+        <div class="scene-tag"><span class="crosshair">+</span> SURVEY AREA <b>100 × 100 m</b></div>
+        <div class="depth-legend"><span>ELEVATION / m</span><div class="legend-body"><div class="gradient"></div><div><span id="legend-high">+14.0</span><span>0.0</span><span id="legend-low">−14.0</span></div></div></div>
+        <div class="compass"><span class="north">N</span><span class="compass-arrow">↑</span><span class="compass-east">E</span></div>
+        <div class="viewport-bottom"><span>LOCAL SURVEY GRID <span class="hint-separator">/</span> UNITS IN METERS</span><button id="view-reset" title="Restore camera position" aria-label="Restore camera position">↺</button></div>
+      </section>
+      <aside class="controls">
+        <div class="panel-title"><h2>Terrain parameters</h2><span class="section-number">01</span></div>
+        <form id="terrain-form" novalidate>
+          <div class="field"><label for="amplitude">Amplitude <span>VERTICAL RELIEF</span></label><div class="input-wrap"><input id="amplitude" name="amplitude" type="number" min="1" max="30" step="0.5" value="14"><span>m</span></div><div class="range-label">1 – 30 m</div></div>
+          <div class="field"><label for="wavelength">Wavelength <span>FEATURE SCALE</span></label><div class="input-wrap"><input id="wavelength" name="wavelength" type="number" min="10" max="100" step="1" value="48"><span>m</span></div><div class="range-label">10 – 100 m</div></div>
+          <div class="field"><label for="phase">Phase <span>WAVE OFFSET</span></label><div class="input-wrap"><input id="phase" name="phase" type="number" min="0" max="6.28" step="0.01" value="0.80"><span>rad</span></div><div class="range-label">0 – 6.28 rad</div></div>
+          <div class="field"><label for="resolution">Grid resolution <span>MESH DENSITY</span></label><div class="input-wrap"><input id="resolution" name="resolution" type="number" min="16" max="200" step="1" value="80"><span>× <span id="resolution-copy">80</span></span></div><div class="range-label">16 – 200 subdivisions</div></div>
+          <p id="validation" role="alert" hidden></p>
+          <div class="actions"><button class="primary" type="submit"><span>Rebuild terrain</span><span>↗</span></button><button class="reset" id="reset" type="button">Reset</button></div>
+        </form>
+        <section class="probe-panel"><div class="panel-title"><h2>Vertex probe</h2><span class="section-number">02</span></div><div class="probe-status"><span id="probe-dot"></span><span id="probe-status">Awaiting selection</span><span id="probe-id">—</span></div><div class="coordinates"><div><span>X <small>/ m</small></span><strong id="coord-x">—</strong></div><div><span>Y <small>/ m</small></span><strong id="coord-y">—</strong></div><div><span>Z <small>/ m</small></span><strong id="coord-z">—</strong></div></div><div class="probe-foot"><span class="probe-key"></span> NEAREST VERTEX <span>WORLD COORDINATES</span></div></section>
+      </aside>
+    </div>
+    <div class="telemetry"><div><span class="status-dot"></span><b id="mesh-state">Mesh generated</b><span class="telemetry-divider"></span><span id="vertex-count">6,561</span> vertices<span class="telemetry-divider"></span><span id="triangle-count">12,800</span> triangles</div><div>SEA LEVEL <b>Y = 0.00 m</b><span class="telemetry-divider"></span><span class="webgl">WEBGL</span><span class="status-dot"></span></div></div>
+    <footer><span>FIELDWORK <span class="footer-slash">/</span> DIGITAL EXPLORATIONS</span><span>A little closer to the ocean floor.</span><span>SEABED SURVEY <b>001</b></span></footer>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

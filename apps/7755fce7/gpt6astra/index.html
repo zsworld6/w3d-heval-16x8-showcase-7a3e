@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fieldwork — Terrain Survey</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{"imports":{"three":"../../../vendor/three/build/three.module.js","three/addons/":"../../../vendor/three/examples/jsm/"}}</script>
+  <script src="source/js/perlin.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header><a class="brand" href="./"><span class="brand-icon">▱</span> FIELDWORK<span class="brand-divider"></span><span class="brand-sub">Terrain survey</span></a><span class="project"><span class="status-dot"></span> LOCAL WORKSPACE <span class="project-id">/ 001</span></span></header>
+  <main>
+    <section class="viewport" aria-label="Interactive terrain survey">
+      <div class="view-heading"><div class="eyebrow">PROCEDURAL LANDSCAPE</div><h1>Survey area 001</h1><p>20 × 20 units <span> / </span> Seed 042</p></div>
+      <div class="view-badge"><span class="status-dot"></span> <span id="view-status">LIVE TERRAIN</span></div>
+      <div id="scene"></div>
+      <div id="labels" aria-hidden="true"></div>
+      <div class="view-bottom"><span><i class="legend-post"></i> Survey post <i class="legend-selected"></i> Selected</span><span class="axis-key">X <b>·</b> Y <b>·</b> Z</span></div>
+    </section>
+    <aside>
+      <div class="panel-title"><h2>Survey controls</h2><span class="small-tag">01</span></div>
+      <section class="control-section"><div class="section-heading"><h3>Simulation</h3><span id="run-state" class="running">Running</span></div>
+        <div class="time-display"><span id="clock">00.00</span><span>s</span><button id="pause" class="pause-button">Ⅱ <span>Pause</span></button></div>
+        <form id="time-form" novalidate><label for="time">Time <span>seconds</span></label><div class="input-action"><input id="time" type="number" min="0" step="any" value="0"><button type="submit">Apply Time</button></div></form>
+        <p id="time-error" class="error" role="alert"></p>
+      </section>
+      <section class="control-section posts-section"><div class="section-heading"><h3>Survey posts</h3><span class="count">3 POSTS</span></div><div id="post-list" role="group" aria-label="Survey posts"></div>
+        <div class="coordinate-heading"><span>LOCAL COORDINATES</span><span>−10 to +10</span></div>
+        <form id="move-form" novalidate><div class="coordinate-inputs"><label for="local-x">X<input id="local-x" type="number" min="-10" max="10" step="any"></label><label for="local-y">Y<input id="local-y" type="number" min="-10" max="10" step="any"></label></div><button class="primary" type="submit">Move Selected <span>↗</span></button></form>
+        <p id="move-error" class="error" role="alert"></p><div class="separation"><span>Minimum separation</span><span>2.00 units</span></div>
+      </section>
+      <section class="control-section terrain-details"><div class="section-heading"><h3>Terrain specification</h3><span class="detail-icon">▧</span></div><dl><div><dt>Surface</dt><dd>20 × 20</dd></div><div><dt>Resolution</dt><dd>100 × 100</dd></div><div><dt>Noise octaves</dt><dd>05</dd></div><div><dt>Seed</dt><dd>042 / fixed</dd></div></dl></section>
+      <div class="reset-wrap"><button id="reset">↺ <span>Reset Survey</span></button><span class="session-note">FIELD SESSION / 001</span></div>
+    </aside>
+  </main>
+  <footer><span><span class="status-dot"></span> All changes local</span><span>FIELDWORK <b>/</b> TERRAIN STUDIES</span><span>3 survey posts <b>·</b> <span id="footer-time">Live simulation</span></span></footer>
+</body>
+</html>

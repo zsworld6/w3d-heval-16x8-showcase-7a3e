@@ -1,0 +1,14 @@
+@media (min-width:621px) {
+  .viewport { height:500px; }
+  .inspector { padding-top:18px; }
+  .panel-title { margin-bottom:18px; }
+  .object-status { margin-bottom:14px; }
+  fieldset { margin-bottom:12px; }
+  legend { margin-bottom:7px; }
+}
+@media (min-width:621px) and (max-width:850px) {
+  .scrubber { width:calc(100% - 85px); }
+}
+@media (min-height:950px) and (min-width:900px) {
+  .viewport { height:550px; }
+}

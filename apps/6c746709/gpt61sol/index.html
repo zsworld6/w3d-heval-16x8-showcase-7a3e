@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f5">
+  <title>Seabed Survey · Terrain Workbench</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{"imports":{"three":"../../../vendor/three/build/three.module.js","three/addons/":"../../../vendor/three/examples/jsm/"}}</script>
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="./"><span class="brand-icon">≋</span> Seabed Survey<span class="brand-divider"></span><span class="subtitle">TERRAIN WORKBENCH</span></a><span class="local"><i></i> LOCAL SESSION</span></header>
+  <main>
+    <aside class="sidebar">
+      <div class="panel-intro"><span class="eyebrow">PROCEDURAL ENVIRONMENT</span><h1>Shape the seafloor.</h1><p>A small window into a world below.</p></div>
+      <form id="terrain-form" novalidate>
+        <div class="section-title"><h2>Terrain parameters</h2><span>01</span></div>
+        <div class="field"><label for="amplitude">Amplitude <span>m</span></label><div class="input-wrap"><input id="amplitude" name="amplitude" type="number" value="6" min="1" max="15" step="0.5"><span>↕</span></div><div class="range-hint"><span>Relief height</span><span>1 – 15 m</span></div></div>
+        <div class="field"><label for="wavelength">Wavelength <span>m</span></label><div class="input-wrap"><input id="wavelength" name="wavelength" type="number" value="24" min="8" max="60" step="1"><span>↔</span></div><div class="range-hint"><span>Distance between peaks</span><span>8 – 60 m</span></div></div>
+        <div class="field"><label for="phase">Phase <span>rad</span></label><div class="input-wrap"><input id="phase" name="phase" type="number" value="0" min="0" max="6.28" step="0.1"><span>∿</span></div><div class="range-hint"><span>Wave displacement</span><span>0 – 6.28 rad</span></div></div>
+        <div class="field"><label for="resolution">Grid resolution <span>segments</span></label><div class="input-wrap"><input id="resolution" name="resolution" type="number" value="100" min="16" max="200" step="1"><span>⊞</span></div><div class="range-hint"><span>Mesh detail</span><span>16 – 200</span></div></div>
+        <p id="validation" role="alert" hidden></p>
+        <button type="submit" class="primary"><span>↻</span> Rebuild terrain <span class="button-arrow">↗</span></button>
+        <button type="button" class="reset" id="reset">↶ <span>Reset defaults</span></button>
+      </form>
+      <section class="probe-panel"><div class="section-title"><h2><i class="target-icon"></i> Vertex probe</h2><span id="probe-status">INACTIVE</span></div><div id="probe-empty"><span class="crosshair">＋</span><p>No vertex selected</p><span>Select a point on the terrain</span></div><div id="probe-values" hidden><div><span>X / EASTING</span><b id="probe-x"></b></div><div><span>Y / ELEVATION</span><b id="probe-y"></b></div><div><span>Z / NORTHING</span><b id="probe-z"></b></div></div></section>
+      <div class="sidebar-footer"><span class="small-logo">≋</span><span>EXPLORE BENEATH THE SURFACE</span></div>
+    </aside>
+    <section class="workspace" aria-label="Interactive seabed terrain">
+      <div class="view-header"><div><span class="live-dot"></span><b>Perspective view</b><span class="view-divider">/</span><span>Seafloor 01</span></div><span class="view-mode">3D</span></div>
+      <div id="viewport"><div id="render-error" hidden>3D rendering is unavailable in this browser.</div></div>
+      <div class="scene-label"><span class="label-line"></span> SEA LEVEL <b>0.00 m</b></div>
+      <div class="scene-topnote">BATHYMETRIC STUDY <span>001</span></div>
+      <div class="view-tools"><button id="home-view" title="Reset camera" aria-label="Reset camera">⌂</button><button id="zoom-in" title="Zoom in" aria-label="Zoom in">+</button><button id="zoom-out" title="Zoom out" aria-label="Zoom out">−</button></div>
+      <div class="compass"><span class="north">N</span><span class="compass-arrow">↑</span><span class="east">E</span></div>
+      <div class="legend"><span>ELEVATION</span><div class="legend-ramp"></div><div class="legend-labels"><span id="min-elevation">−12 m</span><span id="max-elevation">0 m</span></div></div>
+      <div class="interaction-hint"><span>↔</span> Drag to orbit <i></i> Scroll to zoom <i></i> Click to probe</div>
+      <footer class="scene-footer"><div><span class="status-dot"></span><b id="mesh-status">Mesh ready</b></div><div><span id="vertex-count">10,201 vertices</span><i></i><span>80 × 80 m</span><i></i><span id="grid-count">100 × 100 grid</span></div></footer>
+    </section>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

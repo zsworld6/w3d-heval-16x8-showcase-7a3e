@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Robot Queue Studio</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">{"imports":{"three":"../../../vendor/three/build/three.module.js","three/addons/":"../../../vendor/three/examples/jsm/"}}</script>
+</head>
+<body>
+<header><a class="brand" href="./"><span class="brand-icon">R<span>↗</span></span><span>Robot Queue Studio<small>MOTION PROGRAMMING WORKSPACE</small></span></a><span class="local"><i></i> Local workspace</span></header>
+<main>
+ <section class="workspace">
+  <div class="section-heading"><div><span class="eyebrow">01 / SIMULATION</span><h1>A little robot. A plan in motion.</h1></div><span class="arena-label">ARENA 12 × 12</span></div>
+  <div class="viewport"><div id="scene"></div><div class="scene-tag"><i></i> LIVE PREVIEW</div><button id="camera" class="camera" title="Reset camera">↗</button><div class="axis-key"><span class="axis-x">X</span><span class="axis-z">Z</span> WORLD SPACE</div><div class="robot-tag">R–01 <span>EXPLORER</span></div></div>
+  <div class="telemetry"><div><span>POSITION X</span><strong id="pos-x">0.00 <small>m</small></strong></div><div><span>POSITION Z</span><strong id="pos-z">0.00 <small>m</small></strong></div><div><span>HEADING</span><strong id="heading">0 <small>°</small></strong></div><div><span>ROBOT STATUS</span><strong id="robot-status" class="ready">● Ready</strong></div></div>
+  <div class="transport"><button id="play" class="primary">▶ <span>Play queue</span></button><button id="reset">↺ Reset</button><span id="progress">0 / 4 steps complete</span></div>
+  <div id="message" role="status">Ready when you are.</div>
+ </section>
+ <aside>
+  <div class="queue-heading"><div><span class="eyebrow">02 / INSTRUCTIONS</span><h2>Motion queue <span id="count">04</span></h2></div><span class="sequence-icon">≡</span></div>
+  <div class="queue-toolbar"><span>EXECUTION ORDER</span><span>TOP TO BOTTOM ↓</span></div>
+  <div id="queue"></div>
+  <div class="append"><span>ADD INSTRUCTION</span><div><button data-add="move">＋ Move</button><button data-add="turn">＋ Turn</button><button data-add="jump">＋ Jump</button></div></div>
+  <div class="file-tools"><button id="sample">Load Sample</button><button id="save">↓ Save</button><button id="load">↑ Load JSON</button><input id="file" type="file" accept="application/json,.json" hidden></div>
+  <div class="queue-footer"><span class="dot"></span><span>Stored on this device</span><span>JSON / v1</span></div>
+ </aside>
+</main>
+<footer><span>ROBOT QUEUE STUDIO <b>/</b> EXPERIMENT 001</span><span>Small steps. Endless possibilities.</span><span>OFFLINE & READY <i></i></span></footer>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
