@@ -336,6 +336,11 @@
         <button class="nav-tab" data-view="tasks">🧩 16 道题面总览</button>
       </nav>
       <div class="nav-actions">
+        <div class="pill-row" id="globalLangPills" title="切换全站题面/评分标准/判分详情语言">
+          <button class="pill active" data-glang="bi">中英</button>
+          <button class="pill" data-glang="zh">仅中</button>
+          <button class="pill" data-glang="en">仅英</button>
+        </div>
         <button id="copyLinkBtn" class="btn btn-sm" type="button" title="复制当前题目与模型的直达链接">🔗 复制链接</button>
       </div>
     </header>
@@ -448,6 +453,18 @@
     function statusBadge(st, label) {
       const cls = st === 'PASS' ? 'b-ok' : (st === 'FAIL' ? 'b-bad' : 'b-warn');
       return `<span class="badge ${cls}">${esc(label)}: ${esc(st || 'N/A')}</span>`;
+    }
+    function pickText(en, zh) {
+      if (curLang === 'en') return en || '';
+      return zh || en || '';
+    }
+    function biHtml(en, zh, { enSize = '11px', zhColor = '#dbe6f7' } = {}) {
+      const hasEn = Boolean(en && String(en).trim());
+      const hasZh = Boolean(zh && String(zh).trim());
+      if (!hasEn && !hasZh) return '';
+      if (curLang === 'en' || !hasZh) return `<span>${esc(en)}</span>`;
+      if (curLang === 'zh' || !hasEn) return `<span style="color:${zhColor};">${esc(zh)}</span>`;
+      return `<div style="color:${zhColor};">${esc(zh)}</div><div style="color:var(--muted);font-size:${enSize};margin-top:3px;opacity:0.86;">${esc(en)}</div>`;
     }
 
     function hexToBytes(hex) {
@@ -652,7 +669,7 @@
                     <span class="badge ${r?.must_status === 'PASS' ? 'b-ok' : 'b-warn'}" title="Must Assertions">M</span>
                   </span>
                 </div>
-                <div class="cmp-sum">${esc(r?.summary || '无摘要')}</div>
+                <div class="cmp-sum">${esc(pickText(r?.summary, r?.summary_zh) || '无摘要')}</div>
                 <div class="cmp-acts">
                   <button class="btn btn-sm btn-primary cmp-go-3d" data-m="${m.tag}" ${r?.app_url ? '' : 'disabled'}>🎮 进 3D</button>
                   <button class="btn btn-sm cmp-go-jdg" data-m="${m.tag}">⚖️ 看判分</button>
@@ -680,7 +697,7 @@
         ${statusBadge(run?.scene_status, '3D')}
         ${statusBadge(run?.must_status, 'Must')}
         <span class="badge b-muted">Tokens ${inM}M / ${outK}K</span>
-        <span class="sum-txt" title="${esc(run?.summary || '')}">${esc(run?.summary || '')}</span>`;
+        <span class="sum-txt" title="${esc(pickText(run?.summary, run?.summary_zh) || '')}">${esc(pickText(run?.summary, run?.summary_zh) || '')}</span>`;
     }
 
     function renderInspector() {
@@ -731,7 +748,7 @@
             <div style="display:flex;flex-wrap:wrap;gap:5px;">${musts || '<span style="color:var(--muted);">无</span>'}</div>
           </div>`;
         $$('#langPills .pill', box).forEach(b => {
-          b.onclick = () => { curLang = b.dataset.lang; renderInspector(); };
+          b.onclick = () => setLang(b.dataset.lang);
         });
       } else if (curInspTab === 'judge') {
         const sc = run?.score ?? 0;
@@ -756,15 +773,16 @@
                 <span class="badge" style="color:${col};border:1px solid ${col}55;background:${col}1f;">${s} / 4</span>
               </div>
               <div class="dim-bar"><i style="width:${pct}%;background:${col};"></i></div>
-              <div class="dim-reason">${esc(d.reason || '')}</div>
+              <div class="dim-reason">${biHtml(d.reason, d.reason_zh)}</div>
             </div>`;
         }).join('');
 
         const critMap = {};
-        (task.criteria || []).forEach(c => { critMap[c.id] = c.requirement; });
+        (task.criteria || []).forEach(c => { critMap[c.id] = { en: c.requirement, zh: c.requirement_zh }; });
         const checksHtml = (run?.checks || []).map(c => {
           const isMust = (task.must_assertions || []).includes(c.id);
           const badge = c.status === 'PASS' ? 'b-ok' : (c.status === 'FAIL' ? 'b-bad' : 'b-warn');
+          const cr = critMap[c.id];
           return `
             <div class="chk-row">
               <div class="chk-top">
@@ -772,12 +790,14 @@
                 <span class="badge ${badge}">${esc(c.status)}</span>
                 ${isMust ? '<span class="badge b-warn">MUST</span>' : ''}
               </div>
-              ${critMap[c.id] ? `<div class="chk-req">${esc(critMap[c.id])}</div>` : ''}
-              <div class="chk-rsn">${esc(c.reason || '')}</div>
+              ${cr ? `<div class="chk-req"><b>标准：</b>${esc(pickText(cr.en, cr.zh))}</div>` : ''}
+              <div class="chk-rsn">${biHtml(c.reason, c.reason_zh)}</div>
             </div>`;
         }).join('');
 
-        const lims = (run?.limitations || []).map(x => `<li>${esc(x)}</li>`).join('');
+        const limsEn = run?.limitations || [];
+        const limsZh = run?.limitations_zh || [];
+        const lims = limsEn.map((x, i) => `<li style="margin-bottom:5px;">${biHtml(x, limsZh[i])}</li>`).join('');
         box.innerHTML = `
           <div class="insp-sec">
             <div class="insp-h">${esc(model.name)} · 判分总览</div>
@@ -791,13 +811,13 @@
               ${statusBadge(run?.scene_status, 'Scene')}
               ${statusBadge(run?.must_status, 'Must')}
             </div>
-            ${run?.summary ? `<div class="prompt-box" style="margin-bottom:8px;">${esc(run.summary)}</div>` : ''}
-            ${run?.runtime_reason ? `<div style="font-size:11.5px;color:var(--muted);margin-bottom:4px;"><b>Runtime:</b> ${esc(run.runtime_reason)}</div>` : ''}
-            ${run?.scene_reason ? `<div style="font-size:11.5px;color:var(--muted);"><b>3D Scene:</b> ${esc(run.scene_reason)}</div>` : ''}
+            ${run?.summary ? `<div class="prompt-box" style="margin-bottom:8px;">${biHtml(run.summary, run.summary_zh)}</div>` : ''}
+            ${run?.runtime_reason ? `<div style="font-size:11.5px;color:var(--muted);margin-bottom:6px;"><b>Runtime：</b>${biHtml(run.runtime_reason, run.runtime_reason_zh)}</div>` : ''}
+            ${run?.scene_reason ? `<div style="font-size:11.5px;color:var(--muted);"><b>3D Scene：</b>${biHtml(run.scene_reason, run.scene_reason_zh)}</div>` : ''}
           </div>
           ${dimsHtml ? `<div class="insp-sec"><div class="insp-h">5 维质量打分（0–4）</div>${dimsHtml}</div>` : ''}
           ${checksHtml ? `<div class="insp-sec"><div class="insp-h">逐项检查明细（${(run?.checks || []).length} 项）</div>${checksHtml}</div>` : ''}
-          ${lims ? `<div class="insp-sec"><div class="insp-h">裁判备注的不足 / Limitations</div><ul style="margin:0;padding-left:18px;color:var(--muted);font-size:11.5px;">${lims}</ul></div>` : ''}
+          ${lims ? `<div class="insp-sec"><div class="insp-h">裁判备注的不足 / Limitations</div><ul style="margin:0;padding-left:18px;font-size:11.5px;">${lims}</ul></div>` : ''}
           ${run?.worker_report ? `<div class="insp-sec"><details class="report-det"><summary>📝 展开 Worker 自述报告 (REPORT.md)</summary><pre>${esc(run.worker_report)}</pre></details></div>` : ''}`;
       } else {
         const mustSet = new Set(task.must_assertions || []);
@@ -808,9 +828,9 @@
               ${mustSet.has(c.id) ? '<span class="badge b-warn">MUST 必过</span>' : ''}
               ${c.dimension ? `<span class="badge b-muted">${esc(c.dimension)}</span>` : ''}
             </div>
-            <div class="chk-req"><b>要求：</b>${esc(c.requirement)}</div>
-            ${c.action ? `<div class="chk-rsn"><b>测试动作：</b>${esc(c.action)}</div>` : ''}
-            ${c.expected ? `<div class="chk-rsn"><b>预期结果：</b>${esc(c.expected)}</div>` : ''}
+            <div class="chk-req"><b>要求：</b>${biHtml(c.requirement, c.requirement_zh)}</div>
+            ${c.action ? `<div class="chk-rsn" style="margin-top:4px;"><b>测试动作：</b>${biHtml(c.action, c.action_zh)}</div>` : ''}
+            ${c.expected ? `<div class="chk-rsn" style="margin-top:4px;"><b>预期结果：</b>${biHtml(c.expected, c.expected_zh)}</div>` : ''}
           </div>`).join('');
         box.innerHTML = `
           <div class="insp-sec">
@@ -983,7 +1003,7 @@
         b.onclick = () => { catSuite = b.dataset.cs; renderTasksCatalog(); };
       });
       $$('[data-cl]', $('#tasksRoot')).forEach(b => {
-        b.onclick = () => { curLang = b.dataset.cl; renderTasksCatalog(); };
+        b.onclick = () => setLang(b.dataset.cl);
       });
       $$('.cat-go-3d', $('#tasksRoot')).forEach(b => {
         b.onclick = () => { curStageMode = 'live'; switchView('explorer'); selectTaskModel(b.dataset.tid, b.dataset.m); };
@@ -1002,8 +1022,16 @@
       syncHash();
     }
 
+    function setLang(l) {
+      curLang = l;
+      $$('#globalLangPills .pill').forEach(b => b.classList.toggle('active', b.dataset.glang === l));
+      if (curView === 'explorer') { renderStage(); renderInspector(); }
+      else if (curView === 'tasks') renderTasksCatalog();
+    }
+
     function bindEvents() {
       $$('.nav-tab').forEach(b => b.onclick = () => switchView(b.dataset.view));
+      $$('#globalLangPills .pill').forEach(b => b.onclick = () => setLang(b.dataset.glang));
       $('#taskSearch').oninput = (e) => { curSearch = e.target.value; renderSidebar(); };
       $$('#suiteFilters .pill').forEach(b => {
         b.onclick = () => {
