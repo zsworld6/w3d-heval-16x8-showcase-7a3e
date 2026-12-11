@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>Web3DBench 16×8 评测题面与作品展厅</title>
+  <title>Web3DBench 评测题面与作品展厅</title>
   <style>
     :root {
       --bg: #090d14;
@@ -315,7 +315,7 @@
 <body>
   <div id="lockScreen">
     <div class="lock-card">
-      <h1>🔒 Web3DBench 16×8 评测展厅</h1>
+      <h1>🔒 Web3DBench 评测展厅</h1>
       <p id="lockMsg">正在校验访问密钥…</p>
       <div class="lock-row">
         <input id="manualKey" type="text" placeholder="或粘贴 64 位十六进制密钥 (k=...)" />
@@ -327,12 +327,12 @@
   <div id="appShell">
     <header class="topnav">
       <div class="brand">
-        <span class="brand-title">🧊 Web3DBench 16×8 评测展厅</span>
+        <span class="brand-title">🧊 Web3DBench 评测展厅</span>
         <span id="brandSub" class="brand-sub"></span>
       </div>
       <nav class="nav-tabs">
         <button class="nav-tab active" data-view="explorer">🎬 作品与题面</button>
-        <button class="nav-tab" data-view="matrix">📊 总榜 &amp; 16×8 矩阵</button>
+        <button class="nav-tab" data-view="matrix">📊 总榜 &amp; 得分矩阵</button>
         <button class="nav-tab" data-view="tasks">🧩 16 道题面总览</button>
       </nav>
       <div class="nav-actions">
@@ -375,7 +375,7 @@
             <div class="mode-tabs" id="stageModeTabs">
               <button class="mode-btn active" data-mode="live">🎮 实时 3D 交互</button>
               <button class="mode-btn" data-mode="media">🖼️ 渲染图 &amp; 判分截图</button>
-              <button class="mode-btn" data-mode="compare">🆚 8 模型同题横评</button>
+              <button class="mode-btn" data-mode="compare">🆚 多模型同题横评</button>
             </div>
             <div style="display:flex;gap:6px;align-items:center;">
               <button id="reload3dBtn" class="btn btn-sm" title="重载 3D 场景">↻ 重载</button>
@@ -428,6 +428,7 @@
     let curModel = '';
     let curStageMode = 'live';
     let curInspTab = 'prompt';
+    let curLang = 'bi'; // 'bi' (中英对照) | 'zh' (仅中文) | 'en' (仅英文)
     let catSuite = 'all';
     let catSearch = '';
 
@@ -494,7 +495,7 @@
       return DATA.tasks.filter(t => {
         if (curSuite !== 'all' && t.suite_short !== curSuite) return false;
         if (q) {
-          const hay = (t.display_name + ' ' + t.testcase + ' ' + t.tid + ' ' + t.instruction).toLowerCase();
+          const hay = (t.display_name + ' ' + (t.title_zh || '') + ' ' + t.testcase + ' ' + t.tid + ' ' + t.instruction + ' ' + (t.instruction_zh || '')).toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -536,11 +537,12 @@
               <span class="t-tag" style="color:${tagColor};">${t.suite_short === 'create' ? 'C' : 'E'}</span>
             </div>
             <div class="t-body">
-              <div class="t-title">${esc(t.display_name)}</div>
+              <div class="t-title">${esc(t.title_zh || t.display_name)}</div>
+              ${t.title_zh ? `<div style="font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(t.display_name)}</div>` : ''}
               <div class="t-meta">
                 <span>均 ${avg.toFixed(1)}</span>
-                <span>过 ${passN}/8</span>
-                <span class="spark" title="8模型得分条">${bars}</span>
+                <span>过 ${passN}/${DATA.models.length}</span>
+                <span class="spark" title="各模型得分条">${bars}</span>
               </div>
             </div>
           </div>`;
@@ -576,7 +578,7 @@
 
       $('#stSuiteBadge').className = 'badge ' + (task.suite_short === 'create' ? 'b-create' : 'b-edit');
       $('#stSuiteBadge').textContent = task.suite_short === 'create' ? 'Create 创作题' : 'Edit 修改题';
-      $('#stTitle').textContent = task.display_name;
+      $('#stTitle').textContent = task.title_zh ? `${task.title_zh} · ${task.display_name}` : task.display_name;
       $('#stSlug').textContent = `${task.testcase} · ${task.tid}`;
 
       const fsBtn = $('#fullscreenBtn');
@@ -690,6 +692,22 @@
 
       if (curInspTab === 'prompt') {
         const musts = (task.must_assertions || []).map(x => `<span class="badge b-warn">${esc(x)}</span>`).join(' ');
+        const langBar = `
+          <div class="pill-row" id="langPills" style="margin-bottom:8px;">
+            <button class="pill ${curLang === 'bi' ? 'active' : ''}" data-lang="bi">中英对照</button>
+            <button class="pill ${curLang === 'zh' ? 'active' : ''}" data-lang="zh">仅中文</button>
+            <button class="pill ${curLang === 'en' ? 'active' : ''}" data-lang="en">仅英文原题</button>
+          </div>`;
+        const zhBlock = (curLang !== 'en' && task.instruction_zh) ? `
+          <div class="insp-sec">
+            <div class="insp-h">🇨🇳 中文题面翻译</div>
+            <div class="prompt-box" style="border-color:rgba(88,166,255,0.35);background:rgba(88,166,255,0.05);">${esc(task.instruction_zh)}</div>
+          </div>` : '';
+        const enBlock = (curLang !== 'zh') ? `
+          <div class="insp-sec">
+            <div class="insp-h">🇬🇧 英文原题面（instruct.md）</div>
+            <div class="prompt-box">${esc(task.instruction)}</div>
+          </div>` : '';
         box.innerHTML = `
           <div class="insp-sec">
             <div class="insp-h">题目信息</div>
@@ -699,20 +717,22 @@
               ${task.task_type ? `<span class="badge b-muted">type: ${esc(task.task_type)}</span>` : ''}
               <span class="badge b-muted">id: ${esc(task.tid)}</span>
             </div>
-            <div style="font-size:12px;color:var(--muted);">
+            <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">
               ${task.suite_short === 'edit'
                 ? '💡 这是一道 <b>Edit 修改题</b>：模型从给定的开源 Three.js 工程起步，在保留原功能的前提下按题面新增/修复交互与能力。'
                 : '💡 这是一道 <b>Create 创作题</b>：模型从空白工作区出发，纯代码编写独立的 Three.js 3D 交互应用。'}
             </div>
+            ${langBar}
           </div>
-          <div class="insp-sec">
-            <div class="insp-h">完整题面（instruct.md）</div>
-            <div class="prompt-box">${esc(task.instruction)}</div>
-          </div>
+          ${zhBlock}
+          ${enBlock}
           <div class="insp-sec">
             <div class="insp-h">必过硬断言（must_assertions · ${task.must_assertions.length} 项）</div>
             <div style="display:flex;flex-wrap:wrap;gap:5px;">${musts || '<span style="color:var(--muted);">无</span>'}</div>
           </div>`;
+        $$('#langPills .pill', box).forEach(b => {
+          b.onclick = () => { curLang = b.dataset.lang; renderInspector(); };
+        });
       } else if (curInspTab === 'judge') {
         const sc = run?.score ?? 0;
         const qual = run?.quality || {};
@@ -841,8 +861,8 @@
           <tr>
             <td>
               <span class="badge ${t.suite_short === 'create' ? 'b-create' : 'b-edit'}" style="margin-right:6px;">${t.suite_short === 'create' ? 'C' : 'E'}</span>
-              <strong>${esc(t.display_name)}</strong>
-              <span style="color:var(--muted);font-size:11px;margin-left:5px;">${esc(t.testcase)}</span>
+              <strong>${esc(t.title_zh || t.display_name)}</strong>
+              <span style="color:var(--muted);font-size:11px;margin-left:5px;">${esc(t.display_name)}</span>
             </td>
             <td class="num" style="color:var(--muted);">${avg.toFixed(1)}</td>
             ${cells}
@@ -851,15 +871,14 @@
 
       $('#matrixRoot').innerHTML = `
         <div class="banner">
-          <h2>📊 Web3DBench 16 题（8 Create + 8 Edit）× 8 模型评测总榜</h2>
+          <h2>📊 Web3DBench 16 题（8 Create + 8 Edit）× ${DATA.models.length} 模型评测总榜</h2>
           <p>
-            基于 Opt <code>ruihang-dev</code> + UAE <code>v1.7.4.dev7</code> 在 h170 实测；裁判统一为 <code>deepseek/deepseek-v4.1-flash-1017</code>（Playwright 真实打开 3D 网页做多视角与交互核验）。
-            点击下方 16×8 矩阵中<strong>任意得分格子</strong>，可直接跳入该题×该模型的实时 3D 交互页面与判分详情。
-            <br/>⏳ 待测 7 模型通道现状：GPT×4（Ginit 503）、Claude Fable 5.2（Ginit 404）、Gemini 4 Neon/Carbon（h170 Docker 容器网络不可达 Google）。
+            基于 Opt <code>ruihang-dev</code> + UAE <code>v1.7.4.dev7</code> 在 h170 实测；裁判统一为 <code>deepseek-v4.1-flash-1017</code>（Playwright 真实打开 3D 网页做多视角与交互核验）。
+            点击下方 16×${DATA.models.length} 矩阵中<strong>任意得分格子</strong>，可直接跳入该题×该模型的实时 3D 交互页面与判分详情。
           </p>
         </div>
 
-        <h3 style="margin:0 0 10px;font-size:14px;">🏆 8 模型综合排名</h3>
+        <h3 style="margin:0 0 10px;font-size:14px;">🏆 ${DATA.models.length} 模型综合排名</h3>
         <div class="tbl-wrap">
           <table>
             <thead>
@@ -872,7 +891,7 @@
           </table>
         </div>
 
-        <h3 style="margin:0 0 10px;font-size:14px;">🔥 16×8 逐题得分热力图（点击任意格直达 3D 作品）</h3>
+        <h3 style="margin:0 0 10px;font-size:14px;">🔥 16×${DATA.models.length} 逐题得分热力图（点击任意格直达 3D 作品）</h3>
         <div class="tbl-wrap">
           <table>
             <thead>
@@ -895,7 +914,7 @@
       const q = catSearch.trim().toLowerCase();
       const list = DATA.tasks.filter(t => {
         if (catSuite !== 'all' && t.suite_short !== catSuite) return false;
-        if (q && !(t.display_name + ' ' + t.testcase + ' ' + t.instruction).toLowerCase().includes(q)) return false;
+        if (q && !(t.display_name + ' ' + (t.title_zh || '') + ' ' + t.testcase + ' ' + t.instruction + ' ' + (t.instruction_zh || '')).toLowerCase().includes(q)) return false;
         return true;
       });
       const cards = list.map((t, idx) => {
@@ -903,29 +922,34 @@
         const avg = runs.reduce((a, x) => a + (x.r?.score ?? 0), 0) / runs.length;
         const passN = runs.filter(x => x.r?.full_task_pass).length;
         const best = runs.slice().sort((a, b) => (b.r?.score ?? 0) - (a.r?.score ?? 0))[0];
+        const promptHtml = curLang === 'en'
+          ? esc(t.instruction)
+          : (curLang === 'zh'
+            ? esc(t.instruction_zh || t.instruction)
+            : `<div style="margin-bottom:8px;color:#e8f1ff;">${esc(t.instruction_zh || '')}</div><div style="border-top:1px dashed var(--border);padding-top:8px;color:var(--muted);font-size:11.5px;">${esc(t.instruction)}</div>`);
         return `
           <article class="cat-card">
             <div class="cat-top">
-              <div class="cat-img" ${t.cover_full ? `data-zoom="${esc(t.cover_full)}" data-cap="${esc(t.display_name + ' · 代表作品 (' + best.m.name + ')')}"` : ''}>
+              <div class="cat-img" ${t.cover_full ? `data-zoom="${esc(t.cover_full)}" data-cap="${esc((t.title_zh || t.display_name) + ' · 代表作品 (' + best.m.name + ')')}"` : ''}>
                 ${t.cover_thumb ? `<img src="${esc(t.cover_thumb)}" alt="" loading="lazy" />` : ''}
               </div>
               <div style="min-width:0;">
                 <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:5px;">
                   <span class="badge ${t.suite_short === 'create' ? 'b-create' : 'b-edit'}">${t.suite_short === 'create' ? 'Create 创作题' : 'Edit 修改题'}</span>
                   <span class="badge b-muted">#${String(idx + 1).padStart(2, '0')} · ${esc(t.tid)}</span>
-                  <span class="badge b-ok">均分 ${avg.toFixed(1)} · Pass ${passN}/8</span>
+                  <span class="badge b-ok">均分 ${avg.toFixed(1)} · Pass ${passN}/${DATA.models.length}</span>
                 </div>
-                <div style="font-size:14px;font-weight:700;margin-bottom:3px;">${esc(t.display_name)}</div>
-                <div style="font-family:ui-monospace,monospace;font-size:11px;color:var(--muted);">${esc(t.testcase)} · ${t.criteria.length} 条评分标准 (${t.must_assertions.length} 项 MUST)</div>
+                <div style="font-size:14px;font-weight:700;margin-bottom:2px;">${esc(t.title_zh || t.display_name)}</div>
+                <div style="font-family:ui-monospace,monospace;font-size:11px;color:var(--muted);">${esc(t.display_name)} · ${t.criteria.length} 条标准 (${t.must_assertions.length} MUST)</div>
                 <div style="font-size:11.5px;color:var(--muted);margin-top:4px;">最高分：<b>${esc(best.m.name)}</b> (${best.r?.score ?? 0}${best.r?.full_task_pass ? '✓' : ''})</div>
               </div>
             </div>
-            <div class="cat-prompt">${esc(t.instruction)}</div>
+            <div class="cat-prompt">${promptHtml}</div>
             <div class="cat-foot">
               <span style="font-size:11.5px;color:var(--muted);">MUST: ${esc(t.must_assertions.join(', '))}</span>
               <div style="display:flex;gap:6px;">
                 <button class="btn btn-sm btn-primary cat-go-3d" data-tid="${t.tid}" data-m="${best.m.tag}">🎮 试玩最高分 3D</button>
-                <button class="btn btn-sm cat-go-cmp" data-tid="${t.tid}">🆚 8 模型横评</button>
+                <button class="btn btn-sm cat-go-cmp" data-tid="${t.tid}">🆚 模型横评</button>
               </div>
             </div>
           </article>`;
@@ -934,14 +958,19 @@
       $('#tasksRoot').innerHTML = `
         <div class="banner">
           <h2>🧩 Web3DBench 16 道测评题面总览（8 Create + 8 Edit）</h2>
-          <p>每张卡片展示了原始题面（<code>instruct.md</code>）、必过断言数量、8 模型均分与代表截图。点击右下角可直接进入实时 3D 交互或 8 模型同题并排横评。</p>
+          <p>每张卡片展示中英文对照题面（<code>instruct.md</code>）、必过断言数量、多模型均分与代表截图。点击右下角可直接进入实时 3D 交互或模型并排横评。</p>
         </div>
         <div class="catalog-controls">
-          <input id="catSearchInput" type="search" value="${esc(catSearch)}" placeholder="筛选题面关键词..." />
+          <input id="catSearchInput" type="search" value="${esc(catSearch)}" placeholder="筛选中英文题面关键词..." />
           <div class="pill-row">
             <button class="pill ${catSuite === 'all' ? 'active' : ''}" data-cs="all">全部 (16)</button>
             <button class="pill ${catSuite === 'create' ? 'active' : ''}" data-cs="create">Create 创作题 (8)</button>
             <button class="pill p-edit ${catSuite === 'edit' ? 'active' : ''}" data-cs="edit">Edit 修改题 (8)</button>
+          </div>
+          <div class="pill-row">
+            <button class="pill ${curLang === 'bi' ? 'active' : ''}" data-cl="bi">中英对照</button>
+            <button class="pill ${curLang === 'zh' ? 'active' : ''}" data-cl="zh">仅中文</button>
+            <button class="pill ${curLang === 'en' ? 'active' : ''}" data-cl="en">仅英文</button>
           </div>
         </div>
         <div class="cat-grid">${cards}</div>`;
@@ -952,6 +981,9 @@
       }
       $$('[data-cs]', $('#tasksRoot')).forEach(b => {
         b.onclick = () => { catSuite = b.dataset.cs; renderTasksCatalog(); };
+      });
+      $$('[data-cl]', $('#tasksRoot')).forEach(b => {
+        b.onclick = () => { curLang = b.dataset.cl; renderTasksCatalog(); };
       });
       $$('.cat-go-3d', $('#tasksRoot')).forEach(b => {
         b.onclick = () => { curStageMode = 'live'; switchView('explorer'); selectTaskModel(b.dataset.tid, b.dataset.m); };
@@ -1016,9 +1048,11 @@
         if (curView !== 'explorer') return;
         if (e.key === 'ArrowLeft') stepTask(-1);
         else if (e.key === 'ArrowRight') stepTask(1);
-        else if (e.key >= '1' && e.key <= '8') {
+        else if (e.key >= '1' && e.key <= '9') {
           const m = DATA.models[Number(e.key) - 1];
           if (m) selectTaskModel(curTid, m.tag);
+        } else if (e.key === '0' && DATA.models[9]) {
+          selectTaskModel(curTid, DATA.models[9].tag);
         }
       });
 
