@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f6ef"><title>Norb Studio — Form in Motion</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{"imports":{"three":"../../../vendor/three/build/three.module.js","three/addons/":"../../../vendor/three/examples/jsm/"}}</script>
+</head>
+<body>
+<div class="loader" aria-hidden="true"><div class="cube"><i>N</i><i>O</i><i>R</i><i>B</i><i>S</i><i>T</i></div></div>
+<header><a class="brand" href="#home" aria-label="Norb Studio home"><svg viewBox="0 0 44 44" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="8"><path d="M22 1v42M1 22h42M7 7l30 30M7 37 37 7"/></g></svg>Norb Studio<span>®</span></a><nav><a href="#studio">Studio</a><a href="#work">Selected work</a><a href="#contact" class="nav-contact">Get in touch <b>↗</b></a></nav></header>
+<main id="home">
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-text"><div class="eyebrow"><i></i> INDEPENDENT 3D ART STUDIO</div><h1 id="hero-title">Form in<br><em>Motion.</em></h1><p>A digital playground exploring the intersection<br class="desktop"> of art, dimension, and movement.</p><a class="button" href="#work">Explore our work <span>↗</span></a></div>
+  <div class="viewport"><div class="scene-tag"><span></span> LIVE VIEWPORT</div><div class="floor"></div><canvas id="scene" aria-label="Interactive sculpture in cobalt, polished chrome and orange. Drag to rotate."></canvas><div class="scene-meta">FIG. 001 <b>/</b> KINETIC ASSEMBLY</div><button class="rotate" aria-label="Rotate the sculpture"><span>⟲</span> DRAG TO ROTATE</button><i class="cross c1"></i><i class="cross c2"></i><i class="cross c3"></i><i class="cross c4"></i></div>
+  <a class="scroll" href="#studio"><span>↓</span> SCROLL TO DISCOVER</a>
+</section>
+<div class="ticker" aria-hidden="true"><div id="ticker-line"></div></div>
+<section id="studio" class="story"><div class="section-label"><b>01</b> / THE STUDIO</div><div><h2>Curiosity takes <em>shape.</em></h2><p>Norb Studio is an independent space for experiments in form and motion. We turn simple shapes into unexpected encounters — playful objects that invite you to look closer, move around, and stay a little longer.</p></div></section>
+<section id="work"><div class="work-sticky"><div class="work-heading"><div class="section-label"><b>02</b> / THE ARCHIVE</div><h2>Selected<br><em>work.</em></h2><p>Scroll through our orbit of digital objects.</p><div class="gallery-controls"><button id="prev" aria-label="Previous artwork">←</button><span id="counter">01 / 05</span><button id="next" aria-label="Next artwork">→</button></div></div><div class="helix" aria-label="Artworks"><div id="orbit"></div></div></div></section>
+<section id="contact"><div><div class="section-label"><b>03</b> / CONTACT</div><h2>Let’s make<br><em>something.</em></h2><p>Have a curious idea? Tell us about it.</p></div><form><label>Your name<input required name="name" placeholder="Alex Smith" autocomplete="name"></label><label>Email address<input required name="email" type="email" placeholder="alex@example.com" autocomplete="email"></label><label>The idea<textarea required name="idea" placeholder="What are you imagining?" rows="3"></textarea></label><button class="button">Create email draft <span>↗</span></button><p class="form-status" role="status"></p></form></section>
+</main><footer><a href="#home">Norb Studio®</a><span>INDEPENDENT 3D ART STUDIO</span><a href="#home">Back to top ↑</a></footer>
+<script type="module" src="studio.js"></script>
+</body></html>

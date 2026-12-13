@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10151c"><title>Seabed Survey — Pelagic</title><link rel="stylesheet" href="style.css"><script type="importmap">{"imports":{"three":"../../../vendor/three/build/three.module.js","three/addons/":"../../../vendor/three/examples/jsm/"}}</script></head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="waves" viewBox="0 0 32 32"><path d="m3 12 8-6 8 5 10-6M3 19l8-6 8 5 10-6M3 26l8-6 8 5 10-6"/></symbol>
+<symbol id="sliders" viewBox="0 0 24 24"><path d="M4 6h6m4 0h6M4 12h11m4 0h1M4 18h2m4 0h10M10 3v6m5 0v6M7 15v6"/></symbol>
+<symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5Zm0 10L3 7m9 5 9-5m-9 5v10"/></symbol>
+<symbol id="target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/></symbol>
+<symbol id="refresh" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 8M4 4v6h6"/></symbol>
+<symbol id="layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/></symbol>
+<symbol id="mouse" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="6"/><path d="M12 3v6"/></symbol>
+</defs></svg>
+<header><div class="top"><div class="brand"><svg><use href="#waves"/></svg>Pelagic</div><span class="division"></span><span class="suite">Survey Instruments</span><span class="online"><i></i>System online</span></div></header>
+<main><section class="intro"><div class="eyebrow"><span></span> GEOSPATIAL WORKBENCH</div><h1>Seabed Survey<span>.</span></h1><p>Generate procedural seabed terrain and probe its surface in 3D.</p><div class="instrument">INSTRUMENT <b>/</b> SS–01</div></section>
+<div class="workspace"><section class="card settings"><div class="heading"><svg><use href="#sliders"/></svg><h2>Terrain parameters</h2></div><form id="params" novalidate><div id="fields"></div><p id="error" role="alert" hidden></p><div class="actions"><button class="primary" type="submit"><svg><use href="#layers"/></svg>Rebuild terrain</button><button id="reset" type="button">Reset</button></div></form></section>
+<section class="card viewer"><div class="heading"><svg><use href="#cube"/></svg><h2>Terrain viewport</h2><span class="live"><i></i>LIVE</span></div><div id="scene"><div class="hud"><span class="cross">+</span> ORTHOGRAPHIC <span class="bar">/</span> 3D</div><span class="waterkey">SEA LEVEL · 0 m</span><div class="legend">ELEVATION<div class="ramp"></div><div class="ends"><span>Deep</span><span>Shallow</span></div></div><span class="scale"><b></b> 20 m</span></div><div class="viewerfoot"><svg><use href="#mouse"/></svg><span>Drag to orbit</span><em>·</em><span>Scroll to zoom</span><em>·</em><span>Click to probe</span></div></section></div>
+<section class="card readout" aria-live="polite"><div class="probeicon"><svg><use href="#target"/></svg></div><div class="probeinfo"><h2>Vertex probe</h2><p id="probeStatus">Select a point on the terrain to inspect its coordinates.</p></div><div class="coords"><div><label>X <small>/ m</small></label><output id="px">—</output></div><div><label>Y <small>/ m</small></label><output id="py">—</output></div><div><label>Z <small>/ m</small></label><output id="pz">—</output></div></div></section>
+<footer><span><i></i> LOCAL WORKSPACE</span><span>PELAGIC SYSTEMS <b>/</b> V1.0</span></footer></main><script type="module" src="app.js"></script></body></html>

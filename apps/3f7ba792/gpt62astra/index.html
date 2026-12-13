@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pelagic — Ocean Workspace</title><link rel="icon" href="data:,">
+<base href="./source/"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="../console.css">
+<script type="importmap">{"imports":{"three":"../../../../vendor/three/build/three.module.js","three/addons/":"../../../../vendor/three/examples/jsm/"}}</script>
+</head><body>
+<header><div class="brand"><svg viewBox="0 0 36 34" aria-hidden="true"><path d="M3 14 18 5l15 9-15 9zM3 20l15 9 15-9M3 26l15 9 15-9"/></svg>PELAGIC</div><span class="division">OCEAN SYSTEMS</span><span class="online"><i></i> SYSTEM ONLINE</span></header>
+<main><div class="workspace"><div><div class="eyebrow"><b>WORKSPACE</b> &nbsp;/&nbsp; SIMULATION</div><h1>Ocean workspace<span>.</span></h1></div><button id="toggle" aria-controls="panel" aria-expanded="true"><svg viewBox="0 0 20 20"><rect x="2" y="3" width="16" height="14" rx="2"/><path d="M12 3v14"/></svg>Trench panel</button></div>
+<div class="layout"><section class="scene-card"><div class="bar"><span><strong class="square"></strong> Scene viewport</span><small>CAM <b>/</b> 01</small></div>
+<div id="viewport"><div class="view-overlay"><div class="live"><i></i> LIVE VIEW</div><div class="reticle"></div><div class="view-caption"><small>FIELD OBSERVATION &nbsp;/&nbsp; 001</small><strong>Ocean surface</strong><span id="position">X 20.0 &nbsp; Y 8.0 &nbsp; Z 55.0</span></div><div class="compass"><small>N</small><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18"/><path id="needle" d="M20 6l6 23-6-5-6 5z"/></svg></div></div></div>
+<div class="camera-keys"><span class="eyebrow">NAVIGATION</span><span><kbd>WASD</kbd> Move</span><span><kbd>Q / E</kbd> Elevate</span><span><kbd>Click</kbd> Look</span><span><kbd>Esc</kbd> Release</span></div></section>
+<aside id="panel"><div class="bar"><span><strong class="square"></strong> Terrain tools</span><small>TOOL <b>/</b> 01</small></div><div class="inner"><div class="eyebrow amber">EXCAVATION MODULE</div><h2>Seabed Trench</h2><p>Configure a rectangular seabed excavation.</p>
+<div class="schematic"><span>FIG. 01</span><svg id="model" viewBox="0 0 300 106" aria-label="Isometric trench schematic"></svg><small>ISOMETRIC</small></div>
+<form id="trench" novalidate><div class="section-label">Trench parameters</div><div class="fields" id="fields"></div>
+<button class="apply" type="submit"><svg viewBox="0 0 18 18"><path d="M9 2v14M2 9h14"/></svg>Apply Trench</button><button class="reset" type="button" id="reset">↺ &nbsp; Reset Terrain</button></form>
+<div class="status" role="status"><div class="eyebrow"><i></i> TERRAIN STATUS</div><span id="state">Original terrain · No trench applied</span><span id="error"></span></div></div></aside></div></main>
+<footer><span><i></i> ENGINE ACTIVE</span><span>PELAGIC &nbsp;/&nbsp; SIMULATION CONSOLE</span><span>BUILD 01.04</span></footer>
+<script type="module" src="../console.js"></script></body></html>

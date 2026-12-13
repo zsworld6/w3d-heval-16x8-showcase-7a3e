@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#272923"><title>Pose Review · SketchSphere</title>
+<link rel="stylesheet" href="../source/studio.css">
+<script type="importmap">{"imports":{"three":"../../../../vendor/three/build/three.module.js","three/addons/":"../../../../vendor/three/examples/jsm/"}}</script>
+<script type="module" src="../source/universe.js"></script></head>
+<body><svg class="symbols" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="globe" viewBox="0 0 40 40"><g fill="none" stroke="currentColor" stroke-width="1.25" transform="rotate(-28 20 20)"><circle cx="20" cy="20" r="16"/><ellipse cx="20" cy="20" rx="8" ry="16"/><ellipse cx="20" cy="20" rx="16" ry="6"/><path d="M4 20h32M20 4v32"/></g></symbol>
+<symbol id="sliders" viewBox="0 0 24 24"><path d="M3 7h8m5 0h5M3 17h3m5 0h10"/><circle cx="13" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></symbol>
+<symbol id="resetIcon" viewBox="0 0 24 24"><path d="M4 5v6h6M5 10a8 8 0 1 1 0 6"/></symbol>
+<symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></symbol>
+<symbol id="importIcon" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="exportIcon" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M4 15v5h16v-5"/></symbol>
+<symbol id="trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 9v9m4-9v9"/></symbol>
+<symbol id="mouse" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="6"/><path d="M12 5v5"/></symbol>
+</defs></svg>
+<header><div class="wrap top"><div class="brand"><svg><use href="#globe"/></svg>SketchSphere</div><span class="brandtag">MODEL ATLAS</span><span class="online"><i></i> LOCAL WORKSPACE</span></div></header>
+<main class="wrap"><div class="intro"><div><div class="eyebrow"><b></b> SPECIMEN WORKSPACE</div><h1>Pose <em>Review</em></h1><p>Inspect the model, refine its pose, and bookmark your views.</p></div><div class="plate"><small>ATLAS SERIES</small><span>Plate <em>001</em></span></div></div>
+<div class="workspace"><section class="viewer"><div class="sectionbar"><div><span class="fig">FIG. 01</span><strong>Model viewport</strong></div><span class="live"><i></i> LIVE</span></div>
+<div id="canvas-holder"><canvas id="canvas" aria-label="Interactive 3D Drogon model"></canvas><span class="perspective">⌖ &nbsp; PERSPECTIVE</span><span class="cross tl"></span><span class="cross tr"></span><span class="cross bl"></span><span class="cross br"></span></div>
+<div class="caption"><div><div class="eyebrow">SPECIMEN 001</div><h2>Drogon</h2></div><span class="asset"><svg><use href="#cube"/></svg> STL MODEL</span></div>
+<div class="gestures"><svg><use href="#mouse"/></svg><span><b>Drag</b> to orbit</span><i></i><span><b>Scroll</b> to zoom</span><i></i><span><b>Ctrl + drag</b> to pan</span></div></section>
+<aside><section class="card"><div class="cardhead"><svg><use href="#sliders"/></svg><h2>Pose inspector</h2><small>01 / 02</small></div><div class="form"><div id="transforms"></div><button id="reset"><svg><use href="#resetIcon"/></svg>Reset Pose</button></div></section>
+<section class="card"><div class="cardhead"><svg><use href="#book"/></svg><h2>Bookmarks</h2><small id="count">00 SAVED</small></div><div class="form"><label for="name">Bookmark name</label><div class="row"><input id="name" placeholder="Name this view…"><button class="primary" id="save">+ &nbsp; Save</button></div>
+<div class="row saved"><select aria-label="Saved bookmarks" id="saved"></select><button id="restore" aria-label="Restore selected bookmark" title="Restore selected bookmark"><svg><use href="#resetIcon"/></svg></button><button id="delete" aria-label="Delete bookmark" title="Delete bookmark"><svg><use href="#trash"/></svg></button></div>
+<div class="transfer"><button id="importBtn"><svg><use href="#importIcon"/></svg>Import JSON</button><button id="exportBtn"><svg><use href="#exportIcon"/></svg>Export JSON</button></div></div></section><p id="notice" role="status"></p></aside></div>
+<footer><span>SKETCHSPHERE <b>/</b> MODEL ATLAS</span><span>FIELD NOTES <b>—</b> VOL. 01</span></footer></main>
+<dialog id="exchange" aria-labelledby="dialogTitle"><div class="dialoghead"><h2 id="dialogTitle"></h2><button id="close" aria-label="Close dialog">×</button></div><label for="json">Bookmark JSON</label><textarea id="json" spellcheck="false"></textarea><p id="error" role="alert"></p><button class="primary" id="submitJson"></button></dialog>
+</body></html>
