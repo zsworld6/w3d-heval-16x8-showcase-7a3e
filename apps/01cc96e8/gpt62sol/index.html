@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#171c19">
+    <title>Weltbuilder — Terrain Workshop</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="./style.css">
+    <script type="importmap">
+        {"imports":{"three":"../../../vendor/three/build/three.module.js","three/addons/":"../../../vendor/three/examples/jsm/"}}
+    </script>
+</head>
+<body>
+    <header class="app-header">
+        <div class="brand">
+            <svg class="brand-mark" width="37" height="37" viewBox="0 0 36 36" aria-hidden="true"><path d="M6 26 16 9l6 10 3-5 6 12H6Z M12 26l5-8 5 8"/></svg>
+            <div><span class="brand-name">Weltbuilder<span>.</span></span><span class="kicker brand-subtitle">Terrain workshop</span></div>
+        </div>
+        <div class="file-actions">
+            <span class="kicker local"><i></i> Offline workspace</span>
+            <button type="button" id="importProject" class="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-4 4 4-4 4 4M5 15v5h14v-5"/></svg>Import Project</button>
+            <button type="button" id="exportProject" class="button primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12m-4-4 4 4 4-4M5 17v3h14v-3"/></svg>Export Project</button>
+            <input type="file" id="projectFile" accept=".json,application/json" hidden>
+        </div>
+    </header>
+
+    <main class="workspace">
+        <section class="viewport-panel" aria-label="Terrain workspace">
+            <header class="viewport-bar">
+                <span class="kicker view-label"><span class="view-icon" aria-hidden="true">◇</span> Terrain viewport</span>
+                <div class="mode-switch" aria-label="Viewport mode">
+                    <button type="button" id="orbitMode" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="5" transform="rotate(-35 12 12)"/></svg>Orbit</button>
+                    <button type="button" id="brushMode" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 15 9-10a2 2 0 0 1 3 3L11 17M10 16c-3-3-6 0-6 3l-1 2c3 0 8-1 8-4Z"/></svg>Sculpt</button>
+                </div>
+            </header>
+            <div id="viewport">
+                <canvas id="canvas" tabindex="0" aria-label="Interactive terrain preview"></canvas>
+                <div class="terrain-title"><div class="kicker">Field study / 01</div><h1>Terrain Studio</h1></div>
+                <div id="projectMessage" class="message" aria-live="polite" hidden></div>
+                <div class="axis" aria-hidden="true"><svg width="56" height="55" viewBox="0 0 56 55"><path d="M27 36V13M27 36 8 44M27 36l18 8"/><circle cx="27" cy="36" r="2"/><text x="24" y="9">Y</text><text x="47" y="49">X</text><text x="0" y="49">Z</text></svg></div>
+                <div class="viewport-hint" id="status">Drag to orbit <span>·</span> Scroll to zoom</div>
+            </div>
+            <footer class="viewport-footer">
+                <div class="metrics"><span id="dimensions">5 × 5 km</span><span id="resolution">256 × 256</span><span id="elevation">—</span></div>
+                <button type="button" class="button export-png" id="exportHeightmap"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="m5 16 5-5 5 5 2-2 3 3"/><circle cx="15.5" cy="8.5" r="1"/></svg>Export Heightmap</button>
+            </footer>
+        </section>
+
+        <aside id="controls" aria-label="Terrain tools">
+            <div class="inspector-head"><div class="kicker">01 / workspace controls</div><h2>Terrain Inspector</h2></div>
+            <nav class="tool-tabs" aria-label="Inspector sections">
+                <button type="button" data-panel="generate" aria-pressed="true">Generate</button>
+                <button type="button" data-panel="sculpt" aria-pressed="false">Sculpt</button>
+                <button type="button" data-panel="erosion" aria-pressed="false">Erosion</button>
+            </nav>
+            <section class="tool-panel" id="generate-panel">
+                <div class="section-head"><h3>Generation</h3><span class="chip">Procedural</span></div>
+                <div class="sliders" id="generationSliders"></div>
+                <div class="seed-block">
+                    <label for="seed">Terrain seed</label>
+                    <div class="seed-input"><input type="number" id="seed" step="1" value="38417"><button type="button" id="randomizeSeed" class="button" aria-label="Randomize seed" title="Randomize seed"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3c4 0 6 10 10 10h3m-3-3 3 3-3 3M4 17h3c4 0 6-10 10-10h3m-3-3 3 3-3 3"/></svg></button></div>
+                    <output id="seedValue" for="seed" hidden></output>
+                </div>
+                <label class="grid-row" for="gridToggle"><span><strong>Show Grid</strong><small>Reference plane</small></span><input type="checkbox" id="gridToggle" checked><span class="switch" aria-hidden="true"></span></label>
+            </section>
+            <section class="tool-panel" id="sculpt-panel" hidden>
+                <div class="section-head"><h3>Brush Tools</h3><span class="chip">Direct edit</span></div>
+                <p class="section-note">Use the Sculpt viewport mode to paint elevation directly on the terrain.</p>
+                <div class="brush-modes">
+                    <button type="button" class="button brush-mode" data-mode="raise" aria-pressed="true">Raise</button>
+                    <button type="button" class="button brush-mode" data-mode="lower" aria-pressed="false">Lower</button>
+                    <button type="button" class="button brush-mode" data-mode="smooth" aria-pressed="false">Smooth</button>
+                    <button type="button" class="button brush-mode" data-mode="flatten" aria-pressed="false">Flatten</button>
+                    <button type="button" class="button brush-mode" data-mode="mountain" aria-pressed="false">Mountain</button>
+                </div>
+                <div class="sliders" id="brushSliders"></div>
+                <h4>Mountain presets</h4>
+                <div class="stack"><button type="button" id="alaskanPreset" class="button">Alaskan / Everest</button><button type="button" id="desertMountainPreset" class="button">Nevada / New Mexico</button></div>
+            </section>
+            <section class="tool-panel" id="erosion-panel" hidden>
+                <div class="section-head"><h3>Erosion</h3><span class="chip">Simulation</span></div>
+                <p class="section-note">Weather the live terrain with hydraulic and thermal erosion.</p>
+                <div class="stack presets"><button type="button" id="gentleErosion" class="button">Gentle Rain</button><button type="button" id="createRiver" class="button">Create River</button></div>
+                <h4>Custom erosion</h4>
+                <div class="sliders" id="erosionSliders"></div>
+                <button type="button" id="applyCustomErosion" class="button primary wide">Apply Custom Erosion</button>
+            </section>
+        </aside>
+    </main>
+    <footer class="app-footer"><span class="kicker"><i></i> Local session</span><span class="kicker">Terrain editor <span class="footer-slash">/</span> Weltbuilder</span></footer>
+    <script type="module" src="./editor/main.js"></script>
+</body>
+</html>

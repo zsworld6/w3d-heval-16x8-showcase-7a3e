@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1216">
+  <title>Periodic Centroid Cell Workbench</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+    {"imports":{"three":"../../../vendor/three/build/three.module.js","three/addons/":"../../../vendor/three/examples/jsm/"}}
+  </script>
+  <script type="module" src="./workbench.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-cell" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5Zm0 10 9-5m-9 5L3 7m9 5v10m0-20v5m9 10-5-3M3 17l5-3"/></symbol>
+    <symbol id="icon-view" viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4m-7-8 3-3 3 3-3 3-3-3Z"/></symbol>
+    <symbol id="icon-controls" viewBox="0 0 24 24"><path d="M4 7h7m4 0h5M4 17h3m4 0h9m-9-10a2 2 0 1 0 4 0 2 2 0 0 0-4 0ZM7 17a2 2 0 1 0 4 0 2 2 0 0 0-4 0Z"/></symbol>
+    <symbol id="icon-export" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></symbol>
+    <symbol id="icon-reset" viewBox="0 0 24 24"><path d="M4 5v5h5m-4.5-.5a7.5 7.5 0 1 1 .5 6.5"/></symbol>
+    <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+    <symbol id="icon-pointer" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 7v3"/></symbol>
+    <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M5 12h13m-5-5 5 5-5 5"/></symbol>
+  </svg>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <div class="brand"><span class="brand-icon"><svg><use href="#icon-cell"/></svg></span><span>Cell Lab</span><span class="brand-divider"></span><span class="brand-context">Spatial geometry</span></div>
+      <div class="session"><span class="indicator"></span> INTERACTIVE MODEL</div>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="intro" aria-labelledby="title">
+      <div>
+        <div class="eyebrow"><span></span> UNIT CELL STUDIES <b>/</b> 01</div>
+        <h1 id="title">Periodic Centroid Cell Workbench</h1>
+        <p>Explore a tetrahedral complex and its centroid dual inside a periodic unit cube.</p>
+      </div>
+      <div class="domain"><svg><use href="#icon-cell"/></svg><div><span>SIMULATION DOMAIN</span><strong>[0, 1]<sup>3</sup></strong></div></div>
+    </section>
+
+    <div class="workbench">
+      <section class="panel viewport" aria-labelledby="viewport-title">
+        <div class="panel-header">
+          <h2 id="viewport-title"><svg><use href="#icon-view"/></svg> Cell viewport</h2>
+          <span class="mode-badge" id="mode-badge"><span class="indicator"></span><span id="mode-text">PERIODIC</span></span>
+        </div>
+        <div class="stage" id="stage" role="region" aria-label="Interactive three-dimensional unit cube">
+          <div class="figure-id"><span>FIG. 01</span><strong>CENTROID DUAL</strong></div>
+          <div class="stage-meta">ORTHOGRAPHIC <span>◇</span></div>
+          <div id="scene-labels" aria-hidden="true"></div>
+          <p class="scene-error" id="scene-error" hidden>WebGL is unavailable. You can still edit points and export the computed geometry.</p>
+        </div>
+        <div class="viewport-footer">
+          <ul class="legend" aria-label="Scene legend">
+            <li><span class="key point"></span> Point</li>
+            <li><span class="key tetra"></span> Tetrahedron</li>
+            <li><span class="key centroid"></span> Barycenter</li>
+            <li><span class="key link"></span> Dual link</li>
+          </ul>
+          <div class="orbit-hint"><svg><use href="#icon-pointer"/></svg><span>Drag to orbit <b>·</b> Scroll to zoom</span></div>
+        </div>
+      </section>
+
+      <aside class="panel sidebar" aria-labelledby="controls-title">
+        <div class="panel-header"><h2 id="controls-title"><svg><use href="#icon-controls"/></svg> Scene controls</h2></div>
+        <section class="control-section">
+          <h3><span>01</span> BOUNDARY MODE</h3>
+          <label class="switch-row">
+            <span>Periodic</span>
+            <input type="checkbox" id="periodic" role="switch" checked aria-describedby="boundary-description">
+            <span class="switch-track" aria-hidden="true"></span>
+          </label>
+          <p class="control-note" id="boundary-description">Use minimum-image distances across cell faces.</p>
+        </section>
+        <section class="control-section visibility">
+          <h3><span>02</span> VISIBILITY</h3>
+          <label><input type="checkbox" id="show-points" checked><span>Points</span><span class="key point" aria-hidden="true"></span></label>
+          <label><input type="checkbox" id="show-tetrahedra" checked><span>Tetrahedra</span><span class="key tetra" aria-hidden="true"></span></label>
+          <label><input type="checkbox" id="show-links" checked><span>Dual links</span><span class="key link" aria-hidden="true"></span></label>
+        </section>
+        <section class="control-section editor">
+          <h3><span>03</span> POINT EDITOR</h3>
+          <form id="point-form" novalidate>
+            <label class="select-label" for="point-select">Selected vertex</label>
+            <div class="select-wrap"><select id="point-select" name="point"></select><svg><use href="#icon-chevron"/></svg></div>
+            <div class="coordinates">
+              <label class="coord-x" for="point-x">X<input type="text" id="point-x" name="x" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="edit-message"></label>
+              <label class="coord-y" for="point-y">Y<input type="text" id="point-y" name="y" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="edit-message"></label>
+              <label class="coord-z" for="point-z">Z<input type="text" id="point-z" name="z" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="edit-message"></label>
+            </div>
+            <button type="submit" class="apply">Apply coordinates <svg><use href="#icon-arrow"/></svg></button>
+            <p id="edit-message" class="control-note edit-message" role="status" aria-live="polite">Coordinates must be between 0 and 1.</p>
+          </form>
+        </section>
+        <div class="actions">
+          <button type="button" id="export"><svg><use href="#icon-export"/></svg> Export JSON</button>
+          <button type="button" id="reset"><svg><use href="#icon-reset"/></svg> Reset</button>
+        </div>
+      </aside>
+    </div>
+    <footer class="page-footer">
+      <div class="scene-stats"><span class="indicator"></span><span><strong id="point-count">08</strong> vertices</span><span><strong id="tetra-count">06</strong> tetrahedra</span><span><strong id="link-count">06</strong> dual links</span></div>
+      <span class="footer-caption">FIXED TOPOLOGY <b>/</b> EDITABLE GEOMETRY</span>
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Array Deployment Choreographer</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+    {"imports":{"three":"../../../vendor/three/build/three.module.js","three/addons/":"../../../vendor/three/examples/jsm/"}}
+  </script>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="satellite" viewBox="0 0 24 24"><path d="m8 9 7 7m-5-9 7 7M8 9l2-2 7 7-2 2zM6 9 3 6l3-3 3 3-3 3Zm12 12-3-3 3-3 3 3-3 3ZM6 16l2-2m-4 1a5 5 0 0 0 5 5m-6-1a4 4 0 0 0 3 3m10-15 3-3"/></symbol>
+    <symbol id="cube" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></symbol>
+    <symbol id="sliders" viewBox="0 0 24 24"><path d="M4 6h7m4 0h5M4 12h3m4 0h9M4 18h10m4 0h2M11 4v4m-4 2v4m7 2v4"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="m9 5 11 7-11 7z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14" stroke-width="3"/></symbol>
+    <symbol id="restart" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2.4 6.7M4 5v6h6"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+    <symbol id="diamond" viewBox="0 0 24 24"><path d="m12 4 8 8-8 8-8-8z"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></symbol>
+    <symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V4m-4 4 4-4 4 4M5 16v4h14v-4"/></symbol>
+    <symbol id="pointer" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 7v4"/></symbol>
+    <symbol id="file" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7zM14 3v5h4m-8 5h5m-5 4h5"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><span class="brand-mark"><svg class="icon"><use href="#satellite"/></svg></span><span>Orbital<span class="brand-accent">Lab</span><small>FLIGHT SYSTEMS WORKBENCH</small></span></div>
+      <div class="mode"><span></span><span>Simulation mode</span></div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="intro" aria-labelledby="page-title">
+      <div class="eyebrow"><span></span> MISSION TOOLS <b>/</b> 01</div>
+      <h1 id="page-title">Array Deployment Choreographer</h1>
+      <p>Edit wing transforms, set keyframes, and rehearse a solar array deployment.</p>
+    </section>
+
+    <div class="workspace">
+      <div class="stage-column">
+        <section class="viewport" aria-label="Satellite assembly viewport">
+          <div id="scene" class="scene"></div>
+          <div class="viewport-top">
+            <div class="viewport-title"><svg class="icon"><use href="#cube"/></svg><span>Assembly viewport<small>SCENE 01 / SOLAR ARRAY</small></span></div>
+            <span class="view-badge"><i></i> LIVE 3D</span>
+          </div>
+          <div id="tag-left" class="wing-tag left-tag" aria-hidden="true"><i></i> WING-L <b></b></div>
+          <div id="tag-right" class="wing-tag right-tag" aria-hidden="true"><b></b><i></i> WING-R</div>
+          <div class="viewport-bottom">
+            <div class="axis" aria-hidden="true"><svg viewBox="0 0 61 48"><path d="M29 30V10" stroke="#7fe0af"/><path d="m29 30 19 6" stroke="#ff896e"/><path d="m29 30-15 9" stroke="#8cafff"/><circle cx="29" cy="30" r="2" fill="#d6dceb"/><text x="26" y="8" fill="#7fe0af">Y</text><text x="50" y="40" fill="#ff896e">X</text><text x="6" y="45" fill="#8cafff">Z</text></svg></div>
+            <div class="view-help"><svg class="icon"><use href="#pointer"/></svg> <span>Drag to orbit <b>·</b> Scroll to zoom</span></div>
+          </div>
+        </section>
+
+        <section class="card timeline" aria-labelledby="timeline-title">
+          <div class="timeline-header">
+            <div class="panel-heading"><span class="panel-icon"><svg class="icon"><use href="#clock"/></svg></span><div><h2 id="timeline-title">Deployment timeline</h2><output id="time" for="scrub">0.00 s / 12.00 s</output></div></div>
+            <div class="playback">
+              <button type="button" id="restart-button" class="button" title="Restart at 0 seconds"><svg class="icon"><use href="#restart"/></svg><span>Restart</span></button>
+              <button type="button" id="play-button" class="button dark"><svg class="icon"><use href="#play"/></svg><span>Play</span></button>
+            </div>
+          </div>
+          <div class="timeline-track">
+            <input type="range" id="scrub" min="0" max="12" step="0.01" value="0" aria-label="Deployment timeline time">
+            <div id="markers" class="markers" aria-label="Keyframes"></div>
+            <div class="ticks" aria-hidden="true"><span>0 s</span><span>3 s</span><span>6 s</span><span>9 s</span><span>12 s</span></div>
+          </div>
+          <div class="timeline-foot"><span><i class="key-symbol"></i> Keyframe</span><span>LINEAR INTERPOLATION</span></div>
+        </section>
+      </div>
+
+      <aside class="side-column" aria-label="Workbench tools">
+        <section class="card inspector" aria-labelledby="inspector-title">
+          <div class="inspector-head">
+            <div class="panel-heading"><span class="panel-icon"><svg class="icon"><use href="#sliders"/></svg></span><div><h2 id="inspector-title">Transform inspector</h2><p>Edit the selected solar wing</p></div></div>
+          </div>
+          <form id="transform" novalidate>
+            <label class="control-label" for="wing">Selected wing</label>
+            <div class="select-wrap" id="wing-wrap"><span class="wing-dot"></span><select id="wing"><option value="wing-left">wing-left</option><option value="wing-right">wing-right</option></select><svg class="icon"><use href="#chevron"/></svg></div>
+            <fieldset><legend>Position <small>m</small></legend><div class="axis-fields">
+              <label><span class="x">X</span><input id="px" aria-label="Position X" type="number" step="any" min="-20" max="20" required></label>
+              <label><span class="y">Y</span><input id="py" aria-label="Position Y" type="number" step="any" min="-20" max="20" required></label>
+              <label><span class="z">Z</span><input id="pz" aria-label="Position Z" type="number" step="any" min="-20" max="20" required></label>
+            </div></fieldset>
+            <fieldset><legend>Rotation <small>deg</small></legend><div class="axis-fields">
+              <label><span class="x">X</span><input id="rx" aria-label="Rotation X" type="number" step="any" min="-360" max="360" required></label>
+              <label><span class="y">Y</span><input id="ry" aria-label="Rotation Y" type="number" step="any" min="-360" max="360" required></label>
+              <label><span class="z">Z</span><input id="rz" aria-label="Rotation Z" type="number" step="any" min="-360" max="360" required></label>
+            </div></fieldset>
+            <fieldset><legend>Uniform scale <small>×</small></legend><div class="axis-fields scale-field">
+              <label><span>×</span><input id="scale" aria-label="Uniform scale" type="number" step="any" min="0.1" max="4" required></label>
+            </div></fieldset>
+            <button class="button primary" type="submit"><svg class="icon"><use href="#diamond"/></svg> Apply Transform</button>
+            <p id="form-message" class="form-message" role="status">Sets a keyframe at the current timeline time.</p>
+          </form>
+        </section>
+
+        <section class="card data-panel" aria-labelledby="data-title">
+          <h2 id="data-title"><svg class="icon"><use href="#file"/></svg> Timeline data</h2>
+          <div class="data-buttons">
+            <button class="button" id="export" type="button"><svg class="icon"><use href="#download"/></svg> Export JSON</button>
+            <button class="button" id="import" type="button"><svg class="icon"><use href="#upload"/></svg> Import JSON</button>
+            <input id="json-file" type="file" accept=".json,application/json" hidden>
+          </div>
+          <div class="data-bottom"><button class="reset-button" id="reset" type="button"><svg class="icon"><use href="#restart"/></svg> Reset Scene</button><span class="data-format">.JSON</span></div>
+          <p id="data-message" class="form-message" role="status" hidden></p>
+        </section>
+      </aside>
+    </div>
+    <footer><span>ORBITAL LAB <b>/</b> DEPLOYMENT WORKBENCH</span><span><i></i> LOCAL SIMULATION</span></footer>
+  </main>
+</body>
+</html>

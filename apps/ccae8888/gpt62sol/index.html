@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#100d17">
+  <meta name="description" content="Norb Studio is an independent 3D and motion studio making digital things feel alive.">
+  <title>Norb Studio® — Art That Won’t Sit Still</title>
+  <link rel="icon" href="norb.svg" type="image/svg+xml">
+  <link rel="preload" href="space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    {"imports":{"three":"../../../vendor/three/build/three.module.js","three/addons/":"../../../vendor/three/examples/jsm/"}}
+  </script>
+  <script src="site.js" defer></script>
+  <script src="scene.js" type="module"></script>
+</head>
+<body id="top">
+  <div class="loader" aria-hidden="true">
+    <div class="loader-stage"><div class="loader-cube">
+      <span>N</span><span>O</span><span>R</span><span>B</span><span>S</span><span>T</span>
+    </div></div>
+    <span class="micro">NORB STUDIO® / LOADING</span>
+  </div>
+  <header class="site-header shell">
+    <a class="brand" href="#top" aria-label="Norb Studio home"><img src="norb.svg" alt="" width="35" height="35"><span>norb<span class="brand-studio">studio</span><sup>®</sup></span></a>
+    <nav class="nav" id="navigation" aria-label="Main navigation">
+      <a href="#studio"><small>01</small> Studio</a>
+      <a href="#work"><small>02</small> Work</a>
+      <a href="#contact"><small>03</small> Contact</a>
+    </nav>
+    <a class="header-cta" href="#contact">Let’s talk <span aria-hidden="true">↗</span></a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navigation">Menu <span aria-hidden="true">+</span></button>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-grid" aria-hidden="true"></div>
+      <div class="hero-art" id="hero-art">
+        <svg class="orbit-map" viewBox="0 0 800 650" fill="none" aria-hidden="true">
+          <g stroke="#9776d5" stroke-width="1">
+            <ellipse cx="407" cy="326" rx="341" ry="137" transform="rotate(-23 407 326)" stroke-opacity=".35"/>
+            <ellipse cx="407" cy="326" rx="353" ry="156" transform="rotate(24 407 326)" stroke-opacity=".19" stroke-dasharray="3 7"/>
+            <circle cx="407" cy="326" r="238" stroke-opacity=".18"/>
+            <path d="M407 55v542M123 326h568" stroke-opacity=".15" stroke-dasharray="3 8"/>
+            <path d="M174 147v16m-8-8h16m473 48v12m-6-6h12M157 480v14m-7-7h14m502 17v18m-9-9h18M551 78v12m-6-6h12" stroke-opacity=".7"/>
+          </g>
+          <g fill="#c5a8ff"><circle cx="103" cy="260" r="2"/><circle cx="533" cy="548" r="2"/><circle cx="697" cy="326" r="2"/><circle cx="278" cy="549" r="2"/></g>
+          <circle cx="707" cy="181" r="3" fill="#ddff80"/>
+        </svg>
+        <div class="art-fallback" aria-hidden="true"></div>
+        <canvas id="hero-canvas" aria-label="Interactive floating sculpture" aria-describedby="art-control" role="img"></canvas>
+        <div class="art-id micro"><span>FIG. 01</span><br>KINETIC STUDY</div>
+        <button class="art-control micro" type="button" id="art-control"><span class="drag-icon" aria-hidden="true">✥</span> <span class="art-control-label">DRAG TO ROTATE</span></button>
+      </div>
+      <div class="hero-inner shell">
+        <div class="hero-copy">
+          <p class="eyebrow micro"><span class="signal"></span> Independent 3D &amp; motion studio</p>
+          <h1 id="hero-title">ART THAT<br>WON’T SIT<br><em>STILL.</em></h1>
+          <p class="hero-description">We make digital things feel alive.<br>3D art, motion, and worlds worth getting lost in.</p>
+          <a class="primary-button" href="#work">Explore our work <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </section>
+    <div class="hero-bar shell micro">
+      <a class="scroll-link" href="#studio"><span aria-hidden="true">↓</span> Scroll to explore</a>
+      <span class="bar-center">3D ART <b>✳</b> MOTION <b>✳</b> ART DIRECTION</span>
+      <span class="status"><i></i> SYSTEM ONLINE</span>
+    </div>
+    <section class="studio shell" id="studio" aria-labelledby="studio-title">
+      <div class="section-label micro"><span>01 / THE STUDIO</span><span>MANIFESTO</span></div>
+      <div class="studio-grid">
+        <div class="reveal">
+          <h2 id="studio-title">Curiosity<br>has <em>mass.</em></h2>
+          <p>We started Norb to see what happens when you take a small, strange idea seriously. Give it shape. Put it in motion. Let it surprise you.</p>
+          <p>Today we build tactile digital worlds for people who want to make something a little less expected.</p>
+        </div>
+        <div class="manifesto-art reveal" aria-hidden="true">
+          <div class="diagram-grid"></div><div class="diagram-orbit"></div><div class="diagram-orbit"></div><div class="diagram-orbit"></div>
+          <img src="norb.svg" alt="" width="90" height="90">
+          <span class="micro diagram-top">FIG. 02 / ORIGIN POINT</span><span class="micro diagram-bottom">FORM FOLLOWS FEELING</span>
+        </div>
+      </div>
+    </section>
+    <section class="work" id="work" aria-labelledby="work-title">
+      <div class="work-inner shell">
+        <div class="section-label micro"><span>02 / SELECTED WORK</span><span>THE HELIX ARCHIVE</span></div>
+        <div class="work-grid">
+          <div class="work-copy reveal">
+            <h2 id="work-title">Out of<br><em>orbit.</em></h2>
+            <p>Material experiments and imagined objects from the Norb archive. Scroll to turn the helix, or pick a piece to bring it forward.</p>
+            <div class="gallery-controls">
+              <button type="button" id="prev-work" aria-label="Previous artwork">←</button>
+              <span class="micro" id="work-count" aria-live="polite">01 / 05</span>
+              <button type="button" id="next-work" aria-label="Next artwork">→</button>
+            </div>
+          </div>
+          <div class="gallery" aria-label="Artwork carousel">
+            <div class="gallery-axis" aria-hidden="true"></div>
+            <div class="helix" id="helix">
+              <button class="work-card" type="button" style="--card-color:#311c63" aria-current="true"><span class="work-image"><canvas aria-hidden="true" width="480" height="315"></canvas></span><span class="work-caption"><strong>01 / Soft Signal</strong><small>CHROME STUDY</small></span></button>
+              <button class="work-card" type="button" style="--card-color:#394421"><span class="work-image"><canvas aria-hidden="true" width="480" height="315"></canvas></span><span class="work-caption"><strong>02 / Acid Bloom</strong><small>PROCEDURAL FORM</small></span></button>
+              <button class="work-card" type="button" style="--card-color:#4c2539"><span class="work-image"><canvas aria-hidden="true" width="480" height="315"></canvas></span><span class="work-caption"><strong>03 / Afterimage</strong><small>LIGHT &amp; MATERIAL</small></span></button>
+              <button class="work-card" type="button" style="--card-color:#203e58"><span class="work-image"><canvas aria-hidden="true" width="480" height="315"></canvas></span><span class="work-caption"><strong>04 / Tide Loop</strong><small>OBJECT DESIGN</small></span></button>
+              <button class="work-card" type="button" style="--card-color:#543929"><span class="work-image"><canvas aria-hidden="true" width="480" height="315"></canvas></span><span class="work-caption"><strong>05 / Sunspun</strong><small>KINETIC STUDY</small></span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="contact shell" id="contact" aria-labelledby="contact-title">
+      <div class="section-label micro"><span>03 / CONTACT</span><span>OPEN CHANNEL</span></div>
+      <div class="contact-grid">
+        <div class="reveal"><h2 id="contact-title">Let’s make<br>it <em>weird.</em></h2><p>Have something in mind? Tell us what you’re imagining.</p><a class="text-link" href="mailto:hello@norb.studio">hello@norb.studio ↗</a></div>
+        <div class="form-stage reveal">
+          <form class="contact-form" id="contact-form" action="mailto:hello@norb.studio" method="post" enctype="text/plain">
+            <label class="field"><span class="micro">01 / YOUR NAME</span><input name="name" autocomplete="name" placeholder="Jane Doe" required></label>
+            <label class="field"><span class="micro">02 / YOUR EMAIL</span><input type="email" name="email" autocomplete="email" placeholder="jane@example.com" required></label>
+            <label class="field"><span class="micro">03 / YOUR IDEA</span><textarea name="message" placeholder="Let’s make something…" rows="3" required></textarea></label>
+            <button class="primary-button" type="submit">Open email draft <span aria-hidden="true">↗</span></button>
+            <p id="form-status" class="form-status" role="status"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="footer shell micro"><a class="brand" href="#top" aria-label="Norb Studio home"><img src="norb.svg" alt="" width="29" height="29"><span>norb<span class="brand-studio">studio</span><sup>®</sup></span></a><span>© NORB STUDIO</span><a href="#top">Back to top ↑</a></footer>
+</body>
+</html>

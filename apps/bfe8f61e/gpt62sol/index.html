@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f5ef">
+  <title>Exhibit Layout Studio — Form / Field</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">{"imports":{"three":"../../../vendor/three/build/three.module.js","three/addons/":"../../../vendor/three/examples/jsm/"}}</script>
+  <script type="module" src="./studio.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="icon-library" aria-hidden="true">
+    <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+    <symbol id="cube" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Zm0 9 8-4.5M12 12 4 7.5M12 12v9"/></symbol>
+    <symbol id="person" viewBox="0 0 24 24"><circle cx="12" cy="6" r="3"/><path d="M6 21v-3a6 6 0 0 1 12 0v3"/></symbol>
+    <symbol id="frame" viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="sliders" viewBox="0 0 24 24"><path d="M4 6h7m4 0h5M4 12h3m4 0h9M4 18h10m4 0h2M11 3v6m-4 0v6m7 0v6"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></symbol>
+    <symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V4m-4 4 4-4 4 4M5 16v4h14v-4"/></symbol>
+    <symbol id="layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/></symbol>
+    <symbol id="reset-icon" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.6 6.4M3 5v6h6"/></symbol>
+    <symbol id="trash" viewBox="0 0 24 24"><path d="M4 7h16m-14 0 1 13h10l1-13M9 7V4h6v3m-5 4v5m4-5v5"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></symbol>
+    <symbol id="mouse" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 7v4"/></symbol>
+  </svg>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="8" fill="#252820"/><path d="M9 24V11h12M13 20v-5h8m-3 9 9-13" fill="none" stroke="#ff875f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>FORM<span class="brand-slash"> / </span>FIELD</span></div>
+      <span class="masthead-caption">EXHIBITION DESIGN TOOLS</span>
+      <span class="local-badge"><i></i> Offline workspace</span>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow"><span></span> SPACE STUDY <b>/</b> 01</p>
+        <h1 id="page-title">Exhibit Layout Studio</h1>
+        <p class="intro-copy">Arrange gallery elements, explore viewpoints, and capture layout revisions.</p>
+      </div>
+      <div class="file-actions">
+        <button class="button" id="import-button" type="button"><svg><use href="#upload"/></svg>Import JSON</button>
+        <button class="button" id="export-button" type="button"><svg><use href="#download"/></svg>Export JSON</button>
+        <input id="import-file" type="file" accept=".json,application/json" hidden>
+      </div>
+    </section>
+    <p class="file-status" id="file-status" role="status" hidden></p>
+
+    <div class="workbench">
+      <section class="card viewer" aria-labelledby="viewer-title">
+        <div class="viewer-header">
+          <div class="section-title"><svg><use href="#frame"/></svg><h2 id="viewer-title">Gallery view</h2></div>
+          <div class="bookmarks" role="group" aria-label="Camera bookmarks">
+            <button type="button" data-view="overview" aria-pressed="true"><svg><use href="#cube"/></svg>Overview</button>
+            <button type="button" data-view="person" aria-pressed="false"><svg><use href="#person"/></svg>Person</button>
+          </div>
+        </div>
+        <div class="stage" id="stage">
+          <div class="stage-label"><span></span> ROOM 01 <b>/</b> OPEN GALLERY</div>
+          <div class="axis" aria-hidden="true">
+            <svg viewBox="0 0 58 49"><path d="M27 32V9m0 23 19 11m-19-11L8 43" fill="none" stroke="#87857a" stroke-width="1"/><path d="M27 32V9" stroke="#777f64"/><path d="m27 32 19 11" stroke="#bc6044"/><path d="M27 32 8 43" stroke="#5f7880"/><circle cx="27" cy="32" r="2" fill="#4d4e42"/><text x="24" y="8" fill="#626a51">Y</text><text x="49" y="47" fill="#a0452e">X</text><text x="0" y="47" fill="#4d6670">Z</text></svg>
+          </div>
+          <p id="render-error" hidden>3D preview is unavailable. Layout controls are still usable.</p>
+        </div>
+        <div class="viewer-footer"><span class="dimension"><i></i> 12 × 9 M ROOM</span><span class="orbit-hint"><svg><use href="#mouse"/></svg><span class="desktop-hint">Drag to orbit <b>·</b> Scroll to zoom</span><span class="touch-hint">Drag to orbit <b>·</b> Pinch to zoom</span></span></div>
+      </section>
+
+      <aside class="card inspector" aria-labelledby="inspector-title">
+        <div class="inspector-header">
+          <div class="tile"><svg><use href="#sliders"/></svg></div>
+          <div><h2 id="inspector-title">Element inspector</h2><p>Edit the selected object.</p></div>
+        </div>
+        <div class="inspector-body">
+          <label class="field-label" for="element">Scene element</label>
+          <div class="select-wrap element-select"><svg class="select-leading"><use href="#layers"/></svg><select id="element"><option value="display">Display assembly</option><option value="plinth">↳ Plinth</option><option value="panel">↳ Artwork panel</option><option value="bench">Gallery bench</option></select><svg class="select-arrow"><use href="#chevron"/></svg></div>
+          <p id="element-detail" class="element-detail">Group <b>·</b> 2 nested objects</p>
+          <div class="transforms">
+            <h3>Transform</h3>
+            <div class="position-grid">
+              <label class="field-label" for="position-x">Position X<div class="unit-field"><input id="position-x" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="bounds-note edit-status"><span>m</span></div></label>
+              <label class="field-label" for="position-z">Position Z<div class="unit-field"><input id="position-z" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="bounds-note edit-status"><span>m</span></div></label>
+            </div>
+            <label class="field-label rotation-label" for="rotation">Rotation<div class="unit-field"><input id="rotation" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="bounds-note edit-status"><span>°</span></div></label>
+          </div>
+          <div class="visibility"><div><label for="visibility">Visible in gallery</label><p>Show or hide this element.</p></div><input id="visibility" class="switch" type="checkbox" role="switch" checked></div>
+          <p class="inspector-note" id="bounds-note"><svg><use href="#info"/></svg><span>Objects must stay within the room footprint.</span></p>
+          <p class="edit-status" id="edit-status" role="status" hidden></p>
+        </div>
+      </aside>
+    </div>
+
+    <section class="card revisions" aria-labelledby="revision-title">
+      <div class="revision-heading">
+        <div class="tile"><svg><use href="#layers"/></svg></div>
+        <div><h2 id="revision-title">Layout revisions</h2><p>Snapshots saved to this browser.</p></div>
+      </div>
+      <div class="revision-tools">
+        <div class="save-tools"><input id="revision-name" type="text" maxlength="60" placeholder="Revision name" aria-label="Revision name"><button class="button primary" id="save" type="button">Save</button></div>
+        <div class="load-tools"><div class="select-wrap"><select id="revision-list" aria-label="Saved revisions"><option value="">No saved revisions</option></select><svg class="select-arrow"><use href="#chevron"/></svg></div><button class="button" id="load" type="button" disabled>Load</button><button class="button delete" id="delete" type="button" disabled><svg><use href="#trash"/></svg>Delete</button></div>
+        <button class="button reset" id="reset" type="button"><svg><use href="#reset-icon"/></svg>Reset</button>
+      </div>
+      <p class="revision-status" id="revision-status" role="status" hidden></p>
+    </section>
+    <footer class="page-footer"><span>FORM / FIELD <b>·</b> STUDIO TOOLS</span><span><i></i> LOCAL-FIRST EDITION</span></footer>
+  </main>
+</body>
+</html>

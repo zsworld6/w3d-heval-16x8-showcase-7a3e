@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a1119">
+  <title>Seabed Survey — Bathymetry Workbench</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+    {"imports":{"three":"../../../vendor/three/build/three.module.js","three/addons/":"../../../vendor/three/examples/jsm/"}}
+  </script>
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="logo" viewBox="0 0 32 32"><path d="M5 12c3.7 0 3.7-4 7.4-4s3.7 4 7.4 4 3.7-4 7.2-4M5 18c3.7 0 3.7-4 7.4-4s3.7 4 7.4 4 3.7-4 7.2-4M5 24c3.7 0 3.7-4 7.4-4s3.7 4 7.4 4 3.7-4 7.2-4"/></symbol>
+    <symbol id="sliders" viewBox="0 0 24 24"><path d="M4 7h5m5 0h6M4 17h9m5 0h2"/><circle cx="11.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></symbol>
+    <symbol id="target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v6m0 8v6M2 12h6m8 0h6"/><circle cx="12" cy="12" r="1"/></symbol>
+    <symbol id="rebuild" viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1.6 7M20 4v6h-6"/></symbol>
+    <symbol id="orbit" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="5" transform="rotate(-35 12 12)"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="zoom" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4m-11-8.5h5m-2.5-2.5v5"/></symbol>
+    <symbol id="cube" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Zm0 9 8-4.5M12 12 4 7.5m8 4.5v9"/></symbol>
+  </svg>
+  <div class="shell">
+    <header class="site-header">
+      <div class="brand"><span class="brand-icon"><svg><use href="#logo"/></svg></span><span>PELAGIC <strong>LAB</strong><small>OCEAN MODELING TOOLS</small></span></div>
+      <span class="edition"><span></span> SURVEY MODULE <b>01</b></span>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="title">
+        <div>
+          <div class="eyebrow"><span></span> INTERACTIVE BATHYMETRY</div>
+          <h1 id="title">Seabed <span>Survey</span></h1>
+          <p>Shape a procedural ocean floor and sample its depths in 3D.</p>
+        </div>
+        <div class="datum"><span class="datum-icon" aria-hidden="true">≈</span><div><small>SEA LEVEL DATUM</small><strong>Y = 0.00 m</strong></div></div>
+      </section>
+
+      <div class="workbench">
+        <section class="viewer" aria-label="Interactive terrain viewport">
+          <div class="viewport" id="viewport">
+            <div class="view-grid" aria-hidden="true"></div>
+            <div class="scene" id="scene"></div>
+            <div class="view-header">
+              <div class="view-title"><span class="live-dot"></span> TERRAIN VIEWPORT</div>
+              <div class="view-mode"><svg><use href="#cube"/></svg> PERSPECTIVE</div>
+            </div>
+            <div class="corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            <div class="axis" aria-hidden="true">
+              <svg viewBox="0 0 68 68">
+                <line id="axis-x" x1="32" y1="35" stroke="#eaa184"/><text id="axis-label-x" fill="#eaa184">X</text>
+                <line id="axis-y" x1="32" y1="35" stroke="#a7ebc2"/><text id="axis-label-y" fill="#a7ebc2">Y</text>
+                <line id="axis-z" x1="32" y1="35" stroke="#76bae8"/><text id="axis-label-z" fill="#76bae8">Z</text>
+                <circle cx="32" cy="35" r="2.3" fill="#dce9ed"/>
+              </svg>
+            </div>
+            <div class="legend" aria-label="Color scale, deep to shallow">
+              <div>RELATIVE DEPTH</div><div class="ramp"></div><div class="legend-labels"><span>DEEP</span><span>SHALLOW</span></div>
+            </div>
+            <div class="scene-error" id="scene-error" role="status" hidden>3D rendering is unavailable. Enable WebGL to use the terrain view.</div>
+          </div>
+          <div class="view-footer">
+            <span><svg><use href="#orbit"/></svg> Drag to orbit</span>
+            <span><svg><use href="#zoom"/></svg> <span class="desktop-help">Scroll to zoom</span><span class="touch-help">Pinch to zoom</span></span>
+            <span><svg><use href="#target"/></svg> <span class="desktop-help">Click to probe</span><span class="touch-help">Tap to probe</span></span>
+          </div>
+        </section>
+
+        <aside class="sidebar" aria-label="Survey controls">
+          <section class="panel terrain-panel" aria-labelledby="parameters-title">
+            <div class="panel-heading"><span class="panel-icon"><svg><use href="#sliders"/></svg></span><div><h2 id="parameters-title">Terrain Settings</h2><p>Configure the seabed mesh.</p></div></div>
+            <form id="terrain-form" novalidate>
+              <div class="fields">
+                <label for="amplitude"><span>Amplitude<small>0–8 m</small></span><span class="input-wrap"><input id="amplitude" name="amplitude" type="number" min="0" max="8" step="any" value="3.2" required><span>m</span></span></label>
+                <label for="wavelength"><span>Wavelength<small>2–40 m</small></span><span class="input-wrap"><input id="wavelength" name="wavelength" type="number" min="2" max="40" step="any" value="12" required><span>m</span></span></label>
+                <label for="phase"><span>Phase<small>−360–360°</small></span><span class="input-wrap"><input id="phase" name="phase" type="number" min="-360" max="360" step="any" value="0" required><span>°</span></span></label>
+                <label for="resolution"><span>Grid resolution<small>16–200 per side</small></span><span class="input-wrap"><input id="resolution" name="resolution" type="number" min="16" max="200" step="1" value="96" required><span>pts</span></span></label>
+              </div>
+              <p class="validation" id="validation" role="alert" hidden></p>
+              <div class="actions"><button class="primary" type="submit"><svg><use href="#rebuild"/></svg> Rebuild</button><button id="reset-button" class="secondary" type="button">Reset</button></div>
+            </form>
+          </section>
+
+          <section class="panel probe-panel" aria-labelledby="probe-title">
+            <div class="panel-heading"><span class="panel-icon probe-icon"><svg><use href="#target"/></svg></span><div><h2 id="probe-title">Vertex Probe</h2><p>Sample a point on the mesh.</p></div></div>
+            <div class="probe-data" aria-live="polite" aria-atomic="true">
+              <div class="coordinates">
+                <div><span>X <small>m</small></span><output id="probe-x">—</output></div>
+                <div><span>Y <small>m</small></span><output id="probe-y">—</output></div>
+                <div><span>Z <small>m</small></span><output id="probe-z">—</output></div>
+              </div>
+              <p id="probe-status" class="probe-status"><span></span> No vertex selected</p>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </main>
+
+    <footer class="site-footer"><span><i></i><span id="mesh-status" role="status">MESH READY</span></span><span id="mesh-detail">96 × 96 GRID <b>/</b> 9,216 VERTICES</span><span>COORDINATES IN METERS</span></footer>
+  </div>
+  <script type="module" src="./survey.js"></script>
+</body>
+</html>

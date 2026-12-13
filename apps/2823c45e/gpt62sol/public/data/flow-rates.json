@@ -1,0 +1,11 @@
+{
+  "tubes": [
+    { "id": "dedicated-core", "rate": 0.32, "initialOffset": 0.08 },
+    { "id": "dedicated-front", "rate": 0.27, "initialOffset": 0.2 },
+    { "id": "dedicated-back", "rate": 0.24, "initialOffset": 0.46 },
+    { "id": "uplink-north", "rate": 0.19, "initialOffset": 0.13 },
+    { "id": "uplink-south", "rate": 0.23, "initialOffset": 0.58 },
+    { "id": "mobile-front", "rate": 0.34, "initialOffset": 0.32 },
+    { "id": "mobile-back", "rate": 0.28, "initialOffset": 0.75 }
+  ]
+}

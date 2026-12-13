@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101218">
+  <title>Robot Queue Studio</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+    {"imports":{"three":"../../../vendor/three/build/three.module.js","three/addons/":"../../../vendor/three/examples/jsm/"}}
+  </script>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-logo" viewBox="0 0 24 24"><path d="M5 17V7l7-4 7 4v10l-7 4-7-4Z M5 7l7 4 7-4M12 11v10M8.5 9l7-4"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 12 7-12 7Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 6m-2-6V5m0 6h6"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 12h16M12 4v16"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1"/></symbol>
+    <symbol id="i-move" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-turn" viewBox="0 0 24 24"><path d="M5 17v-3a5 5 0 0 1 5-5h9m-5-5 5 5-5 5"/></symbol>
+    <symbol id="i-jump" viewBox="0 0 24 24"><path d="M3 17c3-12 13-12 17 0m-5-2 5 2 1-5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-sample" viewBox="0 0 24 24"><path d="M9 4h6m-5 0v6l-5 8a1 1 0 0 0 1 2h12a1 1 0 0 0 1-2l-5-8V4M8 15h8"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M5 16v4h14v-4"/></symbol>
+    <symbol id="i-load" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M5 16v4h14v-4"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></symbol>
+    <symbol id="i-mouse" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="5"/><path d="M12 7v4"/></symbol>
+  </svg>
+  <header class="topbar">
+    <div class="wrap top-inner">
+      <div class="brand"><span class="brand-icon"><svg><use href="#i-logo"/></svg></span><span>ROBOT<span class="brand-light">/</span>QUEUE</span></div>
+      <div class="top-meta"><span class="system-id">MOTION SYSTEM &nbsp;/&nbsp; RQS–01</span><span class="online"><i></i> SYSTEM ONLINE</span></div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="intro" aria-labelledby="title">
+      <div><div class="eyebrow"><span></span> MOTION PROGRAMMING WORKBENCH</div>
+      <h1 id="title">Robot Queue Studio<span>.</span></h1>
+      <p>Build a sequence of moves and watch your robot run it in the arena.</p></div>
+      <div class="hero-actions">
+        <button class="button secondary" id="reset"><svg><use href="#i-reset"/></svg>Reset</button>
+        <button class="button primary" id="play"><svg><use href="#i-play"/></svg><span>Play Queue</span></button>
+      </div>
+    </section>
+    <div class="workspace">
+      <section class="panel arena" aria-labelledby="arena-title">
+        <header class="panel-head">
+          <h2 id="arena-title"><svg><use href="#i-grid"/></svg> Arena View</h2>
+          <span id="run-status" class="status" data-state="ready"><i></i><span>READY</span></span>
+        </header>
+        <div id="viewport" class="viewport" aria-label="Interactive 3D robot arena">
+          <div class="view-id"><span>CAM 01</span><span>ORBIT VIEW</span></div>
+          <div class="view-key"><i></i> QUEUE PATH</div>
+          <div class="frame-marks" aria-hidden="true"><b></b><b></b><b></b><b></b></div>
+          <div class="view-tools"><span><svg><use href="#i-mouse"/></svg> Drag to orbit <em>·</em> Scroll to zoom</span><button id="camera-home" class="icon-button" aria-label="Reset camera" title="Reset camera"><svg><use href="#i-target"/></svg></button></div>
+          <div id="step-error" aria-hidden="true" hidden></div>
+          <div id="scene-error" hidden></div>
+        </div>
+        <div class="telemetry" aria-label="Robot telemetry">
+          <div><span>POSITION X</span><strong id="pose-x">0.00</strong></div>
+          <div><span>POSITION Z</span><strong id="pose-z">0.00</strong></div>
+          <div><span>HEADING</span><strong id="pose-heading">000°</strong></div>
+          <div><span>ARENA SIZE</span><strong>12 × 12 <small>u</small></strong></div>
+        </div>
+      </section>
+      <section class="panel program" aria-labelledby="queue-title">
+        <header class="panel-head">
+          <h2 id="queue-title"><svg><use href="#i-list"/></svg> Instruction Queue</h2>
+          <span class="count" id="step-count">04 STEPS</span>
+        </header>
+        <div class="queue-body">
+          <div class="list-label" aria-hidden="true"><span>STEP / COMMAND</span><span>VALUE</span></div>
+          <ol id="queue" class="queue" aria-label="Instructions"></ol>
+          <div class="append">
+            <div class="micro-label">ADD INSTRUCTION</div>
+            <div class="add-buttons">
+              <button class="button" data-add="move" title="Append move"><svg><use href="#i-plus"/></svg> Move</button>
+              <button class="button" data-add="turn" title="Append turn"><svg><use href="#i-plus"/></svg> Turn</button>
+              <button class="button" data-add="jump" title="Append jump"><svg><use href="#i-plus"/></svg> Jump</button>
+            </div>
+          </div>
+        </div>
+        <div class="queue-note"><svg><use href="#i-target"/></svg><div><strong>Travel limits</strong><p>Robot center: −5 to +5 on X and Z.<br>At 0°, the robot faces +Z.</p></div></div>
+        <div class="program-files">
+          <button class="button" id="sample"><svg><use href="#i-sample"/></svg>Load Sample</button>
+          <button class="button" id="save"><svg><use href="#i-save"/></svg>Save</button>
+          <button class="button" id="load"><svg><use href="#i-load"/></svg>Load JSON</button>
+          <input type="file" id="json-file" accept=".json,application/json" hidden>
+        </div>
+      </section>
+    </div>
+    <div class="console" id="message" role="status" aria-live="polite"><span class="prompt">&gt;_</span><span id="message-text">Ready. Edit the queue or press Play Queue to begin.</span></div>
+    <footer><span>RQS / 01 <em>·</em> ROBOT MOTION LAB</span><span>LOCAL SIMULATION <em> / </em> V1.0</span></footer>
+  </main>
+</body>
+</html>

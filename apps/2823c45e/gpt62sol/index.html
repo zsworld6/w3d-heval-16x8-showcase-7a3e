@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f5ef">
+  <title>Flow Room — Network Flow Player</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+    {"imports":{"three":"../../../vendor/three/build/three.module.js","three/addons/":"../../../vendor/three/examples/jsm/"}}
+  </script>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M2 12h5l3-7 4 14 3-7h5"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14" stroke-width="3"/></symbol>
+    <symbol id="i-step" viewBox="0 0 24 24"><path d="m6 5 10 7-10 7z" fill="currentColor" stroke="none"/><path d="M18 6v12"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 5v5h5"/></symbol>
+    <symbol id="i-reload" viewBox="0 0 24 24"><path d="M20 9a8 8 0 0 0-14-3L4 8m0-5v5h5m-5 7a8 8 0 0 0 14 3l2-2m0 5v-5h-5"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-orbit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="6" transform="rotate(-28 12 12)"/></symbol>
+  </svg>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand"><span class="brand-icon"><svg><use href="#i-pulse"/></svg></span> FLOW<span class="brand-light">ROOM</span></div>
+      <span class="header-path">OPERATIONS <span>/</span> TOPOLOGY</span>
+      <span class="header-tag"><span></span> SIMULATION ENVIRONMENT</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="title">
+      <p class="eyebrow"><span></span> MACHINE ROOM / 01</p>
+      <h1 id="title">Network Flow Player<span>.</span></h1>
+      <p class="intro-copy">Explore the access zones and replay traffic across the network.</p>
+    </section>
+
+    <section class="console" aria-label="Network flow simulation">
+      <div class="console-header">
+        <h2><span class="topology-icon" aria-hidden="true">◈</span> Room topology</h2>
+        <span class="console-meta">2 ZONES <b></b> 7 FLOW LINKS</span>
+      </div>
+      <div class="viewport" id="viewport" data-ready="false" aria-label="Interactive three-dimensional machine room">
+        <div id="scene"></div>
+        <div class="view-mode"><span></span> ORBIT VIEW</div>
+        <div id="zones" aria-label="Access zone indicators">
+          <div class="zone zone-wired" id="wired-label" title="专线网络接入区">
+            <span class="zone-index">01</span><div><strong>Dedicated access</strong><small>100 devices <b>·</b> 10% high risk<span class="sr-only"> (10 devices)</span></small></div>
+          </div>
+          <div class="zone zone-mobile" id="mobile-label" title="移动网络接入区">
+            <span class="zone-index">02</span><div><strong>Mobile access</strong><small>59 devices <b>·</b> 8% low risk<span class="sr-only"> (5 devices)</span></small></div>
+          </div>
+        </div>
+        <div class="scene-message" id="scene-message" role="status">Loading room topology…</div>
+        <div class="orientation" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div class="orbit-help"><svg><use href="#i-orbit"/></svg><span class="pointer-help">Drag to orbit · Scroll to zoom</span><span class="touch-help">Drag to orbit · Pinch to zoom</span></div>
+      </div>
+      <div class="transport">
+        <div class="clock">
+          <div class="clock-caption"><span class="state-dot" id="state-dot"></span><span id="state">Loading</span></div>
+          <time id="time" aria-label="Elapsed playback time">00:00.000</time>
+        </div>
+        <div class="actions" aria-label="Playback controls">
+          <button class="primary" id="play" type="button" disabled><svg><use id="play-icon" href="#i-play"/></svg><span id="play-text">Play</span></button>
+          <button id="step" type="button" title="Advance one frame at 60 FPS" disabled><svg><use href="#i-step"/></svg>Step</button>
+          <button id="reset" type="button" title="Pause and restore the initial offsets" disabled><svg><use href="#i-reset"/></svg>Reset</button>
+        </div>
+        <div class="settings">
+          <label for="direction">Direction<select id="direction" disabled><option value="1">Forward</option><option value="-1">Reverse</option></select></label>
+          <label for="speed">Speed<select id="speed" disabled><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
+          <button id="reload" type="button" disabled><svg><use href="#i-reload"/></svg>Reload Data</button>
+        </div>
+      </div>
+      <div class="console-footer">
+        <div class="legend"><span><i></i> Traffic flow</span><span><i></i> Risk alert</span></div>
+        <div id="data-status" class="data-status" role="status">Loading flow-rates.json…</div>
+      </div>
+    </section>
+    <footer class="page-footer"><span>FLOWROOM <b>/</b> MACHINE ROOM DEMO</span><span>DATA-DRIVEN PLAYBACK</span></footer>
+  </main>
+</body>
+</html>

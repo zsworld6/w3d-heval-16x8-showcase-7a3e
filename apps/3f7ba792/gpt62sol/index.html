@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#071d24">
+    <title>Pelagic — Ocean Survey Lab</title>
+    <base href="./source/">
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="./style.css">
+    <link rel="stylesheet" href="./trench.css">
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "../../../../vendor/three/build/three.module.js",
+            "three/addons/": "../../../../vendor/three/examples/jsm/"
+        }
+    }
+    </script>
+</head>
+<body>
+    <header class="lab-header" data-trench-ui>
+        <div class="lab-brand">
+            <svg class="lab-mark" width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                <rect x=".5" y=".5" width="39" height="39" rx="10"/>
+                <path d="M8 16c4 0 4-4 8-4s4 4 8 4 4-4 8-4M8 22c4 0 4-4 8-4s4 4 8 4 4-4 8-4M8 28c4 0 4-4 8-4s4 4 8 4 4-4 8-4" stroke-linecap="round" stroke-width="1.5"/>
+            </svg>
+            <div><strong>PELAGIC</strong><span>OCEAN SURVEY LAB</span></div>
+        </div>
+        <nav class="lab-actions" aria-label="Scene tools">
+            <button id="trench-toggle" type="button" aria-expanded="true" aria-controls="trench-panel">
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h12M2 7h3l1.5 5h3L11 7h3M2 14h12"/></svg>
+                Trench<span class="toggle-label"> panel</span>
+            </button>
+        </nav>
+    </header>
+
+    <section class="trench-panel" id="trench-panel" aria-labelledby="trench-title" data-trench-ui>
+        <div class="panel-heading">
+            <div class="eyebrow"><span></span> TERRAIN EDITOR</div>
+            <button type="button" class="panel-close" aria-label="Close trench panel">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8"/></svg>
+            </button>
+            <h1 id="trench-title">Seabed Trench</h1>
+            <p>Cut a rectangular trench into the procedural seabed.</p>
+        </div>
+        <form id="trench-form" novalidate>
+            <div class="field-group">
+                <label for="center-x">Center X</label>
+                <div class="field-input"><input id="center-x" name="centerX" type="number" step="any" value="0" required><span>m</span></div>
+            </div>
+            <div class="field-group">
+                <label for="center-z">Center Z</label>
+                <div class="field-input"><input id="center-z" name="centerZ" type="number" step="any" value="-96" required><span>m</span></div>
+            </div>
+            <div class="field-group">
+                <label for="trench-length">Length</label>
+                <div class="field-input"><input id="trench-length" name="length" type="number" min="2" max="1024" step="any" value="120" required><span>m</span></div>
+            </div>
+            <div class="field-group">
+                <label for="trench-width">Width</label>
+                <div class="field-input"><input id="trench-width" name="width" type="number" min="2" max="1024" step="any" value="36" required><span>m</span></div>
+            </div>
+            <div class="field-group">
+                <label for="trench-depth">Depth</label>
+                <div class="field-input"><input id="trench-depth" name="depth" type="number" min="1" max="1000" step="any" value="450" required><span>m</span></div>
+            </div>
+            <div class="field-group">
+                <label for="trench-heading">Heading</label>
+                <div class="field-input"><input id="trench-heading" name="heading" type="number" min="0" max="360" step="any" value="24" required><span>°</span></div>
+            </div>
+            <p class="field-note">Depth below sea level · 0° toward −Z</p>
+            <p id="trench-error" class="trench-error" role="alert" hidden></p>
+            <div class="panel-actions">
+                <button class="apply-trench" type="submit">Apply Trench <span aria-hidden="true">↗</span></button>
+                <button class="reset-terrain" type="button">Reset Terrain</button>
+            </div>
+        </form>
+        <div class="trench-status" id="trench-status" role="status">
+            <span class="status-dot" aria-hidden="true"></span>
+            <div><strong>Terrain untouched</strong><p>No trench applied</p></div>
+        </div>
+    </section>
+
+    <footer class="lab-footer">
+        <div class="camera-readout"><span class="status-dot" aria-hidden="true"></span><span>CAMERA</span><span id="camera-coordinates">X 0 · Y 1 · Z 0</span></div>
+        <div class="scene-hint"><span class="desktop-hint">WASD move <i></i> Q/E dive &amp; rise <i></i> Click scene to look</span><span class="touch-hint">Drag left to move <i></i> Drag right to look</span></div>
+    </footer>
+    <script type="module" src="./script.js"></script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f3ed">
+    <title>SketchSphere — Pose Review</title>
+    <link rel="stylesheet" href="./review.css">
+    <script type="importmap">
+        {"imports":{"three":"../../../vendor/three/build/three.module.js","three/addons/":"../../../vendor/three/examples/jsm/"}}
+    </script>
+    <script type="module" src="./source/universe.js"></script>
+</head>
+<body>
+    <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <symbol id="orbit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><ellipse cx="12" cy="12" rx="11" ry="3.5" transform="rotate(-37 12 12)"/></symbol>
+        <symbol id="cube" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Zm0 9 8-4.5M12 12 4 7.5M12 12v9"/></symbol>
+        <symbol id="sliders" viewBox="0 0 24 24"><path d="M4 6h7m4 0h5M4 12h3m4 0h9M4 18h10m4 0h2M11 3v6m-4 0v6m7 0v6"/></symbol>
+        <symbol id="bookmark" viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4-6 4z"/></symbol>
+        <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+        <symbol id="reset" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 6m-2-6V5m0 6h6"/></symbol>
+        <symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M5 16v4h14v-4"/></symbol>
+        <symbol id="download" viewBox="0 0 24 24"><path d="M12 4v12m-5-5 5 5 5-5M5 16v4h14v-4"/></symbol>
+        <symbol id="trash" viewBox="0 0 24 24"><path d="M4 7h16m-10 4v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+        <symbol id="mouse" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 7v4"/></symbol>
+        <symbol id="pan" viewBox="0 0 24 24"><path d="M3 12h18M12 3v18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3m12-6 3 3-3 3"/></symbol>
+        <symbol id="zoom" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5m-9.5-12v5m-2.5-2.5h5"/></symbol>
+        <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    </svg>
+    <header class="site-header">
+        <div class="header-inner">
+            <a class="brand" href="./index.html"><span class="brand-mark"><svg><use href="#orbit"/></svg></span>SketchSphere<span class="brand-period">.</span></a>
+            <span class="header-label"><i></i> MODEL STUDIO <b>/</b> 01</span>
+        </div>
+    </header>
+    <main class="workspace">
+        <header class="intro">
+            <div><div class="eyebrow"><span></span> THE REVIEW WORKSPACE</div><h1>Pose Review<span>.</span></h1></div>
+            <p>Adjust the model, frame a viewpoint, and save the angles worth coming back to.</p>
+        </header>
+        <div class="workbench">
+            <section class="viewer" aria-labelledby="viewer-title">
+                <header class="viewer-header">
+                    <div class="viewer-title"><svg><use href="#cube"/></svg><h2 id="viewer-title">Scene viewport</h2></div>
+                    <span class="live"><i></i><span id="viewer-status" role="status">Loading</span></span>
+                </header>
+                <div id="canvas-holder" class="stage">
+                    <canvas id="canvas" aria-label="Interactive 3D view of the Drogon model"></canvas>
+                    <div class="stage-index" aria-hidden="true"><span></span> PERSPECTIVE</div>
+                    <div class="specimen"><span>01 / STL SPECIMEN</span><strong>Drogon</strong></div>
+                    <div class="stage-tag" aria-hidden="true">TOON SHADED</div>
+                </div>
+                <div class="viewer-tools" aria-label="Viewport controls">
+                    <span><svg><use href="#mouse"/></svg><b class="mouse-hint">Drag</b><b class="touch-hint">1 finger</b> Orbit</span>
+                    <span><svg><use href="#pan"/></svg><b class="mouse-hint">Right drag</b><b class="touch-hint">2 fingers</b> Pan</span>
+                    <span><svg><use href="#zoom"/></svg><b class="mouse-hint">Scroll</b><b class="touch-hint">Pinch</b> Zoom</span>
+                </div>
+            </section>
+            <aside class="inspector" aria-label="Review controls">
+                <section class="panel" aria-labelledby="pose-title">
+                    <header class="panel-head">
+                        <div class="panel-icon"><svg><use href="#sliders"/></svg></div>
+                        <div><h2 id="pose-title">Pose</h2><p>Fine-tune the model transform.</p></div><span class="panel-no">01</span>
+                    </header>
+                    <div class="pose-fields" id="pose-fields"></div>
+                    <p id="pose-error" class="message" role="alert" hidden></p>
+                    <button id="reset-pose" class="button reset" type="button"><svg><use href="#reset"/></svg>Reset Pose</button>
+                </section>
+                <section class="panel" aria-labelledby="bookmarks-title">
+                    <header class="panel-head">
+                        <div class="panel-icon"><svg><use href="#bookmark"/></svg></div>
+                        <div><h2 id="bookmarks-title">Bookmarks</h2><p>Save a pose and its camera view.</p></div>
+                        <span class="panel-no" id="bookmark-count" aria-label="Bookmark count">00</span>
+                    </header>
+                    <form id="bookmark-form" class="save-form">
+                        <input id="bookmark-name" type="text" aria-label="Bookmark name" placeholder="Name this view…" required>
+                        <button type="submit" class="button primary"><svg><use href="#plus"/></svg>Save</button>
+                    </form>
+                    <div id="bookmark-empty" class="empty"><svg><use href="#bookmark"/></svg><div><strong>No saved views yet</strong><p>Your bookmarks will appear here.</p></div></div>
+                    <ul id="bookmark-list" class="bookmark-list" aria-label="Saved bookmarks" hidden></ul>
+                    <p id="bookmark-status" class="message" role="status" hidden></p>
+                    <div class="transfer">
+                        <span>JSON</span>
+                        <button id="import-json" class="button" type="button"><svg><use href="#upload"/></svg>Import</button>
+                        <button id="export-json" class="button" type="button" disabled><svg><use href="#download"/></svg>Export</button>
+                    </div>
+                </section>
+            </aside>
+        </div>
+        <footer class="site-footer"><span>SKETCHSPHERE <b>/</b> POSE REVIEW</span><span><i></i> BOOKMARKS STAY IN THIS BROWSER</span></footer>
+    </main>
+    <dialog id="json-dialog" aria-labelledby="json-title">
+        <header><h2 id="json-title"></h2><button id="close-json" class="button icon-button" type="button" aria-label="Close"><svg><use href="#close"/></svg></button></header>
+        <p id="json-help"></p>
+        <textarea id="json-data" aria-label="Bookmark JSON" spellcheck="false"></textarea>
+        <p id="json-error" class="message" role="alert" hidden></p>
+        <div class="dialog-actions"><button id="cancel-json" class="button" type="button">Close</button><button id="submit-json" class="button primary" type="button"></button></div>
+    </dialog>
+</body>
+</html>

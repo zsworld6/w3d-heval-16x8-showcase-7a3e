@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f4ed">
+  <title>Terrain Survey — Fieldwork</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+    {"imports":{"three":"../../../vendor/three/build/three.module.js","three/addons/":"../../../vendor/three/examples/jsm/"}}
+  </script>
+  <script src="./source/js/perlin.js" defer></script>
+  <script type="module" src="./survey.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <div class="brand">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="currentColor"/><path d="M6 22 14.5 9l4.1 6 2.5-3.2L26 22M9.1 22l5.4-8.1 2.7 4M13 22l1.5-2.3 1.6 2.3m3.7 0 1.3-2 1.6 2" fill="none" stroke="#f5f4ed" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round"/></svg>
+        <span>Fieldwork<span class="brand-divider"></span><small>Terrain lab</small></span>
+      </div>
+      <div class="edition mono"><span></span> Procedural studies <b>/ 01</b></div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <div class="eyebrow mono"><i></i> Interactive field study</div>
+        <h1 id="page-title">Terrain Survey</h1>
+        <p>Place survey posts and track their elevation on a living terrain.</p>
+      </div>
+      <div class="spec mono"><span>FIELD SPECIFICATION</span><strong>20 × 20 <b>UNITS</b></strong></div>
+    </section>
+
+    <div class="workspace">
+      <section class="view card" aria-labelledby="viewport-title">
+        <header class="view-header">
+          <h2 id="viewport-title"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5 17.5 6v8L10 17.5 2.5 14V6L10 2.5Zm0 7.5 7.5-4M10 10 2.5 6M10 10v7.5"/></svg> Terrain viewport</h2>
+          <div class="viewport-meta mono"><span class="perspective">Perspective</span><span id="run-status" class="run-status"><i></i><span id="run-label">Live</span></span></div>
+        </header>
+        <div id="viewport" class="viewport">
+          <div class="frame-mark top-left"></div><div class="frame-mark top-right"></div>
+          <div class="frame-mark bottom-left"></div><div class="frame-mark bottom-right"></div>
+          <div class="plot-label mono">FIG. 01 <span> / </span> HEIGHTFIELD</div>
+          <div id="post-labels" class="post-labels" aria-hidden="true"></div>
+          <div class="axis" aria-hidden="true"><svg viewBox="0 0 54 53"><path id="axis-lines"/><circle cx="27" cy="26" r="2"/><text id="axis-x">X</text><text id="axis-y">Y</text><text id="axis-z">Z</text></svg></div>
+          <div class="clock-readout mono">T <span id="clock">0.00</span> S</div>
+        </div>
+        <footer class="view-footer">
+          <div class="view-help"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="2.5" width="10" height="15" rx="5"/><path d="M10 5.5v3"/></svg><span>Drag to orbit <b>·</b> <span class="scroll-help">Scroll to zoom</span><span class="pinch-help">Pinch to zoom</span></span></div>
+          <div class="legend"><i></i> Selected post</div>
+        </footer>
+      </section>
+
+      <aside class="editor card" aria-label="Survey editor">
+        <section class="editor-section" aria-labelledby="posts-title">
+          <div class="section-heading"><h2 id="posts-title">Survey posts</h2><span class="section-number mono">01</span></div>
+          <p class="section-note">Select a post here or in the terrain.</p>
+          <ul id="post-list" class="post-list" aria-label="Survey posts"></ul>
+          <form id="move-form" novalidate>
+            <div class="coordinates">
+              <label for="post-x">Local X <input id="post-x" type="number" step="any" min="-10" max="10" required></label>
+              <label for="post-y">Local Y <input id="post-y" type="number" step="any" min="-10" max="10" required></label>
+            </div>
+            <button type="submit" class="button primary move">Move Selected <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4"/></svg></button>
+            <p id="move-error" class="error" role="alert" hidden></p>
+          </form>
+        </section>
+        <section class="editor-section time-section" aria-labelledby="time-title">
+          <div class="section-heading"><h2 id="time-title">Terrain time</h2><span class="section-number mono">02</span></div>
+          <form id="time-form" novalidate>
+            <div class="time-actions">
+              <label for="time-input" class="time-field">Time <span>(seconds)</span><input id="time-input" type="number" step="any" value="0" required></label>
+              <button type="submit" class="button">Apply Time</button>
+            </div>
+            <p id="time-error" class="error" role="alert" hidden></p>
+          </form>
+          <button type="button" id="toggle-time" class="button pause"><svg viewBox="0 0 20 20" aria-hidden="true"><path id="toggle-icon" d="M7 5v10m6-10v10"/></svg><span id="toggle-label">Pause</span></button>
+        </section>
+        <div class="editor-footer"><button type="button" id="reset" class="reset"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 9a6 6 0 1 1 1.8 5.3M4 4v5h5"/></svg> Reset Survey</button></div>
+      </aside>
+    </div>
+
+    <footer class="sheet-footer mono"><span><i></i> FIELDWORK / TERRAIN LAB</span><span>SIMPLEX NOISE <b>·</b> 5 OCTAVES <b>·</b> SEED 042</span></footer>
+  </main>
+</body>
+</html>
