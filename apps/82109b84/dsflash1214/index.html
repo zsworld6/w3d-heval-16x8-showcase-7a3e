@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#03060c" />
+    <title>The Truth | Solar System Orbit Timeline</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <main id="app">
+      <div id="scene-container"></div>
+
+      <header class="masthead">
+        <p class="eyebrow">Orbital archive · 01</p>
+        <h1>The Truth</h1>
+        <p class="subtitle">Drag to orbit · Scroll to zoom</p>
+      </header>
+
+      <div class="playback-status" id="playback-status" role="status" aria-live="polite" data-state="paused">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="playback-status-text">Paused</span>
+      </div>
+
+      <section class="transport" aria-label="Orbit timeline controls">
+        <div class="timeline-row">
+          <label class="timeline-label" for="timeline-slider">Timeline</label>
+          <input
+            id="timeline-slider"
+            class="timeline-slider"
+            type="range"
+            min="0"
+            max="120"
+            step="0.01"
+            value="0"
+          />
+          <span class="timeline-range" aria-hidden="true">0–120 s</span>
+        </div>
+
+        <div class="controls-row">
+          <div class="transport-buttons" role="group" aria-label="Playback controls">
+            <button id="step-back" class="transport-button" type="button" title="Step back 0.5 seconds">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M6 6h2.2v12H6zm11.2 0L8.5 12l8.7 6V6z" />
+              </svg>
+              <span class="button-label">Step Back</span>
+            </button>
+
+            <button id="play-pause" class="transport-button primary" type="button" title="Play" aria-label="Play">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path id="play-pause-icon" d="M8 5v14l11-7z" />
+              </svg>
+              <span id="play-pause-label" class="button-label">Play</span>
+            </button>
+
+            <button id="step-forward" class="transport-button" type="button" title="Step forward 0.5 seconds">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M15.8 6H18v12h-2.2zM6 18l8.7-6L6 6z" />
+              </svg>
+              <span class="button-label">Step Forward</span>
+            </button>
+
+            <button id="reset" class="transport-button" type="button" title="Reset timeline and speed">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path
+                  d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"
+                />
+              </svg>
+              <span class="button-label">Reset</span>
+            </button>
+          </div>
+
+          <div class="secondary-controls">
+            <div class="time-control">
+              <label class="field-label" for="time-input">Time (s)</label>
+              <div class="time-input-wrap" id="time-input-wrap">
+                <input
+                  id="time-input"
+                  class="time-input"
+                  type="text"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  spellcheck="false"
+                  value="0.00"
+                  aria-describedby="time-error"
+                />
+              </div>
+            </div>
+
+            <div class="speed-control" role="group" aria-label="Playback speed">
+              <span class="field-label" id="speed-label">Speed</span>
+              <div class="speed-options" role="group" aria-labelledby="speed-label">
+                <button class="speed-choice" type="button" data-speed="0.5" aria-pressed="false">0.5x</button>
+                <button class="speed-choice" type="button" data-speed="1" aria-pressed="true">1x</button>
+                <button class="speed-choice" type="button" data-speed="2" aria-pressed="false">2x</button>
+                <button class="speed-choice" type="button" data-speed="4" aria-pressed="false">4x</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p id="time-error" class="time-error" role="alert" aria-live="assertive" hidden></p>
+      </section>
+
+      <noscript>
+        <p class="noscript">This solar system needs JavaScript and WebGL enabled.</p>
+      </noscript>
+    </main>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

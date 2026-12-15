@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="An interactive Three.js laboratory for exploring a dynamic metaball isosurface extracted with marching cubes."
+    />
+    <meta name="theme-color" content="#071017" />
+    <title>Isosurface Laboratory · Marching Cubes Field Study</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Crect width='44' height='44' rx='12' fill='%230a1a22'/%3E%3Ccircle cx='22' cy='22' r='11' fill='%236df3e3'/%3E%3Ccircle cx='22' cy='22' r='5' fill='%2307141b'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div class="app-shell" id="app">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 44 44">
+              <defs>
+                <linearGradient id="brand-gradient" x1="8" y1="6" x2="36" y2="38" gradientUnits="userSpaceOnUse">
+                  <stop offset="0" stop-color="#b5fff7" />
+                  <stop offset="0.55" stop-color="#6df3e3" />
+                  <stop offset="1" stop-color="#678bff" />
+                </linearGradient>
+              </defs>
+              <rect x="1" y="1" width="42" height="42" rx="13" fill="#0a1a22" stroke="rgba(109,243,227,.35)" />
+              <ellipse cx="22" cy="22" rx="13.5" ry="6.2" transform="rotate(-28 22 22)" fill="none" stroke="url(#brand-gradient)" stroke-width="1.5" opacity=".85" />
+              <ellipse cx="22" cy="22" rx="13.5" ry="6.2" transform="rotate(38 22 22)" fill="none" stroke="url(#brand-gradient)" stroke-width="1.5" opacity=".55" />
+              <path d="M16.4 22.6c0-3.7 2.5-6.2 5.9-6.2 2.8 0 4.8 1.4 5.7 3.8 1.1 2.7-.2 5.2-2.8 5.9-2 .5-3.7-.3-5.2-1.4-.9-.6-1.8-.5-2.7-.2-.8.3-.9-.7-.9-1.9Z" fill="url(#brand-gradient)" />
+              <circle cx="22.2" cy="21.9" r="2.2" fill="#07141b" />
+            </svg>
+          </div>
+          <div class="brand-copy">
+            <p class="eyebrow">Computational geometry · Study 01</p>
+            <h1>Isosurface Laboratory</h1>
+          </div>
+        </div>
+        <div class="topbar-meta" aria-label="Technical summary">
+          <div class="meta-item">
+            <span>Extraction</span>
+            <b>Marching Cubes</b>
+          </div>
+          <div class="meta-item">
+            <span>Edge model</span>
+            <b>Linear interpolation</b>
+          </div>
+          <div class="status-pill" id="engine-status">
+            <i class="status-dot" aria-hidden="true"></i>
+            <span id="engine-status-text">Live</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="viewport-panel" aria-label="Interactive 3D isosurface viewport">
+          <div class="viewport" id="viewport">
+            <canvas id="scene" aria-label="Dynamic metaball isosurface rendered in 3D"></canvas>
+
+            <div class="hud hud-top">
+              <div class="hud-chip live-chip" id="live-chip">
+                <span class="live-dot" aria-hidden="true"></span>
+                <span id="live-chip-text">Live field</span>
+              </div>
+              <div class="hud-chip mono-chip">MC <span id="grid-readout">44³</span> · Linear</div>
+            </div>
+
+            <div class="hud hud-bottom">
+              <div class="metrics-card" aria-label="Simulation readout">
+                <div class="metric">
+                  <span class="metric-label">Triangles</span>
+                  <strong class="metric-value metric-accent" id="triangle-count">—</strong>
+                </div>
+                <div class="metric">
+                  <span class="metric-label">Simulation time</span>
+                  <strong class="metric-value"><span id="sim-time">00.00</span><small>s</small></strong>
+                </div>
+                <div class="metric metric-optional">
+                  <span class="metric-label">Isolevel</span>
+                  <strong class="metric-value" id="iso-readout">1.00</strong>
+                </div>
+              </div>
+              <div class="orbit-hint" aria-hidden="true">
+                <svg viewBox="0 0 16 16">
+                  <ellipse cx="8" cy="8" rx="6.3" ry="3.1" transform="rotate(-28 8 8)" fill="none" stroke="currentColor" stroke-width="1.2" />
+                  <circle cx="8" cy="8" r="1.6" fill="currentColor" />
+                </svg>
+                <span>Drag to orbit · Scroll to zoom</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="control-panel" aria-label="Simulation controls">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Field console</p>
+              <h2>Simulation controls</h2>
+            </div>
+            <button id="reset-btn" class="reset-btn" type="button" title="Restore default state and camera">
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M12.8 6.1A5.4 5.4 0 1 0 12.9 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+                <path d="M13.1 2.8v3.8H9.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>Reset</span>
+            </button>
+          </div>
+
+          <form class="panel-section iso-section" id="iso-form" novalidate>
+            <div class="section-head">
+              <label class="section-label" for="iso-input">Isolevel</label>
+              <span class="section-note">Threshold Φ = c</span>
+            </div>
+            <div class="iso-entry" id="iso-entry">
+              <div class="iso-field" id="iso-field">
+                <span class="field-prefix" aria-hidden="true">ISO</span>
+                <input
+                  id="iso-input"
+                  name="isolevel"
+                  type="text"
+                  inputmode="decimal"
+                  value="1.00"
+                  autocomplete="off"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  aria-describedby="iso-hint iso-error"
+                />
+              </div>
+              <button class="apply-btn" type="submit">Set</button>
+            </div>
+            <div class="iso-scale" aria-hidden="true">
+              <span id="iso-min-label">0.45</span>
+              <div class="iso-track"><span class="iso-marker" id="iso-marker"></span></div>
+              <span id="iso-max-label">2.20</span>
+            </div>
+            <p class="sr-only" id="iso-hint">Enter a number between 0.45 and 2.20.</p>
+            <p class="form-error" id="iso-error" role="alert" aria-live="assertive"></p>
+          </form>
+
+          <section class="panel-section timeline-section" aria-labelledby="timeline-label">
+            <div class="section-head">
+              <label class="section-label" id="timeline-label" for="timeline-range">Timeline</label>
+              <span class="section-note"><b id="timeline-readout">00.00</b> / <span id="timeline-duration">16.00</span> s</span>
+            </div>
+            <input
+              id="timeline-range"
+              class="timeline-range"
+              type="range"
+              min="0"
+              max="16"
+              step="0.01"
+              value="0"
+              aria-label="Simulation timeline, wrapping from zero to sixteen seconds"
+            />
+            <div class="timeline-ticks" aria-hidden="true">
+              <span>0 s</span>
+              <span>4 s</span>
+              <span>8 s</span>
+              <span>12 s</span>
+              <span>16 s</span>
+            </div>
+          </section>
+
+          <section class="panel-section transport-section" aria-label="Playback controls">
+            <div class="transport-row">
+              <button id="play-pause" class="btn btn-primary" type="button" data-state="playing" aria-label="Pause simulation">
+                <span class="btn-icon icon-pause" aria-hidden="true">
+                  <svg viewBox="0 0 16 16">
+                    <rect x="3.4" y="2.7" width="3.2" height="10.6" rx="1" fill="currentColor" />
+                    <rect x="9.4" y="2.7" width="3.2" height="10.6" rx="1" fill="currentColor" />
+                  </svg>
+                </span>
+                <span class="btn-icon icon-play" aria-hidden="true">
+                  <svg viewBox="0 0 16 16">
+                    <path d="M4.4 2.7 12.5 8l-8.1 5.3V2.7Z" fill="currentColor" />
+                  </svg>
+                </span>
+                <span id="play-label">Pause</span>
+              </button>
+              <button id="step-btn" class="btn btn-secondary" type="button" aria-label="Step simulation forward 0.10 seconds" title="Advance 0.10 s">
+                <span class="btn-icon" aria-hidden="true">
+                  <svg viewBox="0 0 16 16">
+                    <path d="M3.1 3.2 9.5 8l-6.4 4.8V3.2Z" fill="currentColor" />
+                    <rect x="10.8" y="3.1" width="2.1" height="9.8" rx=".8" fill="currentColor" />
+                  </svg>
+                </span>
+                <span>Step</span>
+              </button>
+            </div>
+          </section>
+
+          <section class="panel-section speed-section" aria-labelledby="speed-label">
+            <div class="section-head">
+              <span class="section-label" id="speed-label">Playback speed</span>
+              <span class="section-note">Sim rate</span>
+            </div>
+            <div class="segmented" role="group" aria-labelledby="speed-label">
+              <button type="button" data-speed="0.25" aria-label="Quarter speed" aria-pressed="false">0.25×</button>
+              <button type="button" data-speed="0.5" aria-label="Half speed" aria-pressed="false">0.5×</button>
+              <button type="button" data-speed="1" class="is-active" aria-label="Normal speed" aria-pressed="true">1×</button>
+              <button type="button" data-speed="2" aria-label="Double speed" aria-pressed="false">2×</button>
+            </div>
+          </section>
+
+          <section class="field-model" aria-label="Field model details">
+            <div class="field-model-head">
+              <span class="eyebrow">Field model</span>
+              <span class="source-pill"><i aria-hidden="true"></i>4 orbital sources</span>
+            </div>
+            <div class="formula" aria-label="Density equals the sum over i of r i squared divided by the squared distance from p to c i of t plus epsilon">
+              <span>Φ(p, t) = Σ</span>
+              <span class="formula-frac" aria-hidden="true">
+                <span>r<sub>i</sub>²</span>
+                <span>‖p − c<sub>i</sub>(t)‖² + ε</span>
+              </span>
+            </div>
+            <div class="spec-grid">
+              <div><span>Domain</span><b>±1.25</b></div>
+              <div><span>Grid</span><b id="spec-resolution">44³</b></div>
+              <div><span>Interp</span><b>Linear</b></div>
+            </div>
+          </section>
+
+          <p class="panel-footnote">Orbit the sampling volume · Double-sided lit surface</p>
+        </aside>
+      </main>
+    </div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

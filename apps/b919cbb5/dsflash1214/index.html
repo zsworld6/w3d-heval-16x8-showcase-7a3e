@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Array Deployment Choreographer — a procedural Three.js workbench for editing and rehearsing two satellite solar-wing transforms."
+    />
+    <title>Array Deployment Choreographer</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%2308101d'/%3E%3Crect x='4' y='14' width='10' height='12' rx='2' fill='%2338bdf8'/%3E%3Crect x='26' y='14' width='10' height='12' rx='2' fill='%23f2a33a'/%3E%3Crect x='15' y='11' width='10' height='18' rx='3' fill='%231a2b42' stroke='%23d7edff' stroke-width='1.5'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div class="app" id="app">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40" role="presentation">
+              <defs>
+                <linearGradient id="brand-gradient" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#38bdf8" />
+                  <stop offset="100%" stop-color="#f2a33a" />
+                </linearGradient>
+              </defs>
+              <rect x="2.5" y="14" width="11" height="12" rx="2" fill="#38bdf8" fill-opacity="0.18" stroke="#38bdf8" stroke-width="1.5" />
+              <rect x="26.5" y="14" width="11" height="12" rx="2" fill="#f2a33a" fill-opacity="0.18" stroke="#f2a33a" stroke-width="1.5" />
+              <rect x="15" y="12" width="10" height="16" rx="2.5" fill="#0c1625" stroke="url(#brand-gradient)" stroke-width="1.8" />
+              <path d="M13.5 20h1.5M25 20h1.5" stroke="#b9d7f4" stroke-width="1.5" stroke-linecap="round" />
+              <path d="M20 12V7.5" stroke="#b9d7f4" stroke-width="1.4" stroke-linecap="round" />
+              <circle cx="20" cy="6.5" r="1.7" fill="#e8f6ff" />
+            </svg>
+          </div>
+          <div class="brand-copy">
+            <h1>Array Deployment Choreographer</h1>
+            <p>Two-wing transform workbench · procedural scene</p>
+          </div>
+        </div>
+
+        <div class="header-meta">
+          <div class="status-pill" title="No external assets or network requests are used">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>PROCEDURAL · WEBGL</span>
+          </div>
+          <div class="header-actions" role="group" aria-label="Project actions">
+            <button type="button" class="btn btn-ghost" id="export-btn">
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M10 3v9m0 0 3.25-3.25M10 12 6.75 8.75M4 14.5v1.25A1.25 1.25 0 0 0 5.25 17h9.5A1.25 1.25 0 0 0 16 15.75V14.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>Export JSON</span>
+            </button>
+            <button type="button" class="btn btn-ghost" id="import-btn">
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M10 12V3m0 0L6.75 6.25M10 3l3.25 3.25M4 14.5v1.25A1.25 1.25 0 0 0 5.25 17h9.5A1.25 1.25 0 0 0 16 15.75V14.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>Import JSON</span>
+            </button>
+            <input type="file" id="import-file" accept=".json,application/json" hidden />
+            <button type="button" class="btn btn-ghost btn-reset" id="reset-btn">
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M4.25 6.75A7 7 0 1 1 3.5 12M4.25 6.75V3.5m0 3.25H7.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>Reset Scene</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="workbench">
+        <section class="stage" id="stage" aria-label="3D satellite assembly viewport">
+          <canvas
+            id="scene-canvas"
+            role="img"
+            aria-label="Interactive 3D view of a satellite bus on a cylindrical pedestal with left and right solar wings"
+          ></canvas>
+          <div class="stage-vignette" aria-hidden="true"></div>
+          <div class="stage-caption" aria-hidden="true">
+            <span class="caption-line"></span>
+            <span>ORBITAL BAY / ARRAY REHEARSAL</span>
+          </div>
+          <div class="orbit-hint" aria-hidden="true">
+            <span>Drag to orbit</span>
+            <span class="hint-dot"></span>
+            <span>Scroll to zoom</span>
+            <span class="hint-dot"></span>
+            <span>Right-drag to pan</span>
+          </div>
+        </section>
+
+        <aside class="panel transform-panel" id="transform-panel" data-wing="wing-left" aria-labelledby="transform-title">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Edit active array</p>
+              <h2 id="transform-title">Wing Transform</h2>
+            </div>
+            <div class="wing-chip" aria-live="polite">
+              <span class="wing-dot" aria-hidden="true"></span>
+              <span id="wing-chip-label">wing-left</span>
+            </div>
+          </div>
+
+          <div class="selector-group">
+            <label class="field-label" for="wing-select">Wing selector</label>
+            <div class="select-shell">
+              <span class="select-indicator" aria-hidden="true"></span>
+              <select id="wing-select" aria-label="Wing selector">
+                <option value="wing-left">wing-left</option>
+                <option value="wing-right">wing-right</option>
+              </select>
+              <svg class="select-chevron" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="context-row">
+            <span class="context-label">Current timeline time</span>
+            <span class="context-time"><span class="js-time-value">0.00</span><span class="unit"> s</span></span>
+          </div>
+
+          <form id="transform-form" novalidate>
+            <div class="field-section" role="group" aria-labelledby="position-label">
+              <span class="section-label" id="position-label">Position <span class="unit">m</span></span>
+              <div class="axis-grid">
+                <label class="axis-field">
+                  <span class="axis-name" aria-hidden="true">X</span>
+                  <input id="pos-x" name="pos-x" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="0" aria-label="Position X" />
+                </label>
+                <label class="axis-field">
+                  <span class="axis-name" aria-hidden="true">Y</span>
+                  <input id="pos-y" name="pos-y" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="0" aria-label="Position Y" />
+                </label>
+                <label class="axis-field">
+                  <span class="axis-name" aria-hidden="true">Z</span>
+                  <input id="pos-z" name="pos-z" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="0" aria-label="Position Z" />
+                </label>
+              </div>
+            </div>
+
+            <div class="field-section" role="group" aria-labelledby="rotation-label">
+              <span class="section-label" id="rotation-label">Rotation <span class="unit">deg</span></span>
+              <div class="axis-grid">
+                <label class="axis-field">
+                  <span class="axis-name" aria-hidden="true">X</span>
+                  <input id="rot-x" name="rot-x" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="0" aria-label="Rotation X in degrees" />
+                </label>
+                <label class="axis-field">
+                  <span class="axis-name" aria-hidden="true">Y</span>
+                  <input id="rot-y" name="rot-y" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="10" aria-label="Rotation Y in degrees" />
+                </label>
+                <label class="axis-field">
+                  <span class="axis-name" aria-hidden="true">Z</span>
+                  <input id="rot-z" name="rot-z" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="68" aria-label="Rotation Z in degrees" />
+                </label>
+              </div>
+            </div>
+
+            <div class="field-section scale-section" role="group" aria-labelledby="scale-label">
+              <span class="section-label" id="scale-label">Uniform Scale</span>
+              <div class="axis-grid scale-grid">
+                <label class="axis-field">
+                  <span class="axis-name" aria-hidden="true">×</span>
+                  <input id="scale" name="scale" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="0.86" aria-label="Uniform scale" />
+                </label>
+              </div>
+            </div>
+
+            <div class="form-feedback" id="transform-feedback" role="alert" aria-live="assertive"></div>
+
+            <button type="submit" class="btn btn-primary btn-apply" id="apply-btn">
+              <span>Apply Transform</span>
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M4 10h11m0 0-3.25-3.25M15 10l-3.25 3.25" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+            <p class="form-note">Writes or replaces a keyframe at the current playhead time.</p>
+          </form>
+        </aside>
+
+        <aside class="panel telemetry-panel" aria-labelledby="telemetry-title">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Live evaluation</p>
+              <h2 id="telemetry-title">Deployment Telemetry</h2>
+            </div>
+            <span class="phase-badge" id="phase-badge" data-phase="stowed">STOWED</span>
+          </div>
+
+          <div class="telemetry-list">
+            <div class="telemetry-row" data-wing="wing-left">
+              <div class="telemetry-row-head">
+                <span class="wing-label"><span class="wing-dot" aria-hidden="true"></span>wing-left</span>
+                <span class="telemetry-val" id="left-extension">0%</span>
+              </div>
+              <div class="meter" role="presentation"><span id="left-meter"></span></div>
+              <div class="telemetry-meta" id="left-meta">θz +68.0° · S 0.86</div>
+            </div>
+
+            <div class="telemetry-row" data-wing="wing-right">
+              <div class="telemetry-row-head">
+                <span class="wing-label"><span class="wing-dot" aria-hidden="true"></span>wing-right</span>
+                <span class="telemetry-val" id="right-extension">0%</span>
+              </div>
+              <div class="meter" role="presentation"><span id="right-meter"></span></div>
+              <div class="telemetry-meta" id="right-meta">θz -68.0° · S 0.86</div>
+            </div>
+          </div>
+
+          <div class="telemetry-footer">
+            <div>
+              <span>Playhead</span>
+              <strong id="telemetry-time">0.00 s</strong>
+            </div>
+            <div>
+              <span>Keyframes</span>
+              <strong id="telemetry-keys">8 total</strong>
+            </div>
+          </div>
+          <p class="legend-note">Component-wise linear interpolation</p>
+        </aside>
+
+        <section class="timeline-panel" aria-labelledby="timeline-title">
+          <div class="timeline-head">
+            <div class="timeline-title-group">
+              <div>
+                <p class="eyebrow">Sequencer</p>
+                <h2 id="timeline-title">Deployment Timeline</h2>
+              </div>
+              <span class="key-count" id="keyframe-count">8 keyframes</span>
+            </div>
+
+            <div class="timeline-controls">
+              <div class="timeline-time">
+                <span class="timeline-time-label">CURRENT TIME</span>
+                <output id="time-display" for="time-slider">0.00 s</output>
+              </div>
+              <button type="button" class="btn btn-ghost btn-playback" id="restart-btn">
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M5.25 4.75v10.5M15 5.5 6.5 10l8.5 4.5V5.5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span>Restart</span>
+              </button>
+              <button type="button" class="btn btn-primary btn-playback" id="play-btn" aria-pressed="false">
+                <svg class="icon-play" viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M7 4.75 15.25 10 7 15.25V4.75Z" fill="currentColor" />
+                </svg>
+                <svg class="icon-pause" viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M7 5h2.25v10H7V5Zm3.75 0H13v10h-2.25V5Z" fill="currentColor" />
+                </svg>
+                <span id="play-label">Play</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="timeline-track">
+            <div class="lane-labels" aria-hidden="true">
+              <span class="lane-label lane-label-left">wing-left</span>
+              <span class="lane-label lane-label-right">wing-right</span>
+            </div>
+            <div class="track-main">
+              <div class="lanes" id="marker-lanes" aria-label="Keyframe markers">
+                <div class="lane-rail" id="markers-wing-left"></div>
+                <div class="lane-rail" id="markers-wing-right"></div>
+                <span class="playhead-marker" id="playhead-marker" aria-hidden="true"></span>
+              </div>
+              <div class="slider-wrap">
+                <label for="time-slider" class="sr-only">Timeline time</label>
+                <input
+                  id="time-slider"
+                  class="timeline-slider"
+                  type="range"
+                  min="0"
+                  max="12"
+                  step="0.01"
+                  value="0"
+                  aria-label="Timeline time"
+                />
+              </div>
+              <div class="timeline-ticks" aria-hidden="true">
+                <span>0s</span>
+                <span>2s</span>
+                <span>4s</span>
+                <span>6s</span>
+                <span>8s</span>
+                <span>10s</span>
+                <span>12s</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+    </div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

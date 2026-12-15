@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#f6f3eb" />
+    <meta
+      name="description"
+      content="Vibe Draw turns quick sketches into explorable 3D worlds, with offline browser-local persistence and glTF export."
+    />
+    <title>Vibe Draw — Sketch to 3D</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand" aria-label="Vibe Draw">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path d="M16 3.8 27 10v12L16 28.2 5 22V10L16 3.8Z" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" />
+              <path d="m5.3 10.2 10.7 6 10.7-6M16 16.2v11.6" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <span class="brand-copy">
+            <span class="brand-name">Vibe Draw</span>
+            <span class="brand-sub">Cursor for 3D modeling</span>
+          </span>
+        </div>
+
+        <nav class="mode-tabs" role="tablist" aria-label="Vibe Draw workspace">
+          <button
+            id="tab-2d"
+            class="mode-tab is-active"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            aria-controls="panel-2d"
+            data-tab="2d"
+          >
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M3.5 15.8c2.1-1.1 3.2-3.1 5.5-3.2 1.8-.1 2.5 1.5 4.2 1.2 1.2-.2 2-1.3 3.3-2.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+              <path d="m13.4 3.8 2.8 2.8-6.1 6.1-3.5.7.7-3.5 6.1-6.1Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+            </svg>
+            <span>2D Canvas</span>
+          </button>
+          <button
+            id="tab-3d"
+            class="mode-tab"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-3d"
+            data-tab="world"
+            tabindex="-1"
+          >
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="m10 2.8 6.2 3.5v7L10 16.9l-6.2-3.6v-7L10 2.8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+              <path d="m3.9 6.4 6.1 3.4 6.1-3.4M10 9.8v7" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+            </svg>
+            <span>3D World</span>
+            <span class="tab-count" id="tab-world-count">0</span>
+          </button>
+        </nav>
+
+        <div class="topbar-right">
+          <span class="offline-pill" title="This app runs completely in your browser">
+            <span class="offline-dot" aria-hidden="true"></span>
+            <span>Offline ready</span>
+          </span>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section id="panel-2d" class="panel sketch-panel" role="tabpanel" aria-labelledby="tab-2d">
+          <div class="paper-wash paper-wash--one" aria-hidden="true"></div>
+          <div class="paper-wash paper-wash--two" aria-hidden="true"></div>
+
+          <div class="sketch-topline">
+            <span class="document-dot" aria-hidden="true"></span>
+            <span>Untitled sketch</span>
+            <span class="topline-separator" aria-hidden="true">/</span>
+            <span class="topline-muted">Local workspace</span>
+          </div>
+
+          <aside class="tool-rail" aria-label="Drawing tools">
+            <button class="tool-button is-active" type="button" data-tool="pen" aria-label="Pen tool" title="Pen (P)">
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="m13.2 3.9 2.9 2.9-8 8-3.5.6.6-3.5 8-8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                <path d="m11.7 5.4 2.9 2.9" stroke="currentColor" stroke-width="1.6" />
+              </svg>
+            </button>
+            <button class="tool-button" type="button" data-tool="eraser" aria-label="Eraser tool" title="Eraser (E)">
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="m4.2 11.6 6.5-6.5a1.5 1.5 0 0 1 2.1 0l2.2 2.2a1.5 1.5 0 0 1 0 2.1l-5.6 5.6H6.6l-2.4-2.4a.7.7 0 0 1 0-.9Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                <path d="m8.1 7.6 4.4 4.4M9.4 15h6.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+              </svg>
+            </button>
+            <button class="tool-button" type="button" data-tool="rect" aria-label="Rectangle tool" title="Rectangle (R)">
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <rect x="3.5" y="4.5" width="13" height="11" rx="2" stroke="currentColor" stroke-width="1.6" />
+              </svg>
+            </button>
+            <button class="tool-button" type="button" data-tool="ellipse" aria-label="Ellipse tool" title="Ellipse (O)">
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <ellipse cx="10" cy="10" rx="6.8" ry="5.5" stroke="currentColor" stroke-width="1.6" />
+              </svg>
+            </button>
+            <button class="tool-button" type="button" data-tool="arrow" aria-label="Arrow tool" title="Arrow (A)">
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M4 10h11M11.2 5.8 15.5 10l-4.3 4.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+
+            <span class="tool-divider" aria-hidden="true"></span>
+
+            <div class="swatch-row" role="group" aria-label="Ink color">
+              <button class="swatch is-active" type="button" data-color="#243042" style="--swatch: #243042" aria-label="Ink color charcoal"></button>
+              <button class="swatch" type="button" data-color="#ff6847" style="--swatch: #ff6847" aria-label="Ink color coral"></button>
+              <button class="swatch" type="button" data-color="#5b55e8" style="--swatch: #5b55e8" aria-label="Ink color violet"></button>
+              <button class="swatch" type="button" data-color="#13a88a" style="--swatch: #13a88a" aria-label="Ink color mint"></button>
+              <button class="swatch" type="button" data-color="#f2b534" style="--swatch: #f2b534" aria-label="Ink color gold"></button>
+            </div>
+          </aside>
+
+          <div class="drawing-surface" id="drawing-surface">
+            <canvas id="drawing-canvas" aria-label="2D sketch canvas"></canvas>
+          </div>
+
+          <div class="drawing-empty" id="drawing-empty">
+            <span class="eyebrow">
+              <svg viewBox="0 0 18 18" aria-hidden="true">
+                <path d="m9 1.8 1.5 4.4 4.5 1.5-4.5 1.5L9 13.6 7.5 9.2 3 7.7l4.5-1.5L9 1.8Z" fill="currentColor" />
+              </svg>
+              Sketch into 3D
+            </span>
+            <h1>Sketch a world.<br /><span>Make it real.</span></h1>
+            <p>
+              Draw freely, shape your ideas in three dimensions, and keep every scene safe in this browser — no backend, no network.
+            </p>
+            <div class="empty-steps" aria-label="How Vibe Draw works">
+              <span><b>01</b> Sketch</span>
+              <span><b>02</b> Make 3D</span>
+              <span><b>03</b> Save offline</span>
+            </div>
+            <button id="sample-sketch-btn" class="btn btn-secondary" type="button">
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M10 3.2v13.6M3.2 10h13.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+              </svg>
+              Try a sample sketch
+            </button>
+          </div>
+
+          <div class="canvas-actions" aria-label="Sketch actions">
+            <button id="clear-sketch-btn" class="btn btn-quiet" type="button">Clear</button>
+            <button id="refine-sketch-btn" class="btn btn-secondary" type="button">
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="m10 2.6 1.6 4.6 4.8 1.6-4.8 1.6L10 15l-1.6-4.6-4.8-1.6 4.8-1.6L10 2.6Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+              </svg>
+              Refine
+            </button>
+            <button id="make-3d-btn" class="btn btn-coral" type="button">
+              Make 3D
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M4 10h11M11.4 5.8 15.6 10l-4.2 4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="canvas-tip" id="canvas-tip">
+            <span class="tip-key">P</span> draw
+            <span class="tip-key">E</span> erase
+            <span class="tip-key">R</span> rectangle
+          </div>
+        </section>
+
+        <section id="panel-3d" class="panel world-panel" role="tabpanel" aria-labelledby="tab-3d" hidden>
+          <div class="world-stage" id="world-stage">
+            <canvas id="world-canvas" aria-label="Interactive 3D world canvas"></canvas>
+            <div class="world-glow" aria-hidden="true"></div>
+          </div>
+
+          <aside class="world-card library-card" aria-label="Shape library">
+            <div class="card-heading">
+              <div>
+                <p class="eyebrow">Shape library</p>
+                <h2>Add to world</h2>
+              </div>
+              <span class="card-chip">Primitives</span>
+            </div>
+            <div class="shape-grid">
+              <button class="shape-card" type="button" data-shape="cube" aria-label="Add cube to world">
+                <span class="shape-icon shape-icon--coral" aria-hidden="true">
+                  <svg viewBox="0 0 32 32">
+                    <path d="M16 4.5 26.5 10v11L16 27.5 5.5 21V10L16 4.5Z" />
+                    <path d="m5.8 10.2 10.2 5.7 10.2-5.7M16 15.9v11.3" />
+                  </svg>
+                </span>
+                <span>Cube</span>
+              </button>
+              <button class="shape-card" type="button" data-shape="sphere" aria-label="Add sphere to world">
+                <span class="shape-icon shape-icon--blue" aria-hidden="true">
+                  <svg viewBox="0 0 32 32">
+                    <circle cx="16" cy="16" r="10" />
+                    <ellipse cx="16" cy="16" rx="4.5" ry="10" />
+                    <path d="M6 16h20" />
+                  </svg>
+                </span>
+                <span>Sphere</span>
+              </button>
+              <button class="shape-card" type="button" data-shape="cylinder" aria-label="Add cylinder to world">
+                <span class="shape-icon shape-icon--gold" aria-hidden="true">
+                  <svg viewBox="0 0 32 32">
+                    <ellipse cx="16" cy="8" rx="8" ry="3.5" />
+                    <path d="M8 8v15.5c0 2 3.6 3.7 8 3.7s8-1.7 8-3.7V8" />
+                    <path d="M8 23.5c0-2 3.6-3.7 8-3.7s8 1.7 8 3.7" />
+                  </svg>
+                </span>
+                <span>Cylinder</span>
+              </button>
+              <button class="shape-card" type="button" data-shape="cone" aria-label="Add cone to world">
+                <span class="shape-icon shape-icon--violet" aria-hidden="true">
+                  <svg viewBox="0 0 32 32">
+                    <path d="M16 5 25.5 22c0 2.2-4.2 4.2-9.5 4.2S6.5 24.2 6.5 22L16 5Z" />
+                    <ellipse cx="16" cy="22" rx="9.5" ry="3.8" />
+                  </svg>
+                </span>
+                <span>Cone</span>
+              </button>
+              <button class="shape-card" type="button" data-shape="torus" aria-label="Add torus to world">
+                <span class="shape-icon shape-icon--mint" aria-hidden="true">
+                  <svg viewBox="0 0 32 32">
+                    <ellipse cx="16" cy="16" rx="12" ry="8" />
+                    <ellipse cx="16" cy="16" rx="5" ry="2.8" />
+                  </svg>
+                </span>
+                <span>Torus</span>
+              </button>
+              <button class="shape-card" type="button" data-shape="group" aria-label="Add a grouped composition to world">
+                <span class="shape-icon shape-icon--rose" aria-hidden="true">
+                  <svg viewBox="0 0 32 32">
+                    <rect x="4.5" y="14" width="10" height="10" rx="1.5" />
+                    <circle cx="22" cy="11" r="5" />
+                    <path d="M19.5 20h8v6h-8z" />
+                  </svg>
+                </span>
+                <span>Group</span>
+              </button>
+            </div>
+            <p class="card-note">Click to place. Select a shape and drag the gizmo to arrange it.</p>
+          </aside>
+
+          <aside class="world-card storage-card" aria-label="World storage">
+            <div class="card-heading">
+              <div>
+                <p class="eyebrow">Local storage</p>
+                <h2>Your world</h2>
+              </div>
+              <span class="pill" id="snapshot-pill" data-tone="neutral">Not saved</span>
+            </div>
+            <p class="card-copy">Snapshots are stored privately in this browser with localStorage. No backend or network needed.</p>
+
+            <div class="storage-actions">
+              <button id="save-world-btn" class="btn btn-primary btn-save" type="button">
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M4 3.5h9.8l2.2 2.2v10.8H4v-13Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                  <path d="M6.8 3.5v4h6v-4M7 16.5v-5.2h6v5.2" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+                </svg>
+                Save World
+              </button>
+              <button id="load-world-btn" class="btn btn-secondary" type="button">
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M3.5 6.5h5l1.5 2h6.5v7H3.5v-9Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                  <path d="M10 15v-5M7.7 12.2 10 9.9l2.3 2.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                Load World
+              </button>
+              <button id="clear-saved-btn" class="btn btn-danger" type="button">
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M4.5 6h11M8 6V4.2h4V6M6.2 6l.7 10h6.2l.7-10M8.5 8.8v4.8M11.5 8.8v4.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                Clear Saved World
+              </button>
+            </div>
+
+            <div id="world-status" class="world-status" role="status" aria-live="polite" data-tone="neutral">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span id="world-status-text">Offline storage ready. Save your world to keep it across reloads.</span>
+            </div>
+
+            <div class="storage-meta">
+              <span><strong id="world-object-count">0</strong> objects in world</span>
+              <span id="last-saved-label">Not saved yet</span>
+            </div>
+          </aside>
+
+          <div class="world-empty" id="world-empty">
+            <span class="empty-cube" aria-hidden="true">
+              <svg viewBox="0 0 48 48">
+                <path d="M24 6 41 15.5v17L24 42 7 32.5v-17L24 6Z" />
+                <path d="m7.5 15.7 16.5 9.4 16.5-9.4M24 25.1V42" />
+              </svg>
+            </span>
+            <h2>Your world is ready</h2>
+            <p>Add a shape from the library or turn a sketch into 3D.</p>
+            <button id="empty-starter-btn" class="btn btn-secondary btn-small" type="button">Add a starter group</button>
+          </div>
+
+          <div class="selection-bar" id="selection-bar" hidden>
+            <span class="selection-marker" aria-hidden="true"></span>
+            <span class="selection-name" id="selection-name">Untitled object</span>
+            <div class="mode-switch" role="group" aria-label="Transform mode">
+              <button type="button" class="is-active" data-transform-mode="translate">Move</button>
+              <button type="button" data-transform-mode="rotate">Rotate</button>
+              <button type="button" data-transform-mode="scale">Scale</button>
+            </div>
+            <button class="icon-action" id="duplicate-object-btn" type="button" aria-label="Duplicate selected object" title="Duplicate (Ctrl+D)">
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <rect x="6.5" y="6.5" width="9" height="9" rx="1.6" stroke="currentColor" stroke-width="1.5" />
+                <path d="M4.5 12.5v-8h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+            <button class="icon-action icon-action--danger" id="delete-object-btn" type="button" aria-label="Delete selected object" title="Delete (Backspace)">
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M4.5 6h11M8 6V4.2h4V6M6.2 6l.7 10h6.2l.7-10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="world-footer">
+            <button id="export-scene-btn" class="btn btn-export" type="button">
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M10 3v9M6.8 6.1 10 2.9l3.2 3.2M4 10.5v5h12v-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              Export Scene
+              <span>.gltf</span>
+            </button>
+            <div class="world-help">Drag to orbit <span>·</span> Scroll to zoom <span>·</span> Click to select</div>
+            <div class="axis-legend" aria-hidden="true">
+              <span class="axis-x">X</span>
+              <span class="axis-y">Y</span>
+              <span class="axis-z">Z</span>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+    <noscript>
+      <div class="noscript-card">Vibe Draw needs JavaScript enabled to render and persist your 3D world.</div>
+    </noscript>
+
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>

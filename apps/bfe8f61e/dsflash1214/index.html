@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f6f2eb" />
+    <title>Gallery Snapshot Studio</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%2322231f'/%3E%3Cpath d='M10 29V18a10 10 0 0 1 20 0v11h-5V18a5 5 0 0 0-10 0v11z' fill='%23f6f0e6'/%3E%3Ccircle cx='20' cy='26' r='3.5' fill='%23d26745'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+            <rect width="40" height="40" rx="11" fill="#22231f" />
+            <path d="M10 29V18a10 10 0 0 1 20 0v11h-5V18a5 5 0 0 0-10 0v11z" fill="#f6f0e6" />
+            <circle cx="20" cy="26" r="3.5" fill="#d26745" />
+          </svg>
+          <div class="brand-copy">
+            <span class="brand-kicker">Exhibit Layout</span>
+            <h1>Gallery Snapshot Studio</h1>
+          </div>
+        </div>
+
+        <div class="room-summary" aria-label="Gallery room dimensions">
+          <span class="summary-dot" aria-hidden="true"></span>
+          <div>
+            <strong>Gallery 01</strong>
+            <small>Open plan · 10.4 × 8.4 m</small>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button id="import-button" class="btn btn-quiet" type="button">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M10 3v9m0 0 3.25-3.25M10 12 6.75 8.75M4 13.5v1.75A1.75 1.75 0 0 0 5.75 17h8.5A1.75 1.75 0 0 0 16 15.25V13.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>Import JSON</span>
+          </button>
+          <input id="import-input" class="visually-hidden" type="file" accept=".json,application/json" tabindex="-1" aria-hidden="true" />
+          <button id="export-button" class="btn btn-dark" type="button">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M10 13V4m0 0L6.75 7.25M10 4l3.25 3.25M4 13.5v1.75A1.75 1.75 0 0 0 5.75 17h8.5A1.75 1.75 0 0 0 16 15.25V13.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>Export JSON</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <aside class="panel panel-left" aria-label="Scene elements and cameras">
+          <section class="panel-section elements-panel">
+            <div class="section-heading">
+              <h2>Scene elements</h2>
+              <span class="section-meta">2 editable</span>
+            </div>
+
+            <div class="select-shell">
+              <select id="element-select" aria-label="Select layout element"></select>
+              <svg class="select-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="m4.25 6.25 3.75 3.75 3.75-3.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+
+            <div class="outline-group architecture-group">
+              <div class="tree-label">
+                <span>Architecture</span>
+                <span class="fixed-tag">Fixed</span>
+              </div>
+              <div class="arch-row">
+                <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                  <path d="m9 2.5 6 3.25v6.5L9 15.5l-6-3.25v-6.5L9 2.5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" />
+                  <path d="m3.3 5.9 5.7 3.1 5.7-3.1M9 9v6.2" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" />
+                </svg>
+                <span>Ground floor</span>
+                <span class="arch-duty">Ground</span>
+              </div>
+              <div class="arch-row">
+                <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                  <path d="M3 15V5.2l6-2.7 6 2.7V15M3 15h12M6 15V9h6v6" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" />
+                </svg>
+                <span>Rear walls</span>
+                <span class="arch-duty">Shell</span>
+              </div>
+            </div>
+
+            <div class="outline-group">
+              <div class="tree-label">
+                <span>Layout objects</span>
+                <span class="tree-note">Top level</span>
+              </div>
+              <div id="element-list" class="element-list"></div>
+            </div>
+          </section>
+
+          <section class="panel-section camera-panel">
+            <div class="section-heading">
+              <h2>Camera bookmarks</h2>
+              <span class="section-meta">2 views</span>
+            </div>
+            <div class="camera-grid">
+              <button class="camera-card is-active" type="button" data-camera-bookmark="overview" aria-pressed="true">
+                <span class="camera-visual" aria-hidden="true">
+                  <svg viewBox="0 0 80 48" fill="none">
+                    <path d="M8 35 22 15l26-5 24 12-14 17-50-4Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+                    <path d="M22 15v21M48 10v29M8 35l26-6 38 1M34 29l24-19" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round" opacity=".72" />
+                    <circle cx="24" cy="27" r="4.2" fill="currentColor" />
+                  </svg>
+                </span>
+                <span class="camera-text">
+                  <strong>Overview</strong>
+                  <span aria-hidden="true">Full room</span>
+                </span>
+                <span class="camera-active-dot" aria-hidden="true"></span>
+              </button>
+
+              <button class="camera-card" type="button" data-camera-bookmark="person" aria-pressed="false">
+                <span class="camera-visual" aria-hidden="true">
+                  <svg viewBox="0 0 80 48" fill="none">
+                    <path d="M13 37 29 19l31-6 10 11-15 15-42-2Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" />
+                    <path d="M29 19v20M60 13v26M38 30l10-11 8 5" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round" opacity=".65" />
+                    <circle cx="58" cy="18" r="3.3" fill="currentColor" />
+                    <path d="M53.5 24.5c.6-3 2.4-4.7 4.5-4.7s3.9 1.7 4.5 4.7" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" />
+                  </svg>
+                </span>
+                <span class="camera-text">
+                  <strong>Person</strong>
+                  <span aria-hidden="true">Eye level</span>
+                </span>
+                <span class="camera-active-dot" aria-hidden="true"></span>
+              </button>
+            </div>
+          </section>
+
+          <div class="bounds-card">
+            <span class="bounds-card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="7" stroke="currentColor" stroke-width="1.4" />
+                <path d="m14.8 9.2-1.6 4-4 1.6 1.6-4 4-1.6Z" fill="currentColor" />
+              </svg>
+            </span>
+            <div>
+              <span class="card-kicker">Room envelope</span>
+              <strong>X ±4.80 m · Z ±3.80 m</strong>
+              <p>Each footprint is checked edge-to-edge so objects never cross the walls.</p>
+            </div>
+          </div>
+        </aside>
+
+        <section class="stage" id="stage" aria-label="3D gallery preview">
+          <canvas id="gallery-canvas" aria-label="Interactive 3D view of the gallery layout"></canvas>
+          <div class="stage-vignette" aria-hidden="true"></div>
+
+          <div class="stage-topbar">
+            <div class="view-status">
+              <span class="live-dot" aria-hidden="true"></span>
+              <span id="camera-view-label">Overview</span>
+              <span class="view-separator" aria-hidden="true"></span>
+              <span class="view-hint">Orbit enabled</span>
+            </div>
+            <button id="stage-recenter" class="stage-icon-button" type="button" title="Return to overview" aria-label="Return to overview camera">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M4.2 10a5.8 5.8 0 1 0 1.8-4.2M4 3.8v2.7h2.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="10" cy="10" r="1.25" fill="currentColor" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="stage-footer">
+            <div class="orbit-hint">
+              <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <rect x="5" y="2.5" width="8" height="13" rx="4" stroke="currentColor" stroke-width="1.4" />
+                <path d="M9 5v2.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+              </svg>
+              <span>Drag to orbit</span>
+              <span>·</span>
+              <span>Scroll to zoom</span>
+            </div>
+            <div class="selection-badge">
+              <span class="selection-dot" aria-hidden="true"></span>
+              <span>Selected</span>
+              <strong id="stage-selected-name">Plinth / Panel Group</strong>
+            </div>
+          </div>
+
+          <div id="toast-stack" class="toast-stack" aria-live="polite" aria-atomic="false"></div>
+
+          <div id="stage-loader" class="stage-loader" role="status">
+            <span class="loader-ring" aria-hidden="true"></span>
+            <span>Preparing gallery…</span>
+          </div>
+        </section>
+
+        <aside class="panel panel-right" aria-label="Element inspector and revisions">
+          <section class="panel-section inspector-panel">
+            <div class="section-heading inspector-heading">
+              <div>
+                <span class="card-kicker">Element inspector</span>
+                <h2 id="inspector-name">Plinth / Panel Group</h2>
+              </div>
+              <span id="inspector-type" class="type-chip">Group</span>
+            </div>
+
+            <div class="control-grid">
+              <div class="control-field">
+                <label for="pos-x">X position <span>meters</span></label>
+                <div class="input-wrap">
+                  <input id="pos-x" type="number" step="0.05" inputmode="decimal" autocomplete="off" aria-describedby="x-range" />
+                  <span class="unit">m</span>
+                </div>
+                <p id="x-range" class="range-hint"></p>
+              </div>
+
+              <div class="control-field">
+                <label for="pos-z">Z position <span>meters</span></label>
+                <div class="input-wrap">
+                  <input id="pos-z" type="number" step="0.05" inputmode="decimal" autocomplete="off" aria-describedby="z-range" />
+                  <span class="unit">m</span>
+                </div>
+                <p id="z-range" class="range-hint"></p>
+              </div>
+            </div>
+
+            <div class="control-field rotation-field">
+              <label for="rotation">Rotation <span>degrees</span></label>
+              <div class="input-wrap">
+                <input id="rotation" type="number" step="1" inputmode="decimal" autocomplete="off" aria-describedby="rotation-range" />
+                <span class="unit">°</span>
+              </div>
+              <p id="rotation-range" class="range-hint">Allowed -180° to 180°</p>
+            </div>
+
+            <div class="plan-card">
+              <div class="plan-header">
+                <span>Plan position</span>
+                <span id="plan-readout">X -1.35 · Z -1.10</span>
+              </div>
+              <svg class="plan-map" viewBox="0 0 140 112" role="img" aria-label="Top-down plan of the selected element within the room">
+                <rect class="plan-room" x="18" y="14" width="104" height="84" rx="3" />
+                <path class="plan-grid" d="M38 14v84M58 14v84M78 14v84M98 14v84M118 14v84M18 34h104M18 54h104M18 74h104" />
+                <path class="plan-wall" d="M18 48V14h104v34" />
+                <text class="plan-label" x="70" y="9.5" text-anchor="middle">REAR WALLS</text>
+                <text class="plan-label" x="70" y="107" text-anchor="middle">OPEN FRONT</text>
+                <g id="plan-object">
+                  <rect id="plan-rect" class="plan-object" x="55" y="44" width="30" height="24" rx="1.6" />
+                </g>
+              </svg>
+            </div>
+
+            <div id="inspector-error" class="field-error" role="alert" hidden></div>
+
+            <div class="visibility-row">
+              <div class="visibility-copy">
+                <span class="visibility-title">Visible in room</span>
+                <span id="visibility-hint" class="visibility-hint">Shown in the active layout</span>
+              </div>
+              <label class="switch">
+                <input id="visibility-toggle" type="checkbox" checked aria-label="Visible in room" />
+                <span class="switch-track" aria-hidden="true"></span>
+              </label>
+            </div>
+
+            <div class="inspector-actions">
+              <button id="reset-layout-button" class="btn btn-quiet" type="button">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M4.2 10a5.8 5.8 0 1 0 1.8-4.2M4 3.8v2.7h2.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span>Reset layout</span>
+              </button>
+              <span id="layout-status" class="layout-status">Default layout</span>
+            </div>
+          </section>
+
+          <section class="panel-section revisions-panel">
+            <div class="section-heading">
+              <h2>Revisions</h2>
+              <span id="revision-count" class="section-meta">0 saved</span>
+            </div>
+            <form id="revision-form" class="revision-form" novalidate>
+              <input id="revision-name" type="text" maxlength="32" placeholder="Name this layout…" autocomplete="off" aria-label="Revision name" />
+              <button class="btn btn-accent" type="submit">Save</button>
+            </form>
+            <div id="revision-error" class="field-error" role="alert" hidden></div>
+            <div id="revision-list" class="revision-list"></div>
+            <div class="storage-note">
+              <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <rect x="3.5" y="8" width="11" height="7.5" rx="2" stroke="currentColor" stroke-width="1.35" />
+                <path d="M6 8V6a3 3 0 0 1 6 0v2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+              </svg>
+              <span>Saved locally in this browser</span>
+            </div>
+          </section>
+        </aside>
+      </main>
+
+      <footer class="statusbar">
+        <span><i class="status-dot" aria-hidden="true"></i> Offline studio</span>
+        <span>Orbit: drag · Zoom: scroll · Pan: right-drag</span>
+        <span id="status-revisions">0 local revisions</span>
+      </footer>
+    </div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

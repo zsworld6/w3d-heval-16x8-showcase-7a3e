@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "description": "Deterministic machine-room tube flow rates. Rates are texture-offset units per second at 1.0x speed; initialOffset is the reset position.",
+  "tubes": [
+    {
+      "id": "zone1-tube-1",
+      "rate": 1.32,
+      "initialOffset": 0.04
+    },
+    {
+      "id": "zone1-tube-2",
+      "rate": 1.2,
+      "initialOffset": 0.2
+    },
+    {
+      "id": "zone1-tube-3",
+      "rate": 1.14,
+      "initialOffset": 0.36
+    },
+    {
+      "id": "zone1-tube-4",
+      "rate": 1.32,
+      "initialOffset": 0.12
+    },
+    {
+      "id": "zone1-tube-5",
+      "rate": 1.2,
+      "initialOffset": 0.58
+    },
+    {
+      "id": "zone2-tube-1",
+      "rate": 1.32,
+      "initialOffset": 0
+    },
+    {
+      "id": "zone2-tube-2",
+      "rate": 1.2,
+      "initialOffset": 0.72
+    }
+  ]
+}

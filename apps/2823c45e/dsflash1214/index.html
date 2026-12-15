@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#192327" />
+    <title>Machine Room · Network Flow Player</title>
+    <link rel="icon" href="./public/favicon.ico" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <main id="app">
+      <div
+        id="canvas-frame"
+        aria-label="3D machine-room visualization with two network access zones"
+      ></div>
+
+      <header class="top-bar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <div class="brand-copy">
+            <p class="eyebrow">MACHINE ROOM · NETWORK OPS</p>
+            <h1>Network Flow Player</h1>
+          </div>
+        </div>
+
+        <div class="telemetry" aria-live="polite">
+          <span class="status-chip" id="status-chip" data-playing="true">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="playback-status">Playing</span>
+          </span>
+          <span class="metric">
+            <span class="metric-label">Time</span>
+            <strong id="elapsed-readout">00:00.0</strong>
+          </span>
+          <span class="metric metric-direction">
+            <span class="metric-label">Direction</span>
+            <strong id="direction-readout">Forward</strong>
+          </span>
+          <span class="metric metric-speed">
+            <span class="metric-label">Speed</span>
+            <strong id="speed-readout">1.00×</strong>
+          </span>
+        </div>
+      </header>
+
+      <aside class="zone-legend" aria-label="Machine-room zones">
+        <span class="zone-item">
+          <span class="zone-swatch zone-swatch-amber" aria-hidden="true"></span>
+          专线网络接入区
+        </span>
+        <span class="zone-item">
+          <span class="zone-swatch zone-swatch-rose" aria-hidden="true"></span>
+          移动网络接入区
+        </span>
+      </aside>
+
+      <div id="data-notice" class="data-notice" role="status" aria-live="polite" hidden></div>
+
+      <section class="control-dock" aria-label="Network flow playback controls">
+        <div class="control-cluster transport-cluster">
+          <button
+            id="play-pause-button"
+            class="btn btn-primary"
+            type="button"
+            aria-label="Pause network flow"
+            data-state="playing"
+          >
+            <span id="play-pause-icon" class="btn-icon" aria-hidden="true">Ⅱ</span>
+            <span id="play-pause-label">Pause</span>
+          </button>
+          <button
+            id="step-button"
+            class="btn"
+            type="button"
+            title="Advance one frame (1/60 s) while paused"
+          >
+            Step
+          </button>
+          <button id="reset-button" class="btn" type="button" title="Restore initial offsets and pause">
+            Reset
+          </button>
+        </div>
+
+        <div class="control-cluster direction-cluster">
+          <span class="control-label" id="direction-label">Direction</span>
+          <div class="segmented-control" role="group" aria-labelledby="direction-label">
+            <button
+              id="direction-forward"
+              class="segment is-active"
+              type="button"
+              aria-pressed="true"
+            >
+              Forward
+            </button>
+            <button
+              id="direction-reverse"
+              class="segment"
+              type="button"
+              aria-pressed="false"
+            >
+              Reverse
+            </button>
+          </div>
+        </div>
+
+        <div class="control-cluster speed-cluster">
+          <label class="control-label" for="speed-range">Speed</label>
+          <input
+            id="speed-range"
+            class="speed-range"
+            type="range"
+            min="0.25"
+            max="3"
+            step="0.25"
+            value="1"
+            aria-label="Playback speed"
+          />
+          <output id="speed-value" class="speed-value" for="speed-range">1.00×</output>
+        </div>
+
+        <button id="reload-data-button" class="btn btn-ghost reload-button" type="button">
+          Reload Data
+        </button>
+      </section>
+
+      <div id="loading-overlay" class="loading-overlay" role="status" aria-live="polite">
+        <div class="loading-card">
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Loading machine-room flow…</span>
+        </div>
+      </div>
+    </main>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

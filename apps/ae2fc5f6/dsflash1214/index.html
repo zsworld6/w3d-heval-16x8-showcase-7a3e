@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#08101c" />
+    <meta
+      name="description"
+      content="Robot Queue Studio — program a procedural robot with move, turn, and jump instructions in a 3D arena."
+    />
+    <title>Robot Queue Studio</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230d1a2d'/%3E%3Cpath d='M18 26h28v18a5 5 0 0 1-5 5H23a5 5 0 0 1-5-5V26Z' fill='%23e9f4ff'/%3E%3Cpath d='M22 31h20v7H22z' fill='%23081220'/%3E%3Ccircle cx='27' cy='34.5' r='2.2' fill='%234ad7f5'/%3E%3Ccircle cx='37' cy='34.5' r='2.2' fill='%234ad7f5'/%3E%3Cpath d='M32 26V17m0 0-6 4m6-4 6 4' stroke='%23ff9d4d' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40" fill="none">
+              <rect x="7" y="12" width="26" height="19" rx="6" fill="currentColor" />
+              <rect x="11" y="17" width="18" height="7" rx="2.5" fill="#0a1422" />
+              <circle cx="16" cy="20.5" r="2.1" fill="#58dcf8" />
+              <circle cx="24" cy="20.5" r="2.1" fill="#58dcf8" />
+              <path d="M20 12V7m0 0-4.5 3M20 7l4.5 3" stroke="#ff9d4d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M13 31v3m14-3v3" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
+            </svg>
+          </div>
+          <div class="brand-copy">
+            <div class="brand-title-row">
+              <h1>Robot Queue Studio</h1>
+              <span class="version-tag">V1</span>
+            </div>
+            <p class="brand-subtitle">Procedural motion lab · local-first</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <div class="arena-pill" aria-label="Arena size: 11 by 11 tiles">
+            <span>ARENA</span>
+            <strong>11 × 11</strong>
+          </div>
+          <div id="header-status" class="header-status status-ready" aria-live="polite">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="header-status-text">Ready</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="viewport-shell" aria-label="Interactive 3D robot arena">
+          <div id="viewport"></div>
+          <div class="scene-hud" aria-hidden="false">
+            <div class="hud-card hud-arena">
+              <span class="hud-kicker">SIMULATION GRID</span>
+              <div class="hud-arena-line">
+                <strong>11 × 11</strong>
+                <span>Playable X/Z −5…5</span>
+              </div>
+            </div>
+
+            <div class="hud-card hud-orbit">
+              <div class="compass" id="compass" title="World north indicator" aria-label="World north compass">
+                <span class="compass-center">N</span>
+                <span class="compass-needle" id="compass-needle" aria-hidden="true">
+                  <svg viewBox="0 0 20 32" fill="none">
+                    <path d="M10 29V7" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                    <path d="m4.5 11.5 5.5-7 5.5 7" stroke="#ff9d4d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </span>
+              </div>
+              <div class="orbit-copy">
+                <strong>Orbit view</strong>
+                <span>Drag to rotate · scroll to zoom</span>
+              </div>
+            </div>
+
+            <div class="hud-card hud-pose" aria-label="Current robot pose">
+              <div class="pose-heading-row">
+                <span class="hud-kicker"><i class="live-dot" aria-hidden="true"></i> LIVE POSE</span>
+                <span class="pose-note">0° = north</span>
+              </div>
+              <div class="pose-grid">
+                <div class="pose-item">
+                  <span>X</span>
+                  <strong id="pose-x">0.0</strong>
+                </div>
+                <div class="pose-item">
+                  <span>Z</span>
+                  <strong id="pose-z">0.0</strong>
+                </div>
+                <div class="pose-item">
+                  <span>ALT</span>
+                  <strong id="pose-alt">0.0</strong>
+                </div>
+                <div class="pose-item">
+                  <span>HDG</span>
+                  <strong id="pose-heading">0°</strong>
+                </div>
+              </div>
+            </div>
+
+            <button
+              id="recenter-btn"
+              class="recenter-btn"
+              type="button"
+              title="Recenter the camera"
+              aria-label="Recenter camera"
+            >
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <circle cx="10" cy="10" r="4.25" stroke="currentColor" stroke-width="1.6" />
+                <path d="M10 2.5v3M10 14.5v3M2.5 10h3M14.5 10h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                <circle cx="10" cy="10" r="1.4" fill="currentColor" />
+              </svg>
+              <span>Recenter</span>
+            </button>
+          </div>
+        </section>
+
+        <aside class="control-panel" aria-label="Robot program controls">
+          <div class="panel-body">
+            <section class="queue-section" aria-labelledby="queue-title">
+              <div class="section-header">
+                <div>
+                  <span class="eyebrow">PROGRAM</span>
+                  <h2 id="queue-title">Instruction Queue</h2>
+                </div>
+                <span id="step-count" class="step-count">0 steps</span>
+              </div>
+
+              <div class="append-row" role="group" aria-label="Append an instruction">
+                <button id="add-move" class="append-btn append-move" type="button" aria-label="Append move instruction">
+                  <span class="append-plus" aria-hidden="true">+</span>
+                  <span class="append-icon" aria-hidden="true">
+                    <svg viewBox="0 0 20 20" fill="none">
+                      <path d="M3.5 10h12m0 0-4.5-4.5M15.5 10 11 14.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </span>
+                  Move
+                </button>
+                <button id="add-turn" class="append-btn append-turn" type="button" aria-label="Append turn instruction">
+                  <span class="append-plus" aria-hidden="true">+</span>
+                  <span class="append-icon" aria-hidden="true">
+                    <svg viewBox="0 0 20 20" fill="none">
+                      <path d="M15.2 8.1A6 6 0 1 0 15 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                      <path d="M15.5 3.8v4.7h-4.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </span>
+                  Turn
+                </button>
+                <button id="add-jump" class="append-btn append-jump" type="button" aria-label="Append jump instruction">
+                  <span class="append-plus" aria-hidden="true">+</span>
+                  <span class="append-icon" aria-hidden="true">
+                    <svg viewBox="0 0 20 20" fill="none">
+                      <path d="M3 14.5c2.2-7.8 8.1-9.6 11.6-4.8 1.1 1.5 1.7 3 2.4 4.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                      <path d="m14.4 4.2 3.1 2.7-3.5 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </span>
+                  Jump
+                </button>
+              </div>
+
+              <div id="queue-list" class="queue-list" aria-live="polite"></div>
+            </section>
+          </div>
+
+          <div class="panel-footer">
+            <div id="status-banner" class="status-banner tone-info" role="status" aria-live="polite">
+              <span id="status-icon" class="status-icon" aria-hidden="true"></span>
+              <div class="status-copy">
+                <strong id="status-title">Ready to run</strong>
+                <span id="status-detail">Append instructions or load the sample queue.</span>
+              </div>
+            </div>
+
+            <div class="transport-row">
+              <button id="play-btn" class="btn btn-primary" type="button" title="Run the queue from the start pose">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M6.5 3.8 16 10l-9.5 6.2V3.8Z" fill="currentColor" />
+                </svg>
+                <span>Play</span>
+              </button>
+              <button id="reset-btn" class="btn btn-secondary" type="button" title="Clear the queue and return the robot home">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M4.2 7.4A6.3 6.3 0 1 1 4 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                  <path d="M4.1 3.5v4.2h4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span>Reset</span>
+              </button>
+            </div>
+
+            <div class="utility-row">
+              <button id="load-sample-btn" class="btn btn-utility" type="button" title="Load ./fixtures/iq-sample.json">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M10 3v9m0 0 3.5-3.5M10 12 6.5 8.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M3.8 13.5v1.3c0 .8.6 1.4 1.4 1.4h9.6c.8 0 1.4-.6 1.4-1.4v-1.3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                </svg>
+                <span>Load Sample</span>
+              </button>
+              <button id="save-btn" class="btn btn-utility" type="button" title="Save to localStorage and download JSON">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M4 3.5h9.2L16.5 6.8V16a.5.5 0 0 1-.5.5H4a.5.5 0 0 1-.5-.5V4a.5.5 0 0 1 .5-.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                  <path d="M6.5 3.8v4.3h6.2V3.8M6.5 16.2v-5.1h7v5.1" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                </svg>
+                <span>Save</span>
+              </button>
+              <button id="load-json-btn" class="btn btn-utility" type="button" title="Import a version 1 JSON snapshot">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M10 12V3m0 0L6.5 6.5M10 3l3.5 3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M3.8 13.5v1.3c0 .8.6 1.4 1.4 1.4h9.6c.8 0 1.4-.6 1.4-1.4v-1.3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                </svg>
+                <span>Load JSON</span>
+              </button>
+              <input id="json-file-input" type="file" accept=".json,application/json" hidden />
+            </div>
+
+            <div class="snapshot-meta">
+              <span>Snapshot <strong>v1</strong></span>
+              <span class="meta-dot" aria-hidden="true">·</span>
+              <span id="home-meta">Home X 0 · Z 0 · 0°</span>
+            </div>
+          </div>
+        </aside>
+      </main>
+    </div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

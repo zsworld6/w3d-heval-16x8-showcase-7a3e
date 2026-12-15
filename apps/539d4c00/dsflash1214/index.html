@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta
+            name="description"
+            content="Offline Web Render Engine with a deterministic keyframe-route player for loaded 3D models."
+        />
+        <meta name="theme-color" content="#e8eef7" />
+        <title>Web Render Engine · Route Player</title>
+        <link
+            rel="icon"
+            href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231763ff'/%3E%3Cpath d='M32 11 53 23.5v17L32 53 11 40.5v-17z' fill='none' stroke='white' stroke-width='4'/%3E%3Cpath d='M32 11v42M11 23.5l21 12 21-12' fill='none' stroke='white' stroke-width='3'/%3E%3C/svg%3E"
+        />
+        <link rel="stylesheet" href="./styles.css" />
+        <script type="importmap">
+            {
+                "imports": {
+                    "three": "../../../vendor/three/build/three.module.js",
+                    "three/addons/": "../../../vendor/three/examples/jsm/"
+                }
+            }
+        </script>
+    </head>
+    <body data-theme="light">
+        <div id="app">
+            <div id="viewport"></div>
+
+            <header class="topbar">
+                <div class="brand" aria-label="Web Render Engine">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M12 2.8 20.6 7.7v9.1L12 21.2 3.4 16.8V7.7L12 2.8Z" />
+                            <path d="M12 2.8v18.4M3.4 7.7 12 12.7l8.6-5" />
+                        </svg>
+                    </span>
+                    <div class="brand-copy">
+                        <h1>Web Render Engine</h1>
+                        <p>Deterministic route player</p>
+                    </div>
+                </div>
+
+                <div class="topbar-actions">
+                    <button
+                        id="theme-toggle"
+                        class="top-button"
+                        type="button"
+                        aria-label="Switch to dark theme"
+                        title="Switch theme"
+                    >
+                        <svg class="icon sun-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="12" cy="12" r="3.6" />
+                            <path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6" />
+                        </svg>
+                        <svg class="icon moon-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M20.1 14.2A8.2 8.2 0 0 1 9.8 3.9 8.3 8.3 0 1 0 20.1 14.2Z" />
+                        </svg>
+                        <span class="top-button-label">Theme</span>
+                    </button>
+                    <button
+                        id="screenshot-button"
+                        class="top-button"
+                        type="button"
+                        aria-label="Screenshot"
+                        title="Save PNG screenshot"
+                    >
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M4.5 7.6h3l1.3-2h6.4l1.3 2h3v11.2h-15Z" />
+                            <circle cx="12" cy="13.1" r="3.3" />
+                        </svg>
+                        <span class="top-button-label">Screenshot</span>
+                    </button>
+                </div>
+            </header>
+
+            <div id="empty-state" class="empty-state">
+                <span class="empty-eyebrow">Scene ready</span>
+                <strong>No models loaded</strong>
+                <span>Load a local file or start with the route demo.</span>
+            </div>
+
+            <aside class="control-panel" aria-label="Route player controls">
+                <div class="panel-heading">
+                    <span class="eyebrow">Route studio</span>
+                    <span id="playback-status" class="status-pill">Paused</span>
+                </div>
+
+                <section class="panel-section" aria-labelledby="models-heading">
+                    <div class="section-heading">
+                        <h2 id="models-heading">Models</h2>
+                        <span id="model-count" class="section-meta">0 loaded</span>
+                    </div>
+
+                    <button id="load-demo-button" class="button button-primary" type="button">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12 5v14M5 12h14" />
+                        </svg>
+                        <span>Load route demo</span>
+                    </button>
+
+                    <div class="field-group">
+                        <label class="field-label" for="model-select">Model</label>
+                        <select id="model-select">
+                            <option value="">No models loaded</option>
+                        </select>
+                    </div>
+
+                    <div class="model-meta">
+                        <span id="model-source">No model selected</span>
+                        <span id="model-position">Position —</span>
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label" for="model-file">
+                            Local model · GLB, OBJ, FBX or splat
+                        </label>
+                        <input
+                            id="model-file"
+                            class="file-input"
+                            type="file"
+                            accept=".glb,.gltf,.obj,.fbx,.splat"
+                            multiple
+                        />
+                    </div>
+
+                    <div class="inline-actions">
+                        <button id="load-sample-button" class="button button-secondary" type="button">
+                            Load sample model
+                        </button>
+                        <span class="micro-hint">Drop files on the viewport</span>
+                    </div>
+                </section>
+
+                <section class="panel-section" aria-labelledby="timeline-heading">
+                    <div class="section-heading">
+                        <h2 id="timeline-heading">Timeline</h2>
+                        <span id="timeline-model-label" class="section-meta">No selection</span>
+                    </div>
+
+                    <div class="timeline-readout-row">
+                        <label class="field-label" for="time-slider">Time</label>
+                        <div class="readout-group">
+                            <output id="time-readout" for="time-slider">0.00 s</output>
+                            <span class="duration-readout">of <span id="duration-readout">0.00 s</span></span>
+                        </div>
+                    </div>
+
+                    <input
+                        id="time-slider"
+                        class="time-slider"
+                        type="range"
+                        min="0"
+                        max="6"
+                        step="0.01"
+                        value="0"
+                    />
+                    <div class="tick-row" aria-hidden="true">
+                        <span>0 s</span>
+                        <span id="duration-tick">6 s</span>
+                    </div>
+
+                    <div class="transport" role="group" aria-label="Playback controls">
+                        <button id="play-button" class="button button-transport" type="button">
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="m8.5 5.5 10 6.5-10 6.5Z" />
+                            </svg>
+                            <span>Play</span>
+                        </button>
+                        <button id="pause-button" class="button button-transport" type="button">
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M8 5.5v13M16 5.5v13" />
+                            </svg>
+                            <span>Pause</span>
+                        </button>
+                        <button id="restart-button" class="button button-transport" type="button">
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M5.4 8.4A7.6 7.6 0 1 1 5 14.6M5.4 4.2v4.5H10" />
+                            </svg>
+                            <span>Restart</span>
+                        </button>
+                    </div>
+                </section>
+
+                <section class="panel-section route-section" aria-labelledby="route-heading">
+                    <div class="section-heading">
+                        <h2 id="route-heading">Route JSON</h2>
+                        <span class="section-meta">Linear translation</span>
+                    </div>
+                    <p class="section-hint">
+                        Ordered keyframes with <code>time</code> in seconds and
+                        <code>position</code> as <code>[x, y, z]</code>. Rotation and scale are
+                        never modified.
+                    </p>
+                    <label class="sr-only" for="route-json">Route JSON</label>
+                    <textarea
+                        id="route-json"
+                        class="route-json"
+                        spellcheck="false"
+                        placeholder='{"duration": 4, "keyframes": [{"time": 0, "position": [0, 0, 0]}, {"time": 4, "position": [2, 1, 0]}]}'
+                    ></textarea>
+                    <button id="apply-route-button" class="button button-primary" type="button">
+                        <span>Apply route</span>
+                    </button>
+                    <div id="route-error" class="route-error" role="alert" hidden></div>
+                </section>
+            </aside>
+
+            <div class="viewport-hint" aria-hidden="true">
+                <span>Drag · orbit</span>
+                <span>Right-drag · pan</span>
+                <span>Scroll · zoom</span>
+            </div>
+
+            <div id="drop-overlay" class="drop-overlay" hidden>
+                <div class="drop-card">Drop model files to load</div>
+            </div>
+
+            <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+        </div>
+
+        <script type="module" src="./app.js"></script>
+    </body>
+</html>

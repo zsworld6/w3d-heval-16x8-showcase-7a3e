@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#eef3e9">
+    <title>Terrain Survey — Procedural Surface Editor</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="app">
+      <main id="viewport" aria-label="3D terrain survey viewport">
+        <div class="scene-brand" aria-hidden="true">
+          <span class="scene-brand-mark"></span>
+          <span>Procedural Surface</span>
+          <span class="scene-brand-separator">/</span>
+          <span>Survey Editor</span>
+        </div>
+
+        <div id="statusBadge" class="status-badge is-live" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="statusText">LIVE</span>
+        </div>
+
+        <div class="orbit-hint" aria-hidden="true">
+          <span>Drag to orbit</span>
+          <span class="hint-separator">•</span>
+          <span>Scroll to zoom</span>
+          <span class="hint-separator">•</span>
+          <span>Click a post to select</span>
+        </div>
+      </main>
+
+      <aside class="sidebar" aria-label="Terrain survey controls">
+        <header class="panel-header">
+          <p class="eyebrow">Field Unit 04</p>
+          <h1>Terrain Survey</h1>
+          <p class="sub">Animate the five-octave noise field, inspect surface markers, and place survey posts across the terrain.</p>
+        </header>
+
+        <section class="section" aria-labelledby="timeline-heading">
+          <div class="section-head">
+            <h2 id="timeline-heading">Timeline</h2>
+            <span id="timeReadout" class="time-readout">T+ 0.00s</span>
+          </div>
+
+          <form id="timeForm" class="time-row" novalidate>
+            <button id="pauseButton" class="btn btn-primary" type="button" aria-pressed="false">Pause</button>
+            <label class="time-field" for="timeInput">
+              <span class="sr-only">Time</span>
+              <input id="timeInput" type="number" min="0" step="0.1" value="0" inputmode="decimal" autocomplete="off">
+              <span class="unit" aria-hidden="true">s</span>
+            </label>
+            <button id="applyTimeButton" class="btn btn-secondary" type="submit">Apply Time</button>
+          </form>
+          <p id="timeError" class="error" role="alert" hidden></p>
+          <p class="meta">Elapsed controlled time drives the surface deformation from zero.</p>
+        </section>
+
+        <section class="section" aria-labelledby="posts-heading">
+          <div class="section-head">
+            <h2 id="posts-heading">Survey Posts</h2>
+            <span class="count-badge">3 anchors</span>
+          </div>
+          <ul id="postList" class="post-list" aria-label="Survey posts"></ul>
+        </section>
+
+        <section class="section" aria-labelledby="move-heading">
+          <div class="section-head">
+            <h2 id="move-heading">Move Selected</h2>
+            <span id="selectedPostLabel" class="selected-pill">survey-1</span>
+          </div>
+
+          <form id="moveForm" class="move-form" novalidate>
+            <div class="field-grid">
+              <label class="field" for="postXInput">
+                <span class="field-label">Local X</span>
+                <input id="postXInput" name="postX" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="moveBounds">
+              </label>
+              <label class="field" for="postYInput">
+                <span class="field-label">Local Y</span>
+                <input id="postYInput" name="postY" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="moveBounds">
+              </label>
+            </div>
+            <button id="moveButton" class="btn btn-accent btn-wide" type="submit">Move Selected</button>
+          </form>
+          <p id="moveBounds" class="meta">Terrain bounds: −10 to 10 on both axes · minimum spacing 3.0 units.</p>
+          <p id="moveError" class="error" role="alert" hidden></p>
+        </section>
+
+        <footer class="panel-footer">
+          <div class="legend" aria-label="Post marker legend">
+            <span class="legend-item"><span class="legend-shape legend-shape-selected" aria-hidden="true"></span>Selected: base ring + diamond beacon</span>
+            <span class="legend-item"><span class="legend-shape legend-shape-standard" aria-hidden="true"></span>Standard: sphere beacon</span>
+          </div>
+          <button id="resetSurveyButton" class="btn btn-ghost btn-wide" type="button">Reset Survey</button>
+        </footer>
+      </aside>
+    </div>
+
+    <script src="./js/perlin.js"></script>
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>

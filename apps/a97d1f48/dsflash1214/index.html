@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#05080e" />
+    <meta name="color-scheme" content="dark" />
+    <title>Ribbon Field Inspector</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230b1422'/%3E%3Cpath d='M9 24c0-6 5-7 5-13' fill='none' stroke='%23f4b64a' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M16 24c0-8 5-9 5-16' fill='none' stroke='%23ff7d73' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M23 24c0-4 3-5 3-9' fill='none' stroke='%2369bcff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M6.4 19.2c0-4.7 4.1-5.8 4.1-10.1" stroke="#f4b64a" stroke-width="2" stroke-linecap="round" />
+              <path d="M12 19.2c0-6.1 4.3-7.2 4.3-13" stroke="#ff7d73" stroke-width="2" stroke-linecap="round" opacity="0.94" />
+              <path d="M17.6 19.2c0-3.1 2.4-4.3 2.4-7.1" stroke="#69bcff" stroke-width="2" stroke-linecap="round" opacity="0.94" />
+            </svg>
+          </div>
+          <div class="brand-copy">
+            <h1>Ribbon Field Inspector</h1>
+            <p>Procedural polyline study</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <span class="field-meta" aria-label="Twelve ribbons in the field">
+            <span class="meta-dot" aria-hidden="true"></span>
+            <span><span id="ribbon-count">12</span> Ribbons</span>
+          </span>
+          <button type="button" class="reset-btn" id="reset-camera" aria-label="Reset Camera">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M15.4 7.2A6.1 6.1 0 1 0 16 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+              <path d="M15.8 3.9v3.6h-3.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>Reset Camera</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="stage" id="stage" aria-label="Ribbon field viewport">
+          <canvas
+            id="scene-canvas"
+            aria-label="Interactive 3D ribbon field. Click a ribbon to select it, drag to orbit, and scroll to zoom."
+          ></canvas>
+
+          <div class="stage-hud">
+            <div class="view-badge" id="view-badge">
+              <span class="view-dot" aria-hidden="true"></span>
+              <span id="view-mode-label">Perspective · Orbit</span>
+            </div>
+
+            <div class="scene-hint" aria-hidden="true">
+              <svg viewBox="0 0 16 16" fill="none">
+                <rect x="4.4" y="1.5" width="7.2" height="12" rx="3.6" stroke="currentColor" stroke-width="1.2" />
+                <path d="M8 1.8v3.9" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+              </svg>
+              <span>Drag to orbit · Scroll to zoom</span>
+            </div>
+
+            <div class="hover-readout" id="hover-readout" aria-live="polite">
+              <span class="hover-label">Hover ID</span>
+              <strong id="hover-id">—</strong>
+            </div>
+          </div>
+        </section>
+
+        <div class="controls-layer">
+          <section class="panel inspector-panel" aria-labelledby="inspector-title">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">Selection</p>
+                <h2 id="inspector-title">Inspector</h2>
+              </div>
+              <span class="state-pill" id="selection-state">
+                <i aria-hidden="true"></i>
+                <span id="selection-state-label">No selection</span>
+              </span>
+            </div>
+
+            <div class="selection-hero is-empty" id="selection-hero">
+              <div class="id-block">
+                <span class="id-label">Ribbon ID</span>
+                <div class="id-value">
+                  <span class="hash" aria-hidden="true">#</span>
+                  <strong id="selected-id">--</strong>
+                </div>
+              </div>
+              <div class="meta-stack">
+                <div class="meta-row">
+                  <span class="meta-label">Polyline length</span>
+                  <strong class="meta-value" id="selected-length">—</strong>
+                </div>
+                <div class="meta-row">
+                  <span class="meta-label">Color</span>
+                  <strong class="meta-value color-value">
+                    <i class="color-dot" id="selected-color-dot" aria-hidden="true"></i>
+                    <span id="selected-color">—</span>
+                  </strong>
+                </div>
+              </div>
+            </div>
+
+            <p class="selection-hint" id="selection-hint">Click a ribbon in the field or enter an ID below.</p>
+
+            <form class="id-form" id="id-form" novalidate>
+              <div class="form-label-row">
+                <label for="id-input">Ribbon ID</label>
+                <span class="field-range" id="id-range-hint">01–12</span>
+              </div>
+              <div class="input-wrap" id="input-wrap">
+                <span class="input-prefix" aria-hidden="true">#</span>
+                <input
+                  id="id-input"
+                  name="ribbon-id"
+                  type="text"
+                  inputmode="numeric"
+                  pattern="[0-9]*"
+                  enterkeyhint="go"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="Enter ID"
+                  aria-describedby="id-error id-range-hint"
+                />
+                <span class="input-enter" aria-hidden="true">↵ Enter</span>
+              </div>
+              <p class="field-error" id="id-error" role="alert" aria-live="polite"></p>
+            </form>
+
+            <button
+              type="button"
+              class="btn inspect-toggle"
+              id="inspect-toggle"
+              role="switch"
+              aria-checked="false"
+              aria-label="Inspect Mode"
+              aria-keyshortcuts="I"
+              disabled
+            >
+              <span class="toggle-icon" aria-hidden="true">
+                <svg viewBox="0 0 20 20" fill="none">
+                  <path d="M3.2 7V4.1H6M17 7V4.1h-2.8M3.2 13v2.9H6M17 13v2.9h-2.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                  <circle cx="10" cy="10" r="2.15" stroke="currentColor" stroke-width="1.5" />
+                </svg>
+              </span>
+              <span class="toggle-copy">
+                <strong>Inspect Mode</strong>
+                <small id="inspect-subcopy">Isolate &amp; side view</small>
+              </span>
+              <kbd>I</kbd>
+            </button>
+          </section>
+
+          <section class="panel palette-panel" aria-labelledby="palette-title">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">Appearance</p>
+                <h2 id="palette-title">Palette</h2>
+              </div>
+              <span class="target-chip" id="palette-target">No selection</span>
+            </div>
+
+            <p class="panel-copy">Recolor the active ribbon immediately.</p>
+
+            <div class="palette-grid" id="palette-grid" role="group" aria-label="Ribbon colors">
+              <button type="button" class="color-btn" data-color="amber" aria-pressed="false" disabled>
+                <span class="swatch" aria-hidden="true"></span>
+                <span class="color-name">amber</span>
+                <span class="check" aria-hidden="true">✓</span>
+              </button>
+              <button type="button" class="color-btn" data-color="coral" aria-pressed="false" disabled>
+                <span class="swatch" aria-hidden="true"></span>
+                <span class="color-name">coral</span>
+                <span class="check" aria-hidden="true">✓</span>
+              </button>
+              <button type="button" class="color-btn" data-color="sky" aria-pressed="false" disabled>
+                <span class="swatch" aria-hidden="true"></span>
+                <span class="color-name">sky</span>
+                <span class="check" aria-hidden="true">✓</span>
+              </button>
+              <button type="button" class="color-btn" data-color="lilac" aria-pressed="false" disabled>
+                <span class="swatch" aria-hidden="true"></span>
+                <span class="color-name">lilac</span>
+                <span class="check" aria-hidden="true">✓</span>
+              </button>
+              <button type="button" class="color-btn" data-color="ice" aria-pressed="false" disabled>
+                <span class="swatch" aria-hidden="true"></span>
+                <span class="color-name">ice</span>
+                <span class="check" aria-hidden="true">✓</span>
+              </button>
+              <button type="button" class="color-btn" data-color="mint" aria-pressed="false" disabled>
+                <span class="swatch" aria-hidden="true"></span>
+                <span class="color-name">mint</span>
+                <span class="check" aria-hidden="true">✓</span>
+              </button>
+            </div>
+
+            <div class="panel-divider" aria-hidden="true"></div>
+
+            <button type="button" class="clear-btn" id="clear-colors">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M15.2 7.2A5.8 5.8 0 1 0 15.7 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                <path d="M15.5 4.1v3.3h-3.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>Clear all colors</span>
+            </button>
+            <p class="panel-footnote">Restores the field's default palette assignments.</p>
+          </section>
+        </div>
+      </main>
+
+      <div class="hover-tooltip" id="hover-tooltip" aria-hidden="true">
+        <span class="tooltip-dot" id="hover-tooltip-dot"></span>
+        <span class="tooltip-label">Ribbon</span>
+        <strong id="hover-tooltip-id">#—</strong>
+      </div>
+
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      <div class="sr-only" id="live-announcer" aria-live="polite"></div>
+    </div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
