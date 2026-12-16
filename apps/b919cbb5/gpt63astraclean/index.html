@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Array Deployment Choreographer</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{"imports":{"three":"../../../vendor/three/build/three.module.js","three/addons/":"../../../vendor/three/examples/jsm/"}}</script>
+</head>
+<body>
+  <header>
+    <h1><span class="brand" data-icon="satellite"></span>Array Deployment Choreographer</h1>
+    <nav>
+      <button id="import" data-icon="upload">Import JSON</button>
+      <input hidden type="file" id="file" accept=".json,application/json">
+      <button id="export" data-icon="download">Export JSON</button>
+      <button id="reset" data-icon="reset">Reset Scene</button>
+    </nav>
+  </header>
+  <main>
+    <section id="viewport" aria-label="Satellite viewport">
+      <div class="viewtitle"><i></i>3D Viewport</div>
+      <div class="tools">
+        <button data-icon="plus" aria-label="Zoom in"></button>
+        <button data-icon="minus" aria-label="Zoom out"></button>
+        <button id="fit" data-icon="fit" aria-label="Fit view"></button>
+        <button id="fullscreen" data-icon="fullscreen" aria-label="Fullscreen"></button>
+      </div>
+      <canvas id="axes" width="156" height="156"></canvas>
+      <div class="hints"><span data-icon="mouse">Drag to orbit</span><span data-icon="scroll">Scroll to zoom</span><span data-icon="hand">Right drag to pan</span></div>
+    </section>
+    <section class="card inspector">
+      <h2 data-icon="sliders">Transform <output class="badge" data-icon="clock" id="time"></output></h2>
+      <form novalidate>
+        <div>Selected wing<div class="selector" role="group" aria-label="Selected wing"></div></div>
+        <div>Position <small>(m)</small><div class="fields" id="position"></div></div>
+        <div>Rotation <small>(°)</small><div class="fields" id="rotation"></div></div>
+        <div>Uniform scale<label class="scale" data-icon="scale"><input id="scale" aria-label="Uniform scale" inputmode="decimal"><small>×</small></label></div>
+        <div><button class="primary" data-icon="diamond" id="apply">Apply Transform</button>
+        <p id="status" role="status" data-icon="info"><span>Adds or updates a keyframe at the current time.</span></p></div>
+      </form>
+    </section>
+    <section class="card timeline">
+      <div class="bar"><h2 data-icon="timeline">Deployment Timeline</h2>
+        <div class="transport">
+          <button id="restart" data-icon="restart" aria-label="Restart"></button>
+          <button class="primary" id="play" data-icon="play">Play</button>
+          <div class="readout"><strong id="current"></strong> / 10.00 s</div>
+        </div>
+      </div>
+      <div class="editor">
+        <div class="names"></div>
+        <div class="tracks">
+          <div class="ruler"></div>
+          <div class="lane"></div><div class="lane"></div>
+          <div class="cursor"></div>
+          <input type="range" id="scrub" min="0" max="10" step="0.01" value="0" aria-label="Deployment timeline">
+        </div>
+      </div>
+    </section>
+  </main>
+  <div id="toast" role="alert" hidden></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

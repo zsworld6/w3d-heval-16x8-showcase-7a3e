@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FlowScope · Network Flow Player</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    {"imports":{"three":"../../../vendor/three/build/three.module.js","three/addons/":"../../../vendor/three/examples/jsm/"}}
+  </script>
+</head>
+<body>
+  <header>
+    <svg class="logo" viewBox="0 0 32 32"><path d="M2 9l14-7 14 7-14 7z" fill="currentColor" stroke="none"/><path d="M3 15l13 7 13-7M3 21l13 7 13-7" stroke-width="3"/></svg>
+    <strong>FlowScope</strong><h1>Network Flow Player</h1>
+    <span id="status" role="status">Loading data</span>
+    <button id="fullscreen" aria-label="Fullscreen" title="Fullscreen"><svg><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+  </header>
+  <main>
+    <canvas aria-label="Interactive machine room topology"></canvas>
+    <article id="dedicated" title="专线网络接入区 · 10 high-risk machines (10%)">
+      <h2>Dedicated Network</h2><div>100 machines <span>10 high risk</span></div>
+    </article>
+    <article id="mobile" title="移动网络接入区 · 5 low-risk machines (8%)">
+      <h2>Mobile Network</h2><div>59 machines <span>5 low risk</span></div>
+    </article>
+    <nav aria-label="Camera">
+      <button id="zoomIn" aria-label="Zoom in" title="Zoom in"><svg><path d="M5 12h14M12 5v14"/></svg></button>
+      <button id="zoomOut" aria-label="Zoom out" title="Zoom out"><svg><path d="M5 12h14"/></svg></button>
+      <button id="fit" aria-label="Reset view" title="Reset view"><svg><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/><circle cx="12" cy="12" r="3"/></svg></button>
+    </nav>
+  </main>
+  <footer>
+    <p><svg><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></svg>Drag to orbit <i></i> Scroll to zoom <i></i> Right-drag to pan</p>
+    <div id="notice" role="alert"></div>
+    <section aria-label="Playback controls">
+      <div class="transport">
+        <button id="toggle" disabled aria-label="Play"><svg><path id="symbol" fill="currentColor" stroke="none"/></svg></button>
+        <button id="step" title="Step one frame" aria-label="Step" disabled><svg><path d="M5 5l10 7-10 7zM19 5v14"/></svg></button>
+        <button id="reset" title="Reset" aria-label="Reset" disabled><svg><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg></button>
+        <div class="clock"><small id="state">Loading</small><time>00:00.000</time></div>
+      </div>
+      <div class="direction"><small>Direction</small><div class="switch">
+        <button id="forward" aria-pressed="true"><svg><path d="M4 12h16m-6-6 6 6-6 6"/></svg>Forward</button>
+        <button id="reverse" aria-pressed="false"><svg><path d="M20 12H4m6-6-6 6 6 6"/></svg>Reverse</button>
+      </div></div>
+      <label><small>Speed</small><select id="speed" aria-label="Speed">
+        <option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="4">4×</option>
+      </select></label>
+      <button id="reload"><svg><path d="M20 10a8 8 0 0 0-14-4L3 9m0-5v5h5m-4 5a8 8 0 0 0 14 4l3-3m0 5v-5h-5"/></svg>Reload Data</button>
+    </section>
+  </footer>
+  <script type="module" src="player.js"></script>
+</body>
+</html>

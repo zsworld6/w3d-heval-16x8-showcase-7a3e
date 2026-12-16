@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weltbuilder — Terrain Editor</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"../../../vendor/three/build/three.module.js","three/addons/":"../../../vendor/three/examples/jsm/"}}</script>
+<header>
+  <h1><svg viewBox="0 0 42 32" fill="currentColor"><path d="M0 29 16 2l6 10-4 7-2-4-8 14zm13 0L28 5l14 24h-8l-6-12-7 12z"/></svg>Weltbuilder</h1>
+  <button id="importProject" data-icon="upload">Import Project</button>
+  <input hidden type="file" id="file" accept=".json,application/json">
+  <button id="exportProject" data-icon="download">Export Project</button>
+  <button class="primary" id="exportHeightmap" data-icon="image">Export Heightmap</button>
+</header>
+<main>
+  <aside>
+    <nav><button data-icon="mountain">Terrain</button><button data-icon="brush">Sculpt</button><button data-icon="drop">Erosion</button></nav>
+    <div id="panels">
+      <section>
+        <h2>Terrain Generation<button id="reset" title="Reset generation settings" data-icon="reset"></button></h2>
+        <div id="generation"></div>
+        <label for="seed">Seed</label>
+        <div class="row"><input type="number" id="seed" required><button id="randomizeSeed" title="Randomize seed" data-icon="dice"></button></div>
+      </section>
+      <section hidden>
+        <h2>Sculpting Brushes</h2>
+        <div class="group" id="brushes"><button>Raise</button><button>Lower</button><button>Smooth</button><button>Flatten</button><button>Mountain</button></div>
+        <div id="brushSettings"></div>
+        <p>In Brush mode, drag across the terrain to sculpt. Press Tab to switch between Brush and Orbit.</p>
+      </section>
+      <section hidden>
+        <h2>Erosion Presets</h2>
+        <div class="group" id="presets"><button>Alaskan/Everest</button><button>Nevada/New Mexico</button><button>Gentle Rain</button><button>Create River</button></div>
+        <h2>Custom Erosion</h2><div id="erosion"></div>
+        <button id="applyCustomErosion" class="primary">Apply Custom Erosion</button>
+      </section>
+    </div>
+    <section class="preview"><h2>Heightmap Preview<small id="resolution"></small></h2><canvas id="map"></canvas></section>
+    <label class="grid" data-icon="grid">Show Grid<input type="checkbox" id="gridToggle" checked></label>
+  </aside>
+  <article>
+    <canvas id="canvas"></canvas>
+    <div id="mode"><button data-icon="orbit">Orbit</button><button data-icon="brush">Brush</button></div>
+    <div id="compass"><b>N</b></div>
+    <div id="tools"><button title="Zoom in" data-icon="plus"></button><button title="Zoom out" data-icon="minus"></button><button title="Reset view" data-icon="focus"></button></div>
+    <footer><span data-icon="mouse" id="drag">Left drag to orbit</span><span data-icon="mouse">Right drag to pan</span><span data-icon="scroll">Scroll to zoom</span></footer>
+  </article>
+</main>
+<div role="alert" hidden id="message"></div>
+<script type="module" src="editor.js"></script>
+</html>

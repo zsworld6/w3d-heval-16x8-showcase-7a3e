@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Periodic Centroid Cell Workbench</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    {"imports":{"three":"../../../vendor/three/build/three.module.js","three/addons/":"../../../vendor/three/examples/jsm/"}}
+  </script>
+</head>
+<body>
+  <header>
+    <svg class="logo" viewBox="0 0 40 44" aria-hidden="true">
+      <path fill="#497aff" d="M20 1 39 11.5 20 22 1 11.5Z"/><path fill="#2859e7" d="M1 11.5 20 22V43L1 32Z"/><path fill="#123fbe" d="M39 11.5 20 22V43L39 32Z"/>
+      <path stroke="white" stroke-width="1.7" d="M1 11.5 20 22 39 11.5M20 22V43M10 17 20 6 30 17 20 32Z"/><g fill="white"><circle cx="10" cy="17" r="2.5"/><circle cx="30" cy="17" r="2.5"/><circle cx="20" cy="32" r="2.5"/><circle cx="20" cy="6" r="2.5"/></g>
+    </svg>
+    <h1>Periodic Centroid Cell Workbench</h1>
+    <button id="reset" title="Reset" aria-label="Reset"><svg><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg><span>Reset</span></button>
+    <button class="primary" id="export" title="Export JSON" aria-label="Export JSON"><svg><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg><span>Export JSON</span></button>
+  </header>
+  <main>
+    <section id="viewport" aria-label="3D unit cube">
+      <canvas></canvas>
+      <label class="view floating"><svg><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg>
+        <select id="view" aria-label="Camera view"><option>Perspective</option><option>Front</option><option>Right</option><option>Top</option></select>
+      </label>
+      <button class="floating" id="expand" aria-label="Expand viewport" title="Expand viewport"><svg><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+      <div class="hints"><svg><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></svg>Drag to orbit <b>·</b> Scroll to zoom</div>
+      <div class="tools floating">
+        <button id="minus" title="Zoom out" aria-label="Zoom out"><svg><path d="M5 12h14"/></svg></button>
+        <button id="plus" title="Zoom in" aria-label="Zoom in"><svg><path d="M5 12h14M12 5v14"/></svg></button>
+        <button id="home" title="Reset camera" aria-label="Reset camera"><svg><path d="M3 10 12 3l9 7v10H15v-7H9v7H3z"/></svg></button>
+      </div>
+    </section>
+    <aside>
+      <section class="card">
+        <h2><svg><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg>Scene controls</h2>
+        <label class="mode">Periodic<input type="checkbox" role="switch" id="periodic" checked></label>
+        <h3>Visible layers</h3>
+        <label><i class="point"></i>Points<small id="pointCount"></small><input type="checkbox" id="points" checked></label>
+        <label><svg class="tet"><path d="M12 2 1 18l14 4 8-7zM12 2l3 20M1 18l22-3"/></svg>Tetrahedra<small id="tetCount"></small><input type="checkbox" id="tetrahedra" checked></label>
+        <label><i class="center"></i>Barycenters<small id="centerCount"></small><input type="checkbox" id="barycenters" checked></label>
+        <label><svg class="link"><path d="m6 17 12-10"/><circle cx="5" cy="18" r="3"/><circle cx="19" cy="6" r="3"/></svg>Dual links<small id="linkCount"></small><input type="checkbox" id="links" checked></label>
+      </section>
+      <form class="card" novalidate>
+        <h2><svg><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/></svg>Point editor</h2>
+        <label for="point">Select point</label><select id="point"></select>
+        <div class="coords">
+          <label>X<input type="number" step="any" min="0" max="1" required id="x"></label>
+          <label>Y<input type="number" step="any" min="0" max="1" required id="y"></label>
+          <label>Z<input type="number" step="any" min="0" max="1" required id="z"></label>
+        </div>
+        <div id="error" role="alert"></div>
+        <button class="primary"><svg><path d="m4 12 5 5L20 6"/></svg>Apply</button>
+      </form>
+    </aside>
+  </main>
+  <script type="module" src="workbench.js"></script>
+</body>
+</html>

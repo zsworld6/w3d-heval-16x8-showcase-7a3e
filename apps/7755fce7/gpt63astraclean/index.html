@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Terrain Survey</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    {"imports":{"three":"../../../vendor/three/build/three.module.js","three/addons/":"../../../vendor/three/examples/jsm/"}}
+  </script>
+  <script src="source/js/perlin.js"></script>
+  <script type="module" src="survey.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l13-8z"/></symbol>
+    <symbol id="target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/><circle cx="12" cy="12" r="1"/></symbol>
+  </svg>
+  <header>
+    <h1><svg viewBox="0 0 36 36"><path d="M2 14 12 4l13-1 9 10-1 12-10 8-12-2-9-8Z M7 16l7-8 9-1 7 8-1 8-7 6-9-2-6-6Z M12 17l4-5 5-1 5 5-1 5-4 4-6-2-3-4Z M17 18l2-3 3 3-2 3Z"/></svg>Terrain Survey</h1>
+    <button id="reset"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>Reset Survey</button>
+  </header>
+  <main>
+    <div id="viewport">
+      <div id="compass" aria-hidden="true"><b>N</b><svg viewBox="0 0 32 40"><path fill="var(--mint)" d="M16 1 25 21 16 17 7 21Z"/><path fill="#88959e" d="M16 39 25 23 16 19 7 23Z"/></svg></div>
+      <div id="tools">
+        <button id="plus" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+        <button id="minus" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+        <button id="fit" aria-label="Fit terrain"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+      </div>
+      <footer>
+        <svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="11" ry="5" transform="rotate(-35 12 12)"/><circle cx="12" cy="12" r="1"/></svg>Drag to orbit
+        <svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></svg>Scroll to zoom
+        <svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M5 9l-3 3 3 3m4 10 3 3 3-3m4-10 3 3-3 3"/></svg>Right-drag to pan
+      </footer>
+    </div>
+    <aside>
+      <section id="simulation">
+        <h2><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 6v6l4 2"/></svg>Simulation <span id="status">Live</span></h2>
+        <div class="row timer"><div><output id="elapsed">0.00</output> s</div><button id="toggle"><svg><use href="#pause"/></svg><span>Pause</span></button></div>
+        <form id="timeForm" novalidate>
+          <div class="row"><label><input id="time" aria-label="Time in seconds" type="number" step="any" min="0" value="0"><span>s</span></label><button>Apply Time</button></div>
+          <p role="alert"></p>
+        </form>
+      </section>
+      <section>
+        <h2><svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Survey posts</h2>
+        <div id="posts"></div>
+        <form id="moveForm" novalidate>
+          <div class="row">
+            <label>X<input type="number" step="any" min="-10" max="10" id="x"></label>
+            <label>Y<input type="number" step="any" min="-10" max="10" id="y"></label>
+          </div>
+          <p role="alert"></p>
+          <button><svg><use href="#target"/></svg>Move Selected</button>
+        </form>
+      </section>
+    </aside>
+  </main>
+</body>
+</html>

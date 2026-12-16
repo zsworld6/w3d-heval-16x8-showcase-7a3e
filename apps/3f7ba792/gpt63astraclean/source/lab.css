@@ -1,0 +1,117 @@
+:root { --edge:clamp(20px,2.25vw,36px); --aqua:#54edd8; color-scheme:dark }
+body { font:14px Arial,sans-serif; background:#327699; touch-action:auto }
+body > div { inset:0; touch-action:none }
+canvas { display:block }
+header,aside,footer,#fullscreen,#menu { position:fixed; z-index:2; color:#f5fbff }
+header,footer { left:var(--edge); pointer-events:none }
+header,aside { top:var(--edge) }
+svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linejoin:round; stroke-linecap:round }
+h1,.location,footer,footer span { display:flex; align-items:center }
+h1 { margin:0 0 15px; gap:12px; font-size:28px; letter-spacing:-1px; filter:drop-shadow(0 1px 5px #00264145) }
+h1 svg { width:40px; height:36px; stroke-width:3.8 }
+.glass,#menu {
+    background:#061b2dbd;
+    backdrop-filter:blur(14px);
+    border:1px solid #ffffff36;
+    box-shadow:0 4px 16px #00102c17;
+    border-radius:12px;
+}
+.location { gap:7px; padding:10px 14px; width:fit-content; font:13px ui-monospace,monospace; background:#0b284396 }
+.location span { color:#85f3e7; margin-left:7px }
+.location svg { width:17px; height:17px }
+aside {
+    box-sizing:border-box;
+    width:352px;
+    right:var(--edge);
+    max-height:calc(100dvh - 2 * var(--edge));
+    overflow:auto;
+    scrollbar-width:thin;
+    background:linear-gradient(135deg,#102b40f5,#061625f5 75%);
+    border:1px solid #c0e8ff40;
+    border-radius:20px;
+    box-shadow:0 14px 52px #00102742,inset 0 1px #ffffff0d;
+    backdrop-filter:blur(18px);
+}
+aside button { gap:9px; color:inherit; width:100%; font-size:15px; border-radius:10px; height:46px }
+#toggle { justify-content:flex-start; gap:12px; padding:0 23px; height:74px; background:transparent; font-size:21px; letter-spacing:-.5px }
+#toggle svg:first-child { color:var(--aqua); width:25px; height:25px }
+.chevron { margin-left:auto; color:#c1d3e2 }
+[aria-expanded=false] .chevron { transform:rotate(180deg) }
+#trench { padding:0 23px }
+#diagram {
+    display:block;
+    width:100%;
+    height:auto;
+    border-radius:10px;
+    background:radial-gradient(ellipse at center,#0c3948,transparent 72%),radial-gradient(#86edff21 .8px,transparent .9px) center / 12px 12px,#061826;
+    box-shadow:inset 0 0 0 1px #7eccf127;
+}
+#mesh { stroke:#4aebdc; stroke-width:.65 }
+.fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px 16px; margin:22px 0 24px }
+.fields label { font-size:14px; color:#d7e3ed }
+.fields span { display:flex; align-items:center; margin-top:8px; border-radius:9px; border:1px solid #94b5ca47; background:#041423b0; color:#93aabd; padding:0 13px }
+.fields input { width:100%; height:42px; padding:0; background:none; border:none; color:white; font:16px Arial,sans-serif; appearance:textfield; outline:none; user-select:text }
+input::-webkit-inner-spin-button { appearance:none }
+.fields span:focus-within { border-color:var(--aqua) }
+.fields span:has([aria-invalid]) { border-color:#ff998d }
+button:focus-visible { outline:2px solid white; outline-offset:-3px }
+button[type=submit] { background:var(--aqua); color:#032627 }
+button[type=submit] svg { stroke-width:2.4 }
+button[type=reset] { margin-top:11px; background:#ffffff08; border:1px solid #ffffff38 }
+button[type=reset] svg { width:17px }
+button:hover { filter:brightness(1.13) }
+button[type=reset]:hover,#toggle:hover { background:#ffffff0e }
+button:active { filter:brightness(.9) }
+#error,#status { font-size:13px; line-height:1.55; margin:18px 0; overflow-wrap:anywhere }
+#error { color:#ffb3a5 }
+#error:empty,[hidden] { display:none }
+#status { display:flex; gap:10px; color:#b7c9d8; border-top:1px solid #ffffff24; padding-top:16px; margin-top:20px }
+#status::before { content:''; margin-top:6px; flex:none; width:8px; height:8px; border-radius:50%; background:#95a8ba }
+#status.active::before { background:var(--aqua); box-shadow:0 0 8px #54edd88c }
+footer,#menu,#fullscreen { bottom:var(--edge) }
+footer { padding:15px 2px; font-size:13px }
+footer span { padding:0 18px; gap:4px }
+footer span + span { border-left:1px solid #ffffff24 }
+kbd { font:600 12px/22px Arial,sans-serif; min-width:12px; padding:0 5px; text-align:center; border-radius:5px; background:#ffffff12; border:1px solid #ffffff40 }
+kbd:last-of-type,#look svg { margin-right:6px }
+#menu,#fullscreen { top:auto; height:46px; width:46px; right:var(--edge) }
+#menu { right:calc(var(--edge) + 56px) }
+overlay { z-index:5; color-scheme:light; font-family:Arial,sans-serif }
+@media (max-height:790px) {
+    #diagram { height:85px }
+    #toggle { height:60px }
+    .fields { gap:12px; margin:16px 0 }
+    .fields input { height:36px }
+    #status { margin:13px 0; padding-top:12px }
+}
+@media (max-height:710px) and (min-width:701px) {
+    #diagram { display:none }
+    aside { max-height:calc(100dvh - 2 * var(--edge) - 60px) }
+}
+@media (max-width:860px),(pointer:coarse) { footer { display:none } }
+@media (max-width:700px) {
+    :root { --edge:14px }
+    h1 { font-size:22px; gap:8px; margin-bottom:9px }
+    h1 svg { width:31px }
+    .location { font-size:11px; gap:5px; padding:7px 10px }
+    #menu,#fullscreen { width:38px; height:38px; bottom:auto; top:var(--edge) }
+    #menu { right:calc(var(--edge) + 46px) }
+    aside { top:auto; bottom:var(--edge); left:var(--edge); width:auto; border-radius:16px }
+    #toggle { height:56px; padding:0 18px; font-size:18px }
+    #toggle svg:first-child { width:21px }
+    .chevron { transform:rotate(180deg) }
+    [aria-expanded=false] .chevron { transform:none }
+    #trench { padding:0 17px }
+    #diagram { height:78px }
+    .fields { gap:11px 14px; margin:14px 0 16px }
+    .fields label { font-size:13px }
+    .fields span { margin-top:5px }
+    .fields input { height:36px }
+    aside button { height:41px; font-size:14px }
+    button[type=reset] { margin-top:8px }
+    #status { margin:12px 0; padding-top:10px }
+    body:has(#toggle[aria-expanded=true]) > div > button:not(#menu) { visibility:hidden }
+    button.up { bottom:148px }
+    button.down,button.light { bottom:100px }
+}
+@media (max-width:700px) and (max-height:765px) { #diagram { display:none } }

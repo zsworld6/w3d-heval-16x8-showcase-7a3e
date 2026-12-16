@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Vibe Draw — World Editor</title>
+    <link rel="stylesheet" href="style.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 40 42" fill="none">
+          <path fill="#9377ff" d="M20 1 38 11 20 21 2 11Z" />
+          <path fill="#704aff" d="M2 11 20 21V41L2 31Z" />
+          <path fill="#5027ce" d="M20 21 38 11V31L20 41Z" />
+          <path d="m10 7 18 10v9M2 11l18 10 18-10M20 21v20" stroke="#fff" stroke-width="2" /></svg
+        >Vibe Draw
+      </div>
+      <nav>
+        <button id="draw" data-icon="pen">2D Canvas</button
+        ><button id="world" data-icon="cube" aria-pressed="true">3D World</button>
+      </nav>
+      <button id="export" data-icon="download" title="Export Scene as glTF">Export<span>glTF</span></button>
+    </header>
+    <main>
+      <div class="sky" aria-hidden="true">
+        <div class="grid"></div>
+        <i></i><i></i><i></i><i></i><i></i>
+      </div>
+      <canvas id="view" aria-label="3D world viewport"></canvas>
+      <div class="tools card">
+        <button data-icon="pointer" title="Select (V)" aria-pressed="true" data-mode="select"></button>
+        <button data-icon="move" title="Move (G)" data-mode="translate"></button>
+        <button data-icon="rotate" title="Rotate (R)" data-mode="rotate"></button>
+        <button data-icon="scale" title="Scale (S)" data-mode="scale"></button>
+        <hr />
+        <button data-icon="copy" title="Duplicate" id="copy"></button>
+        <button data-icon="trash" title="Delete" id="delete"></button>
+      </div>
+      <aside>
+        <section class="card storage">
+          <h2 data-icon="database">World Storage</h2>
+          <div class="actions">
+            <button class="primary" id="save" data-icon="save">Save World</button>
+            <button id="load" data-icon="folder">Load World</button>
+            <button id="clear" data-icon="trash">Clear Saved World</button>
+          </div>
+          <div id="status" role="status" aria-live="polite">No saved world yet</div>
+        </section>
+        <section class="card scene">
+          <button id="toggle" aria-expanded="true" data-icon="layers">
+            Scene Objects <small></small><span data-icon="up"></span>
+          </button>
+          <div id="objects"></div>
+          <button id="add" data-icon="plus">Add Object</button>
+        </section>
+      </aside>
+      <div class="zoom card">
+        <button id="minus" title="Zoom out" data-icon="minus"></button><output>100%</output
+        ><button id="plus" title="Zoom in" data-icon="plus"></button
+        ><button id="reset" title="Reset view" data-icon="fit"></button>
+      </div>
+      <div class="hints card">
+        <span data-icon="orbit">Drag to orbit</span><span data-icon="hand">Right-click to pan</span
+        ><span data-icon="mouse">Scroll to zoom</span>
+      </div>
+      <div class="axes" aria-hidden="true">
+        <svg viewBox="-4 -4 98 98">
+          <path stroke="#1cb284" />
+          <path stroke="#f05d72" />
+          <path stroke="#498afa" />
+          <circle cx="45" cy="45" r="5" fill="white" />
+          <circle r="11" fill="#1cb284" />
+          <circle r="11" fill="#f05d72" />
+          <circle r="11" fill="#498afa" />
+          <text>Y</text>
+          <text>X</text>
+          <text>Z</text>
+        </svg>
+      </div>
+    </main>
+    <section id="canvasTab" hidden>
+      <canvas id="paper"></canvas>
+      <div class="card">
+        <input type="color" aria-label="Brush color" value="#704aff" /><button id="undo">Undo</button
+        ><button id="erase">Clear</button>
+      </div>
+    </section>
+    <dialog>
+      <div class="heading">
+        <h2>Add Object</h2>
+        <button title="Close" data-icon="close"></button>
+      </div>
+      <div id="choices"></div>
+      <details>
+        <summary>Add from Three.js code</summary>
+        <label
+          >Only run code you trust. Return a THREE.Object3D.<textarea spellcheck="false">
+return new THREE.Mesh(
+  new THREE.BoxGeometry(),
+  new THREE.MeshStandardMaterial({color: 0x764cff})
+)</textarea
+          ></label
+        ><button class="primary" id="run">Add from Code</button>
+        <p role="alert"></p>
+      </details>
+    </dialog>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

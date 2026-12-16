@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Seabed Survey</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{"imports":{"three":"../../../vendor/three/build/three.module.js","three/addons/":"../../../vendor/three/examples/jsm/"}}</script>
+  <script type="module" src="survey.js"></script>
+</head>
+<body>
+  <header>
+    <div class="logo"><svg viewBox="0 0 36 36"><path d="M4 13Q11 14 17 9T32 7M4 20Q11 21 17 16T32 14M4 27Q11 28 17 23T32 21"/></svg></div>
+    <h1>Seabed Survey</h1>
+    <span class="status">System online</span>
+    <button id="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.7 2.5Q12 12.5 12 14m0 3h.01"/></svg>Quick guide</button>
+  </header>
+  <main>
+    <section id="viewport" aria-label="Seabed viewport">
+      <canvas id="scene" aria-label="Orbit the terrain or select a vertex"></canvas>
+      <button id="water" class="float" role="switch" aria-checked="true"><svg viewBox="0 0 24 24"><path d="M2 6q2.5 2 5 0t5 0 5 0 5 0M2 12q2.5 2 5 0t5 0 5 0 5 0M2 18q2.5 2 5 0t5 0 5 0 5 0"/></svg>Sea level<span></span></button>
+      <div id="compass" aria-hidden="true"><b>N</b><b>E</b><b>S</b><b>W</b><svg viewBox="0 0 40 40"><path fill="#078886" d="M20 1 27 23 20 19 13 23Z"/><path fill="#8498ab" d="M20 39 27 23 20 19 13 23Z"/></svg></div>
+      <div class="float tools">
+        <button id="plus" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+        <button id="minus" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+        <button id="fit" aria-label="Reset view" title="Reset view"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+      </div>
+      <div class="depth">Depth (m)<div></div><span id="deep"></span><span id="mid"></span><span>0</span></div>
+      <div class="hints">
+        <svg viewBox="0 0 24 24"><rect id="mouse" x="5" y="2" width="14" height="20" rx="7"/><path fill="currentColor" d="M5 11Q5 2 12 2v9Z"/></svg>Orbit
+        <svg viewBox="0 0 24 24"><use href="#mouse"/><path fill="currentColor" d="M19 11Q19 2 12 2v9Z"/></svg>Pan
+        <svg viewBox="0 0 24 24"><use href="#mouse"/><path d="M12 6v5" stroke-width="3"/></svg>Zoom
+      </div>
+    </section>
+    <aside>
+      <form class="card" novalidate>
+        <h2><svg viewBox="0 0 24 24"><path d="M3 6h3m5 0h10M3 12h10m5 0h3M3 18h3m5 0h10"/><circle cx="8.5" cy="6" r="2.3"/><circle cx="15.5" cy="12" r="2.3"/><circle cx="8.5" cy="18" r="2.3"/></svg>Terrain parameters</h2>
+        <div id="fields"></div>
+        <div id="error" role="alert"></div>
+        <div class="actions">
+          <button type="submit"><svg viewBox="0 0 24 24"><path d="M20 10a8.3 8.3 0 0 0-14-4L3 9m0-6v6h6m-5 5a8.3 8.3 0 0 0 14 4l3-3m0 6v-6h-6"/></svg>Rebuild</button>
+          <button type="button" id="reset">Reset</button>
+        </div>
+      </form>
+      <section class="card probe" aria-live="polite">
+        <h2><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/><circle cx="12" cy="12" r="1"/></svg>Vertex probe<span id="state">Idle</span></h2>
+        <div class="coords"><div>X<output>—</output></div><div>Y<output>—</output></div><div>Z<output>—</output></div></div>
+        <p id="message">Click the terrain to place a probe.</p>
+      </section>
+    </aside>
+  </main>
+  <dialog><h2>Quick guide<button aria-label="Close guide">×</button></h2>
+    <p>Drag to orbit, right-drag to pan and scroll to zoom. On touchscreens, use two fingers to pan or pinch. The corner-frame button restores the view.</p>
+    <p>Amplitude sets relief height, wavelength controls peak spacing and phase shifts the pattern. Grid resolution sets the number of segments per side.</p>
+    <p>Choose Rebuild to apply changes and clear the probe. Reset restores the initial terrain and camera.</p>
+    <p>Click or tap the seabed to measure the nearest vertex in meters. Y is elevation relative to sea level. North points toward negative Z.</p>
+  </dialog>
+</body>
+</html>

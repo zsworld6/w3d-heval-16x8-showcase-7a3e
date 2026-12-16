@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SketchSphere · Pose Review</title>
+  <link rel="stylesheet" href="../source/style.css">
+  <script type="importmap">
+    {"imports":{"three":"../../../../vendor/three/build/three.module.js","three/addons/":"../../../../vendor/three/examples/jsm/"}}
+  </script>
+  <script type="module" src="../source/universe.js"></script>
+</head>
+<body>
+  <header>
+    <svg class="logo" viewBox="0 0 36 36" aria-hidden="true">
+      <g transform="rotate(-32 18 18)"><circle cx="18" cy="18" r="14"/><ellipse cx="18" cy="18" rx="7" ry="14"/><ellipse cx="18" cy="18" rx="17" ry="6"/><path d="M4 18h28"/></g>
+    </svg>
+    <strong>SketchSphere</strong><span class="page">Pose Review</span>
+    <span class="local">Local only</span><button id="help" data-icon="help">Controls</button>
+  </header>
+  <main>
+    <section id="canvas-holder" aria-label="3D viewer">
+      <canvas id="canvas" aria-label="Drogon 3D model"></canvas>
+      <div class="file floating" data-icon="cube">Drogon <small>STL</small></div>
+      <button class="floating" id="expand" data-icon="expand" title="Expand viewer"></button>
+      <div id="axes" aria-hidden="true"></div>
+      <nav class="floating" aria-label="View controls">
+        <button id="out" data-icon="minus" title="Zoom out"></button>
+        <button id="in" data-icon="plus" title="Zoom in"></button>
+        <i></i><button id="home" data-icon="focus" title="Reset camera"></button>
+        <button id="environment" data-icon="image" title="Toggle skybox" aria-pressed="true"></button>
+      </nav>
+      <span id="loading" role="status">Loading model…</span>
+    </section>
+    <aside>
+      <section id="pose">
+        <div class="row"><h2 data-icon="sliders">Pose</h2><button id="reset" data-icon="reset">Reset Pose</button></div>
+        <div id="fields"></div>
+        <label for="scale">Uniform scale</label>
+        <div class="row"><input id="slider" type="range" aria-label="Adjust uniform scale"><input type="number" id="scale"></div>
+        <div role="alert" id="pose-error"></div>
+      </section>
+      <section id="bookmarks">
+        <div class="row"><h2 data-icon="bookmark">Bookmarks</h2><output id="count">0</output></div>
+        <form id="save"><input id="name" placeholder="Bookmark name" aria-label="Bookmark name" autocomplete="off"><button class="primary" data-icon="plus">Save Bookmark</button></form>
+        <div id="message" role="status"></div>
+        <div id="list"></div>
+        <div id="empty"><div data-icon="bookmark"></div><b>No bookmarks yet</b><span>Save a pose and camera view to revisit it.</span></div>
+      </section>
+      <footer class="row"><button id="import" data-icon="upload">Import JSON</button><button id="export" data-icon="download" disabled>Export JSON</button></footer>
+    </aside>
+  </main>
+  <dialog id="guide">
+    <div class="row"><h2>Viewer controls</h2><button data-icon="close" title="Close"></button></div>
+    <dl><dt>Orbit</dt><dd>Drag</dd><dt>Pan</dt><dd>Right-drag or drag with two fingers</dd><dt>Zoom</dt><dd>Scroll or pinch</dd><dt>Reset camera</dt><dd>Use the focus icon in the toolbar</dd></dl>
+    <p>Bookmarks save the pose, camera position and target in this browser. Select a saved name to reapply it.</p>
+  </dialog>
+  <dialog id="transfer">
+    <div class="row"><h2 id="title"></h2><button title="Close" data-icon="close"></button></div>
+    <textarea id="json" aria-label="Bookmark JSON" placeholder="Paste bookmark JSON here…" spellcheck="false"></textarea>
+    <div role="alert" id="error"></div>
+    <div class="row"><button id="cancel">Cancel</button><button id="submit" class="primary"></button></div>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "dedicated": [
+    { "rate": 1.32, "offset": 0 },
+    { "rate": 1.2, "offset": 0.25 },
+    { "rate": 1.14, "offset": 0.5 },
+    { "rate": 1.32, "offset": 0.75 },
+    { "rate": 1.2, "offset": 0.1 }
+  ],
+  "mobile": [
+    { "rate": 1.32, "offset": 0.2 },
+    { "rate": 1.2, "offset": 0.8 }
+  ]
+}

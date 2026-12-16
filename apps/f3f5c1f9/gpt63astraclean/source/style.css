@@ -1,0 +1,103 @@
+* { box-sizing:border-box }
+:root { color-scheme:dark; font:14px Arial,sans-serif; background:#17181e; color:#f6f6fb; --line:#32333c; --accent:#ae99ff; --muted:#a3a4b2; --pad:26px }
+body,h2 { margin:0 }
+body { height:100dvh; display:flex; flex-direction:column }
+header,.row,h2,button,.file,nav,.vector,.axis { display:flex; align-items:center; gap:10px }
+header { height:68px; flex:none; padding:0 var(--pad); border-bottom:1px solid var(--line); background:#14151b }
+svg { width:18px; height:18px; flex:none; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linejoin:round; stroke-linecap:round }
+.logo { width:36px; height:36px; color:var(--accent) }
+strong { font-size:21px; letter-spacing:-.7px }
+.page { padding:3px 20px; margin-left:10px; border-left:1px solid #40404b; font-size:15px; color:#bdbdc9 }
+.local { margin-left:auto; margin-right:12px; color:#bcbcca; font-size:13px }
+.local:before { content:''; display:inline-block; width:7px; height:7px; background:#65d8ab; border-radius:50%; vertical-align:2px; margin-right:9px }
+button,input,textarea,.axis { font:inherit; border:1px solid #393a45; color:inherit; border-radius:8px; height:40px; min-width:0 }
+button { cursor:pointer; padding:0 13px; justify-content:center; background:#24252d; font-weight:500; gap:8px; transition:background .15s }
+button:hover:enabled { background:#363741 }
+button:disabled { opacity:.46; cursor:default }
+button:focus-visible { outline:2px solid var(--accent) }
+#help { height:35px; font-size:13px }
+main { flex:1; display:flex; min-height:0 }
+#canvas-holder { position:relative; flex:1; min-width:0; overflow:hidden; background:#363744; --edge:24px }
+#canvas-holder.expanded { position:fixed; inset:0; z-index:2 }
+canvas { width:100%; height:100%; display:block; cursor:grab }
+canvas:active { cursor:grabbing }
+#canvas-holder:after { content:''; position:absolute; inset:0; background:radial-gradient(ellipse,#08081000 36%,#09092155 110%),linear-gradient(#09092030,transparent 19% 78%,#09092050); pointer-events:none }
+.floating,#axes,#loading { position:absolute; z-index:1 }
+.floating { background:#16171ee8; box-shadow:0 4px 14px #0002; border:1px solid #ffffff24; border-radius:10px; backdrop-filter:blur(14px) }
+.file,#expand { top:var(--edge); height:42px }
+.file { left:var(--edge); padding:0 13px; font-weight:600 }
+.file svg { color:#c6b8ff }
+small,output { background:#ffffff19; color:#dddde6; font-size:11px; padding:3px 6px; border-radius:5px; letter-spacing:.5px }
+#expand { right:var(--edge); width:42px; padding:0 }
+nav { bottom:var(--edge); left:50%; transform:translateX(-50%); padding:5px; gap:3px }
+nav button,dialog button[title],#list button { background:none; border:none; width:40px; padding:0 }
+nav svg,#expand svg { width:20px; height:20px }
+nav i { height:22px; width:1px; background:#ffffff35; margin:0 5px }
+nav [aria-pressed=true] { color:#c2b3ff; background:#a88bff26 }
+#axes { left:var(--edge); bottom:var(--edge); width:84px; height:84px; filter:drop-shadow(0 1px 3px #0007); pointer-events:none }
+#axes svg { width:100%; height:100%; overflow:visible; stroke-width:2.5 }
+#axes text { font:bold 11px Arial; fill:#14151a; stroke:none; text-anchor:middle }
+#loading { top:50%; left:50%; transform:translate(-50%,-50%); background:#18191f; padding:12px; border-radius:10px }
+aside { width:366px; display:flex; flex-direction:column; overflow:auto; border-left:1px solid var(--line) }
+aside section,footer { padding:var(--pad); flex:none }
+#pose { border-bottom:1px solid var(--line) }
+.row { justify-content:space-between }
+h2 { font-size:18px; letter-spacing:-.3px }
+h2 svg { color:var(--accent); width:21px; height:21px }
+#reset { height:30px; padding:0 9px; font-size:12px; color:#d5d4e0; gap:6px }
+#reset svg { width:15px }
+label,.label { display:block; font-size:13px; color:#d6d6e0; margin:23px 0 10px }
+.label span { color:var(--muted) }
+input,textarea,.axis { background:#22232b; padding:0 12px; width:100%; outline:none }
+input:focus,textarea:focus,.axis:focus-within { border-color:var(--accent) }
+.axis { padding:0 10px; gap:8px; font-size:12px; font-weight:bold; margin:0; flex:1 }
+.axis input { padding:0; border:none; background:none; font-size:14px; font-weight:400; color:white; height:100% }
+input[type=number] { appearance:textfield; font-variant-numeric:tabular-nums }
+input::-webkit-inner-spin-button { appearance:none }
+#scale { width:calc((100% - 20px)/3); text-align:center }
+#slider { appearance:none; padding:0; height:5px; cursor:pointer; border:none; background:linear-gradient(to right,#a089ff var(--fill),#41424e var(--fill)); flex:1; margin:0 10px 0 0 }
+#slider::-webkit-slider-thumb { appearance:none; width:15px; height:15px; border-radius:50%; background:#b19aff; box-shadow:0 1px 4px #0005 }
+#slider:focus-visible { outline:2px solid white }
+#bookmarks { flex-grow:1 }
+output { border-radius:12px; padding:4px 9px; font-size:12px }
+form { margin-top:22px; display:grid; gap:11px }
+input::placeholder,textarea::placeholder { color:#9798a9 }
+.primary { background:#8463ef; color:white; font-weight:600; border-color:#a389ff; height:42px }
+.primary:hover:enabled { background:#9677fc }
+#empty { margin-top:23px; padding:29px 5px; text-align:center; border:1px dashed #40404d; border-radius:11px; color:var(--muted); font-size:13px }
+#empty div { width:42px; height:42px; display:grid; place-items:center; background:#aa92ff13; color:#b3a3f1; border-radius:50%; margin:auto }
+#empty svg { width:21px; height:21px }
+#empty b { display:block; margin:13px 0 7px; font-size:14px; color:#d9d9e3 }
+#list .row { margin-top:10px; background:#22232a; border:1px solid var(--line); border-radius:8px }
+#list .selected { border-color:var(--accent); background:#302940 }
+#list button:first-child { flex:1; justify-content:start; padding-left:12px; overflow-wrap:anywhere; height:auto; min-height:40px; text-align:left }
+#list button:last-child { flex:none; color:var(--muted) }
+footer { border-top:1px solid var(--line); padding-block:20px }
+footer button { flex:1; padding:0; font-size:13px }
+dialog { color:inherit; background:#1b1c23; border:1px solid #41424d; border-radius:16px; width:min(460px,94vw); padding:22px }
+dialog::backdrop { background:#080912ad }
+textarea { height:40vh; margin:14px 0; padding:12px; font:13px/1.5 monospace }
+dl { display:grid; grid-template-columns:auto 1fr; gap:16px }
+dd,p { color:#bdbecd; line-height:1.5; margin:0 }
+[role=alert]:not(:empty),#message:not(:empty) { color:#ff9eab; margin:12px 0; line-height:1.4 }
+@media(max-width:900px) { :root { --pad:18px } aside { width:320px } #axes { width:56px; height:56px } }
+@media(max-width:740px) {
+  header { height:55px; gap:7px }
+  strong { font-size:18px }
+  .logo { width:30px }
+  .local { display:none }
+  .page { padding:2px 10px; margin-left:4px; font-size:13px }
+  #help { margin-left:auto; width:32px; height:32px; font-size:0; gap:0; padding:0 }
+  main { flex-direction:column }
+  #canvas-holder { flex:none; height:40dvh; --edge:12px }
+  #canvas-holder.expanded { height:100dvh }
+  .file,#expand { height:34px; font-size:13px }
+  #expand { width:34px }
+  nav { padding:3px }
+  nav button { width:34px; height:33px }
+  aside { width:100%; border-left:none; border-top:1px solid var(--line) }
+  label,.label { margin:13px 0 7px }
+  form { margin-top:14px }
+  h2 { font-size:17px }
+  input,.axis { height:37px }
+}

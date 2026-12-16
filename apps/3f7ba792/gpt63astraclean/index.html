@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ocean Lab — Seabed Trench</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="./source/style.css">
+    <link rel="stylesheet" href="./source/lab.css">
+    <script type="importmap">
+        {"imports":{"three":"../../../vendor/three/build/three.module.js","three/addons/":"../../../vendor/three/examples/jsm/"}}
+    </script>
+</head>
+<body>
+    <header>
+        <h1><svg viewBox="0 0 42 36"><path d="M2 10 Q7 3 14 8 T28 9 T40 6 M2 19 Q7 12 14 17 T28 18 T40 15 M2 28 Q7 21 14 26 T28 27 T40 24"/></svg>Ocean Lab</h1>
+        <section class="location glass"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/></svg><span>X</span><output>12.0</output><span>Y</span><output>3.8</output><span>Z</span><output>10.0</output></section>
+    </header>
+    <aside>
+        <button id="toggle" aria-controls="trench" aria-expanded="true">
+            <svg viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>
+            Seabed Trench
+            <svg class="chevron" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg>
+        </button>
+        <form id="trench" novalidate autocomplete="off">
+            <svg id="diagram" viewBox="0 0 300 116" aria-hidden="true">
+                <defs>
+                    <linearGradient id="water" x2="0" y2="1"><stop stop-color="#185864"/><stop offset="1" stop-color="#082334"/></linearGradient>
+                    <linearGradient id="fade"><stop stop-color="black"/><stop offset=".22" stop-color="white"/><stop offset=".78" stop-color="white"/><stop offset="1" stop-color="black"/></linearGradient>
+                    <mask id="edges"><rect width="300" height="116" fill="url(#fade)"/></mask>
+                </defs>
+                <g id="mesh" mask="url(#edges)"/>
+                <path stroke="#83dadc" stroke-width="1" d="M10 15h10m-5-5v10M280 15h10m-5-5v10M10 101h10m-5-5v10M280 101h10m-5-5v10"/>
+            </svg>
+            <section class="fields">
+                <label>Center X<span><input name="centerX" type="number" step="any" min="-512" max="512" value="0" required>m</span></label>
+                <label>Center Z<span><input name="centerZ" type="number" step="any" min="-512" max="512" value="0" required>m</span></label>
+                <label>Length<span><input name="length" type="number" step="any" min="1" max="1024" value="120" required>m</span></label>
+                <label>Width<span><input name="width" type="number" step="any" min="1" max="1024" value="40" required>m</span></label>
+                <label title="Below the original center height">Depth<span><input name="depth" type="number" step="any" min="1" max="500" value="30" required>m</span></label>
+                <label title="From +X toward +Z">Heading<span><input name="heading" type="number" step="any" min="0" max="360" value="0" required>°</span></label>
+            </section>
+            <button type="submit"><svg viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg>Apply Trench</button>
+            <button type="reset"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.4 7M3 5v6h6"/></svg>Reset Terrain</button>
+            <p id="error" role="alert"></p>
+            <p id="status" role="status">No trench applied</p>
+        </form>
+    </aside>
+    <footer class="glass">
+        <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</span>
+        <span><kbd>Q</kbd><kbd>E</kbd> Down / Up</span>
+        <span><kbd>Shift</kbd> Boost</span>
+        <span id="look"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></svg>Click to look</span>
+    </footer>
+    <button id="fullscreen" class="glass" aria-label="Toggle fullscreen" title="Toggle fullscreen"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+    <script type="module" src="./source/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+* { box-sizing:border-box }
+:root { color-scheme:dark; font:14px Arial, sans-serif; --line:#ffffff17; --muted:#a3aabc; --side:304px; --gap:32px; --reserved:calc(var(--side) + var(--gap)) }
+body { margin:0; color:#f3f5fc; overflow:hidden; background:radial-gradient(ellipse at 42% 48%, #161b2b, #0b0e17 64%, #080a10); height:100dvh }
+#scene { width:100%; height:100%; display:block; touch-action:none; outline:none }
+header,.brand,button,.row,h2,.stepper,.mode label,footer,footer span,.status,#palette,output { display:flex; align-items:center }
+header { position:absolute; top:28px; left:var(--gap); right:var(--gap); justify-content:space-between; pointer-events:none }
+.brand { gap:15px }
+svg { width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round }
+.logo { width:41px; height:41px; stroke:none }
+h1,h2,h3 { margin:0; font-weight:600 }
+h1 { font-size:23px; letter-spacing:-.7px }
+.status { gap:10px; font-size:13px; color:var(--muted); margin-top:6px }
+.status i { width:3px; height:3px; background:#697288; border-radius:50% }
+button,input { font:inherit; border:none; color:inherit; background:none; padding:0 }
+button { cursor:pointer; justify-content:center; gap:9px; transition:background-color .15s,opacity .15s }
+button:disabled { opacity:.38; cursor:default }
+button:focus-visible,input:focus-visible { outline:2px solid #a798ff; outline-offset:1px }
+#reset,#restore { border:1px solid #ffffff24; background:#1b1f2b; height:39px; border-radius:9px; padding:0 15px; font-weight:500; font-size:13px; pointer-events:auto }
+#reset:hover,#restore:hover,.stepper button:hover:not(:disabled),#clear:hover { background:#292e40; color:white }
+aside { position:absolute; right:var(--gap); top:50%; transform:translateY(-50%); width:var(--side); border:1px solid #ffffff1f; background:#141824f7; border-radius:18px; box-shadow:0 20px 60px #0004; max-height:calc(100dvh - 180px); overflow:auto }
+.section { padding:23px 24px }
+.section + .section { border-top:1px solid var(--line) }
+.row { justify-content:space-between; color:var(--muted) }
+.row + .row, #error + .row { margin-top:18px }
+h2 { color:#f7f8ff; font-size:18px; gap:10px; letter-spacing:-.35px }
+h2 svg { color:#ad9bff; width:20px; height:20px }
+#clear { width:28px; height:28px; margin-right:-6px; border-radius:6px }
+#clear svg { width:19px; height:19px }
+.stepper { border:1px solid #343949; background:#0d101a; border-radius:8px; overflow:hidden }
+.stepper button { width:34px; height:34px; color:#d5d9ea; font-size:18px }
+input { width:58px; height:34px; text-align:center; font:15px monospace; color:white; border-inline:1px solid var(--line) }
+input:focus-visible { outline-offset:-2px }
+#error { color:#ff9087; margin-top:10px; font-size:13px }
+output { gap:8px; font-variant-numeric:tabular-nums; color:#eff1fa }
+#color { text-transform:capitalize }
+#color::before,.tag::before { content:''; background:var(--tone); width:10px; height:10px; border-radius:100% }
+h3 { font-size:15px }
+#palette { margin:19px 2px 22px; justify-content:space-between }
+#palette button { width:30px; height:30px; background:var(--tone); border-radius:50%; box-shadow:inset 0 1px 2px #ffffff50 }
+#palette button:hover:not(:disabled) { transform:scale(1.09) }
+#palette [aria-pressed=true] { outline:2px solid white; outline-offset:3px }
+#restore { width:100%; background:#ffffff06 }
+.mode { color:#f2f3fb; gap:10px }
+.mode label { gap:9px; cursor:pointer }
+.mode svg { width:19px; height:19px; color:#b5bbce }
+kbd { border:1px solid #ffffff25; background:#ffffff07; padding:2px 6px; border-radius:5px; font-size:12px; color:#b0b6ca }
+#inspect { margin-left:auto; background:#404657; width:40px; height:23px; border-radius:24px; justify-content:flex-start; padding:3px }
+#inspect::after { content:''; width:17px; height:17px; border-radius:50%; background:white; transition:transform .18s }
+#inspect[aria-checked=true] { background:#8872ff }
+#inspect[aria-checked=true]::after { transform:translateX(17px) }
+.tag { position:absolute; pointer-events:none; padding:7px 10px; background:#131724ed; border:1px solid #ffffff46; border-radius:7px; color:white; font:12px monospace; white-space:nowrap; transform:translate(-50%,calc(-100% - 35px)); box-shadow:0 4px 14px #0005 }
+.tag::before { display:inline-block; width:8px; height:8px; margin-right:7px }
+#marker::after { content:''; position:absolute; top:100%; left:50%; height:35px; width:1px; background:#ffffffb0 }
+#marker i { position:absolute; top:calc(100% + 35px); left:50%; transform:translate(-50%,-50%); width:10px; height:10px; border:2px solid white; border-radius:50%; background:var(--tone); box-shadow:0 0 0 3px #0003 }
+#hover { transform:translate(12px,12px); z-index:1 }
+#axes,footer { position:absolute; pointer-events:none; bottom:22px; left:24px; width:94px; height:94px }
+footer { width:auto; left:0; right:var(--reserved); bottom:35px; height:auto; justify-content:center; color:var(--muted); gap:28px; font-size:13px }
+footer span { gap:8px }
+footer svg { height:19px }
+body.isolated footer { display:none }
+@media(max-width:1000px){ :root { --gap:18px; --side:280px } footer { right:0 } }
+@media(max-width:760px), (max-aspect-ratio: 1/1) {
+  :root { --reserved:0px; --gap:16px }
+  header { top:18px }
+  h1 { font-size:19px }
+  .brand { gap:10px }
+  .logo { width:32px; height:32px }
+  .status { font-size:12px; margin-top:4px }
+  #reset { padding:0; width:38px; height:38px }
+  #reset span,footer,kbd { display:none }
+  aside { top:auto; bottom:14px; right:50%; transform:translateX(50%); width:min(480px,calc(100% - 28px)); max-height:52dvh }
+  .section { padding:15px 20px }
+  .section:first-child { display:grid; grid-template-columns:1fr 1fr; column-gap:18px }
+  .heading,.heading + .row,#error { grid-column:span 2 }
+  h2 { font-size:16px }
+  .row + .row,#error + .row { margin-top:12px }
+  .row:not(.heading) { font-size:13px }
+  #palette { margin:14px 3px 17px }
+  #restore { height:34px }
+  #axes { width:65px; height:65px; left:12px; bottom:calc(var(--panel-height) + 17px) }
+  .tag { font-size:11px; padding:5px 8px }
+}
+@media(max-height:700px){ .section { padding:11px 16px } #palette { margin:10px 3px 13px } }

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ribbon Field Inspector</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    {"imports":{"three":"../../../vendor/three/build/three.module.js","three/addons/":"../../../vendor/three/examples/jsm/"}}
+  </script>
+</head>
+<body>
+  <canvas id="scene" aria-label="3D ribbon field"></canvas>
+  <header>
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 42 42" fill="none" aria-hidden="true">
+        <defs><linearGradient id="gradient" x2="1" y2=".5"><stop stop-color="#76daff"/><stop offset="1" stop-color="#ac83ff"/></linearGradient></defs>
+        <path stroke="url(#gradient)" stroke-width="4.2" stroke-linecap="round" d="M3 19C14 -7 25 32 39 6M3 27C14 1 25 40 39 14M3 35C14 9 25 48 39 22"/>
+      </svg>
+      <div><h1>Ribbon Field Inspector</h1><div class="status"><span id="count">48 ribbons</span><i></i><span id="projection">Perspective</span></div></div>
+    </div>
+    <button id="reset" aria-label="Reset Camera" title="Reset Camera">
+      <svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.4 7M3 4v7h7"/></svg><span>Reset Camera</span>
+    </button>
+  </header>
+  <div id="marker" class="tag" hidden></div><div id="hover" class="tag" hidden></div>
+  <aside>
+    <div class="section">
+      <div class="row heading">
+        <h2><svg viewBox="0 0 24 24"><path d="M3 7V4a1 1 0 0 1 1-1h3m10 0h3a1 1 0 0 1 1 1v3m0 10v3a1 1 0 0 1-1 1h-3M7 21H4a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="4"/></svg>Selection</h2>
+        <button id="clear" title="Clear selection" aria-label="Clear selection"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
+      </div>
+      <div class="row"><label for="ident">Ribbon ID</label>
+        <div class="stepper"><button id="prev" aria-label="Previous ribbon">−</button><input id="ident" inputmode="numeric" autocomplete="off" placeholder="1–48" aria-describedby="error"><button id="next" aria-label="Next ribbon">+</button></div>
+      </div>
+      <div role="alert" id="error" hidden>Enter a whole number from 1 to 48.</div>
+      <div class="row"><span>Length</span><output id="length">—</output></div>
+      <div class="row"><span>Color</span><output id="color">—</output></div>
+    </div>
+    <div class="section">
+      <h3>Palette</h3>
+      <div id="palette"></div>
+      <button id="restore"><svg viewBox="0 0 24 24"><path d="M4 10h10a6 6 0 0 1 0 12h-2M9 5l-5 5 5 5" transform="translate(0 -2)"/></svg>Clear all colors</button>
+    </div>
+    <div class="section row mode">
+      <label for="inspect"><svg viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7L12 2ZM3 7l9 5 9-5m-9 5v10"/></svg>Inspect Mode</label><kbd>I</kbd>
+      <button id="inspect" role="switch" aria-label="Inspect Mode" aria-checked="false"></button>
+    </div>
+  </aside>
+  <canvas id="axes" width="200" height="200" aria-hidden="true"></canvas>
+  <footer>
+    <span><svg viewBox="0 0 20 24"><rect x="3" y="2" width="14" height="20" rx="7"/><path d="M10 2v8H3"/><path fill="currentColor" d="M10 2v8H3Q3 2 10 2"/></svg>Drag to orbit</span>
+    <span><svg viewBox="0 0 20 24"><rect x="3" y="2" width="14" height="20" rx="7"/><path fill="currentColor" d="M10 2v8h7Q17 2 10 2"/></svg>Right-drag to pan</span>
+    <span><svg viewBox="0 0 20 24"><rect x="3" y="2" width="14" height="20" rx="7"/><path stroke-width="3" d="M10 7v4"/></svg>Scroll to zoom</span>
+  </footer>
+  <script type="module" src="main.js"></script>
+</body>
+</html>

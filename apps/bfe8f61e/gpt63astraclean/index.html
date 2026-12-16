@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Exhibit Studio · Layout Snapshot</title>
+  <link rel="stylesheet" href="studio.css">
+  <script type="importmap">{"imports":{"three":"../../../vendor/three/build/three.module.js","three/addons/":"../../../vendor/three/examples/jsm/"}}</script>
+</head>
+<body>
+  <header>
+    <div class="logo"><i data-icon="layers"></i></div><h1>Exhibit Studio</h1><span class="subtitle">Layout Snapshot</span>
+    <nav>
+      <button id="reset" title="Reset layout"><i data-icon="reset"></i><span>Reset</span></button>
+      <button id="import" title="Import JSON"><i data-icon="upload"></i><span>Import JSON</span></button>
+      <input hidden id="file" type="file" accept=".json,application/json">
+      <button id="export" class="primary" title="Export JSON"><i data-icon="download"></i><span>Export JSON</span></button>
+    </nav>
+  </header>
+  <main>
+    <div id="stage">
+      <canvas id="room" aria-label="Interactive gallery room"></canvas>
+      <div class="views">
+        <button id="overview" aria-pressed="true"><i data-icon="cube"></i>Overview</button>
+        <button id="person" aria-pressed="false"><i data-icon="person"></i>Person</button>
+      </div>
+      <div class="hint"><i data-icon="mouse"></i>Drag to orbit<b></b>Scroll to zoom<b></b>Right-drag to pan</div>
+      <canvas id="axes" width="156" height="156" aria-hidden="true"></canvas>
+    </div>
+    <aside>
+      <section>
+        <h2><i data-icon="sliders"></i>Inspector</h2>
+        <label for="element">Element</label>
+        <div class="select"><i id="objectIcon" data-icon="layers"></i><select id="element">
+          <option value="group">Exhibit group</option><option value="plinth">↳ Plinth</option><option value="panel">↳ Display panel</option><option value="bench">Bench</option>
+        </select><i data-icon="down"></i></div>
+        <div class="position">
+          <label>Position X<div class="field"><strong>X</strong><input id="x" type="number" step="0.1" aria-label="Position X">m</div></label>
+          <label>Position Z<div class="field"><strong>Z</strong><input id="z" type="number" step="0.1" aria-label="Position Z">m</div></label>
+        </div>
+        <label for="rotation">Rotation</label>
+        <div class="rotation"><input id="angle" type="range" min="-180" max="180" aria-label="Rotation slider"><div class="field"><input id="rotation" type="number" step="1">°</div></div>
+        <label class="visibility"><i data-icon="eye"></i>Visible<input type="checkbox" role="switch" id="visible"></label>
+        <p id="issue" role="alert"></p>
+      </section>
+      <section>
+        <h2><i data-icon="history"></i>Layout revisions</h2>
+        <form id="saveForm"><label for="name">Revision name</label>
+          <div class="save"><input id="name" placeholder="e.g. Gallery layout A" maxlength="60" required><button class="primary"><i data-icon="save"></i>Save</button></div>
+        </form>
+        <div id="revisions"></div>
+      </section>
+      <footer><i data-icon="disk"></i>Stored locally on this device</footer>
+    </aside>
+  </main>
+  <div id="status" role="status" hidden></div>
+  <script type="module" src="studio.js"></script>
+</body>
+</html>

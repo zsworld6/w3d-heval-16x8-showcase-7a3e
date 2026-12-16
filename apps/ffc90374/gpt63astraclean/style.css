@@ -1,0 +1,91 @@
+@font-face{font-family:Inter;src:url(inter.woff2);font-weight:100 900}
+* { box-sizing:border-box }
+:root { --blue:#285dea; --line:#dce1ea; --space:clamp(18px,2.2vw,40px); --gap:22px }
+body { margin:0; background:#f6f8fc; color:#15213a; font:500 15px Inter,sans-serif }
+header,button,.floating,.hints,h2,section label { display:flex; align-items:center }
+header { height:82px; padding:0 var(--space); gap:12px; background:white; border-bottom:1px solid var(--line) }
+.logo { width:38px; flex:none }
+h1,h2,h3 { margin:0; font-weight:650 }
+h1 { margin-right:auto; font-size:clamp(19px,1.7vw,27px); letter-spacing:-.04em }
+svg:not(.logo) { width:18px; height:18px; stroke:currentColor; stroke-width:1.85; stroke-linecap:round; stroke-linejoin:round; fill:none }
+button,select,input { font:inherit; color:inherit; background:white; border:1px solid #d5dce7; border-radius:9px; height:42px }
+button,select,section label,input[type=checkbox] { cursor:pointer }
+button { justify-content:center; font-size:14px; font-weight:600; padding:0 17px; gap:9px; box-shadow:0 1px 3px #1428530a }
+button:hover { background:#f0f4fb }
+.primary { background:var(--blue); color:white; border-color:#2556dc; box-shadow:0 2px 4px #264eb41f }
+.primary:hover { background:#184ad0 }
+main { padding:26px var(--space); display:grid; grid-template-columns:minmax(0,1fr) clamp(310px,24vw,380px); gap:var(--gap); min-height:calc(100dvh - 82px) }
+#viewport,.card { border-radius:17px; border:1px solid var(--line); background:white; box-shadow:0 2px 5px #13254b06 }
+#viewport { position:relative; overflow:hidden; background:radial-gradient(circle,#ced9ec99 .85px,transparent 1px) center/23px 23px, radial-gradient(ellipse at 48% 38%,#fff,#edf2fb) }
+#viewport.full { position:fixed; inset:0; z-index:5; border-radius:0 }
+canvas { position:absolute; width:100%; height:100% }
+.floating,.hints { position:absolute; font-size:13px; color:#394966 }
+.floating { background:white; border:1px solid var(--line); box-shadow:0 2px 5px #1428530a; height:39px; border-radius:9px; overflow:hidden }
+.view { top:20px; left:20px }
+.view svg { position:absolute; left:12px; pointer-events:none }
+select { appearance:none; padding:0 36px 0 13px; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23445772' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 11px center / 16px }
+#view { padding-left:39px; border:0; font-weight:550 }
+#expand,.tools button { padding:0; width:39px }
+#expand { top:20px; right:20px }
+.tools { bottom:20px; right:20px }
+.tools button { border:0; border-radius:0; height:100% }
+.tools button+button { border-left:1px solid var(--line) }
+.hints { left:22px; bottom:29px; gap:7px; color:#62718b; pointer-events:none }
+.hints b { margin:0 3px }
+aside { display:flex; flex-direction:column; gap:var(--gap) }
+.card { padding:clamp(20px,1.65vw,28px); display:grid; align-content:space-between; gap:14px; flex:1 }
+h2 { font-size:18px; letter-spacing:-.025em; gap:10px; margin-bottom:6px }
+h2 svg:not(.logo) { color:var(--blue); width:21px; height:21px }
+.mode { padding-bottom:21px; border-bottom:1px solid #e6eaf1 }
+h3 { color:#738199; text-transform:uppercase; font-size:11.5px; letter-spacing:.095em; margin:4px 0 }
+section label { gap:10px; min-height:25px; color:#2c3951 }
+small { background:#f0f3f8; padding:3px 7px; font-size:12px; font-weight:550; color:#65728a; border-radius:6px }
+i { width:14px; height:14px; margin:0 2px; border-radius:100%; background:radial-gradient(circle at 32% 25%,#8bc2ff,#2264ff 45%,#092baa) }
+.center { background:radial-gradient(circle at 32% 25%,#ffda88,#ff9621 45%,#eb6200) }
+.tet { color:#607af6; fill:#617fff26!important }
+.link { color:#ff8115; fill:currentColor!important; stroke-width:2.5!important }
+input[type=checkbox] { appearance:none; margin:0 0 0 auto; width:19px; height:19px; border-radius:5px; display:grid; place-items:center }
+input:checked { background:var(--blue); border-color:var(--blue) }
+input:checked:after { content:''; width:9px; height:5px; border:solid white; border-width:0 0 2px 2px; transform:translateY(-1px) rotate(-45deg) }
+#periodic { width:43px; height:24px; border-radius:20px; background:#c5ccda; border:none; display:block; padding:3px }
+#periodic:checked { background:var(--blue) }
+#periodic:after { content:''; display:block; border:none; background:white; border-radius:50%; width:18px; height:18px; box-shadow:0 1px 3px #1233; transition:transform .15s }
+#periodic:checked:after { transform:translateX(19px) }
+form.card { flex:.78; grid-template-columns:100%; gap:10px }
+form label { font-size:13px; font-weight:550; color:#485670 }
+.coords { display:flex; gap:12px; margin:9px 0 12px }
+.coords label { color:#e04952; font-weight:650; min-width:0 }
+.coords label:nth-child(2) { color:#129663 }
+.coords label:last-child { color:#2764e9 }
+input[type=number] { width:100%; display:block; margin-top:8px; padding:0 11px; font:500 15px Inter; font-variant-numeric:tabular-nums; color:#23304b; appearance:textfield }
+input::-webkit-inner-spin-button { appearance:none }
+#error:empty { display:none }
+#error { color:#bc303f; font-size:13px }
+@media(max-width:900px){
+  :root { --gap:14px }
+  main { grid-template-columns:minmax(0,1fr) 278px }
+  .hints { display:none }
+}
+@media(max-width:740px){
+  :root { --space:13px }
+  header { gap:8px; height:70px }
+  h1 { font-size:16px; max-width:225px }
+  header button { width:36px; height:36px; padding:0; flex:none }
+  header span { display:none }
+  .logo { width:30px }
+  main { display:block; padding-block:14px }
+  #viewport { height:clamp(365px,50dvh,520px); margin-bottom:14px }
+  #viewport.full { height:auto; margin:0 }
+  .floating { height:33px; font-size:12px }
+  .view { top:12px; left:12px }
+  #expand { top:12px; right:12px; width:33px }
+  .tools { bottom:12px; right:12px }
+  .tools button { width:34px }
+  .card { padding:17px; gap:13px; grid-template-columns:1fr 1fr; font-size:14px }
+  h2,.mode,h3 { grid-column:1/-1; margin:0 }
+  h2 { font-size:17px }
+  .mode { padding-bottom:13px }
+  section label { gap:6px; font-size:13px }
+  small { display:none }
+  form h2 { margin-bottom:6px }
+}

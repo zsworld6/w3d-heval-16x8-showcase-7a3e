@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Web Render Engine</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    {"imports":{"three":"../../../vendor/three/build/three.module.js","three/addons/":"../../../vendor/three/examples/jsm/"}}
+  </script>
+</head>
+<body>
+  <header>
+    <svg class="logo" viewBox="0 0 36 38" fill="currentColor"><path d="M18 1 34 10 18 19 2 10Z M2 13 16.5 21.3V37L2 28.5Z M34 13 19.5 21.3V37L34 28.5Z"/><path fill="white" opacity=".35" d="m18 1 16 9-16 9-16-9Z"/><path opacity=".2" fill="#190058" d="M34 13 19.5 21.3V37L34 28.5Z"/></svg>
+    <h1>Web Render Engine</h1>
+    <button id="theme" title="Switch theme" data-icon="moon"></button>
+    <button id="shot" title="Screenshot" data-icon="camera"><span>Screenshot</span></button>
+    <button id="load" title="Load model" class="primary" data-icon="upload"><span>Load model</span></button>
+    <input hidden type="file" multiple id="files" accept=".obj,.fbx,.glb,.gltf,.splat">
+  </header>
+  <main>
+    <section class="workspace">
+      <div id="viewport">
+        <canvas id="scene" aria-label="3D model viewport"></canvas>
+        <div class="tools surface">
+          <button title="Select" data-icon="pointer" id="selectTool" aria-pressed="true"></button>
+          <button title="Translate" data-icon="move" id="move" aria-pressed="false"></button>
+          <i></i>
+          <button title="Grid" data-icon="grid" id="grid" aria-pressed="true"></button>
+          <button title="Skybox" data-icon="sky" id="sky" aria-pressed="false"></button>
+          <button title="Reset view" data-icon="focus" id="reset"></button>
+        </div>
+        <svg id="axes" viewBox="-45 -45 90 90"></svg>
+        <div class="hints"><span data-icon="mouse">Orbit</span><span data-icon="right">Pan</span><span data-icon="scroll">Zoom</span></div>
+      </div>
+      <div class="timeline surface">
+        <div class="row">
+          <button class="primary" id="play" title="Play" data-icon="play">Play</button>
+          <button id="pause" title="Pause" data-icon="pause"></button>
+          <button id="restart" title="Restart" data-icon="restart"></button>
+          <i></i><output id="time"></output>
+          <span id="count" data-icon="diamond">0 keyframes</span>
+        </div>
+        <div class="track"><div id="ticks"></div><input id="slider" aria-label="Time" type="range" min="0" step="any" value="0"></div>
+      </div>
+    </section>
+    <aside>
+      <h2 data-icon="route">Route editor</h2>
+      <button id="demo" data-icon="layers">Load route demo</button>
+      <label for="models">Model</label>
+      <div class="row">
+        <div class="model" data-icon="cube"><select id="models"></select><span data-icon="down"></span></div>
+        <button id="remove" title="Remove model" data-icon="trash"></button>
+      </div>
+      <label>Position</label>
+      <div id="position"></div>
+      <section class="editor">
+        <div class="row"><label for="json" data-icon="code">Route JSON</label><button id="format" data-icon="format">Format</button></div>
+        <div class="codebox"><pre aria-hidden="true" id="highlight"></pre><textarea aria-label="Route JSON" spellcheck="false" wrap="off" id="json"></textarea></div>
+        <div id="message" role="alert"></div>
+        <button id="apply" class="primary" data-icon="check">Apply route</button>
+      </section>
+    </aside>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

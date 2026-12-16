@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Robot Queue Studio</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="studio.css">
+  <script type="importmap">{"imports":{"three":"../../../vendor/three/build/three.module.js","three/addons/":"../../../vendor/three/examples/jsm/"}}</script>
+  <script type="module" src="studio.js"></script>
+</head>
+<body>
+  <header><nav>
+    <div class="logo"><i data-icon="bot"></i></div><h1>Robot Queue Studio</h1>
+    <div class="actions">
+      <button id="sample"><i data-icon="sample"></i>Load Sample</button>
+      <button id="load"><i data-icon="upload"></i>Load JSON</button>
+      <input id="file" type="file" accept=".json,application/json" hidden>
+      <button id="save"><i data-icon="download"></i>Save</button>
+    </div>
+  </nav></header>
+  <main>
+    <section id="arena">
+      <div class="bar"><i data-icon="cube"></i><h2>Arena</h2><span id="status" role="status">Ready</span>
+        <button class="plain end" id="expand" title="Toggle fullscreen" aria-label="Toggle fullscreen"><i data-icon="expand"></i></button>
+      </div>
+      <div id="viewport">
+        <div class="tools"><button id="plus" aria-label="Zoom in" title="Zoom in"><i data-icon="plus"></i></button><button id="minus" aria-label="Zoom out" title="Zoom out"><i data-icon="minus"></i></button><button id="home" aria-label="Reset camera" title="Reset camera"><i data-icon="home"></i></button></div>
+        <span class="hint"><i data-icon="mouse"></i>Drag to orbit</span>
+      </div>
+      <div class="pose">
+        <div><b>X</b>Position <output id="posX">0.00</output></div>
+        <div><b>Z</b>Position <output id="posZ">0.00</output></div>
+        <div><i data-icon="heading"></i>Heading <output id="heading">0°</output></div>
+      </div>
+    </section>
+    <section id="program">
+      <div class="bar"><i data-icon="list"></i><h2>Instruction Queue</h2><span id="count"></span><button class="plain end" id="clear" title="Clear queue" aria-label="Clear queue"><i data-icon="trash"></i></button></div>
+      <div class="editor">
+        <ol id="queue"></ol>
+        <div class="divider">Add step</div>
+        <div id="append">
+          <button class="move"><i data-icon="move"></i>Move</button>
+          <button class="turn"><i data-icon="turn"></i>Turn</button>
+          <button class="jump"><i data-icon="jump"></i>Jump</button>
+        </div>
+      </div>
+      <div id="message" role="alert" hidden></div>
+      <div class="transport"><button id="play"><i data-icon="play"></i>Play</button><button id="reset"><i data-icon="reset"></i>Reset</button></div>
+    </section>
+  </main>
+</body>
+</html>
