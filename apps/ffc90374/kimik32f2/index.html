@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Periodic Centroid Cell Workbench</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "../../../vendor/three/build/three.module.js",
+      "three/addons/": "../../../vendor/three/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="app-header">
+      <div class="eyebrow">Unit Cube [0, 1]³ · Fixed Tetrahedral Topology</div>
+      <h1>Periodic Centroid Cell Workbench</h1>
+      <p class="subtitle">Minimum-image barycenters and centroid-dual links on a periodic cell.</p>
+    </header>
+
+    <section class="controls-section" aria-label="Workbench controls">
+      <div class="card mode-card">
+        <div class="mode-row">
+          <label class="check-label periodic-label" for="periodic-toggle">
+            <input type="checkbox" id="periodic-toggle" checked>
+            <span>Periodic</span>
+          </label>
+          <span id="mode-badge" class="mode-badge">Periodic · minimum-image</span>
+        </div>
+        <div class="visibility-row" role="group" aria-label="Layer visibility">
+          <label class="check-label" for="toggle-points">
+            <input type="checkbox" id="toggle-points" checked>
+            <span>Points</span>
+          </label>
+          <label class="check-label" for="toggle-tetrahedra">
+            <input type="checkbox" id="toggle-tetrahedra" checked>
+            <span>Tetrahedra</span>
+          </label>
+          <label class="check-label" for="toggle-dual-links">
+            <input type="checkbox" id="toggle-dual-links" checked>
+            <span>Dual links</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="card editor-card">
+        <div class="field-group selector-group">
+          <label for="point-select">Point</label>
+          <select id="point-select"></select>
+        </div>
+        <div class="coords-row">
+          <div class="field-group">
+            <label for="coord-x">X</label>
+            <input type="text" id="coord-x" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0–1">
+          </div>
+          <div class="field-group">
+            <label for="coord-y">Y</label>
+            <input type="text" id="coord-y" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0–1">
+          </div>
+          <div class="field-group">
+            <label for="coord-z">Z</label>
+            <input type="text" id="coord-z" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0–1">
+          </div>
+        </div>
+        <div class="hint-text">Coordinates must be numbers in the unit cube [0, 1].</div>
+        <button type="button" id="apply-btn" class="btn btn-primary btn-block">Apply</button>
+        <div id="error-message" class="error-box" role="alert" aria-live="assertive" hidden></div>
+      </div>
+
+      <div class="actions-row">
+        <button type="button" id="export-btn" class="btn btn-secondary">Export JSON</button>
+        <button type="button" id="reset-btn" class="btn btn-outline">Reset</button>
+      </div>
+      <div id="status-message" class="status-message" aria-live="polite"></div>
+    </section>
+
+    <section class="export-section card" aria-label="JSON export">
+      <div class="export-header">
+        <h2>JSON Export</h2>
+        <span class="export-tag">Live preview</span>
+      </div>
+      <p class="export-format">Points &amp; barycenters: [x, y, z] · Tetrahedra: 4 point indices · Links: [barycenter A, barycenter B]</p>
+      <pre id="export-output" class="export-pre" tabindex="0" aria-label="Exported JSON"></pre>
+    </section>
+
+    <main class="viewport" id="viewport" aria-label="3D periodic cell viewport">
+      <div id="canvas-container" class="canvas-container"></div>
+      <div class="viewport-topbar">
+        <span id="viewport-mode-pill" class="viewport-pill">Periodic mode</span>
+        <span id="scene-stats" class="viewport-pill viewport-pill-muted">12 points · 26 tetrahedra · 44 links</span>
+      </div>
+      <div class="legend" aria-label="Scene legend">
+        <span class="legend-item"><i class="swatch swatch-point"></i>Points</span>
+        <span class="legend-item"><i class="swatch swatch-tet"></i>Tetrahedra</span>
+        <span class="legend-item"><i class="swatch swatch-bary"></i>Barycenters</span>
+        <span class="legend-item"><i class="swatch swatch-link"></i>Dual links</span>
+      </div>
+      <div class="orbit-hint">Drag to orbit · Scroll to zoom · Right-drag to pan</div>
+    </main>
+  </div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

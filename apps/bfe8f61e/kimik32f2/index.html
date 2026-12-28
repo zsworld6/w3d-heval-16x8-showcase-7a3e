@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light" />
+  <title>Exhibit Layout Snapshot Studio</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f2630'/%3E%3Cpath d='M8 22V10l8-4 8 4v12l-8 4z' fill='none' stroke='%23e0663f' stroke-width='2'/%3E%3Cpath d='M8 10l8 4 8-4M16 14v12' stroke='%23e0663f' stroke-width='2' fill='none'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../../../vendor/three/build/three.module.js",
+        "three/addons/": "../../../vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="28" height="28">
+            <rect width="32" height="32" rx="8" fill="#1f2630" />
+            <path d="M8 22V10l8-4 8 4v12l-8 4z" fill="none" stroke="#e0663f" stroke-width="2" stroke-linejoin="round" />
+            <path d="M8 10l8 4 8-4M16 14v12" fill="none" stroke="#e0663f" stroke-width="2" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <div class="brand-text">
+          <h1>Exhibit Layout Snapshot Studio</h1>
+          <p class="brand-sub">Open gallery workspace <span class="dot">·</span> 10 × 10 m room <span class="dot">·</span> Three.js 0.160</p>
+        </div>
+      </div>
+
+      <div class="bookmark-bar" role="group" aria-label="Camera bookmarks">
+        <span class="bookmark-label">Camera bookmarks</span>
+        <button type="button" id="camera-overview" class="btn btn-bookmark active" aria-pressed="true" title="Overview camera bookmark — architectural three-quarter view">
+          <svg aria-hidden="true" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2.5 7.5h3l1.4-2h6.2l1.4 2h3v8.5h-15z" stroke-linejoin="round"/><circle cx="10" cy="11.5" r="2.8"/></svg>
+          Overview
+        </button>
+        <button type="button" id="camera-person" class="btn btn-bookmark" aria-pressed="false" title="Person camera bookmark — 1.65 m human eye-level view">
+          <svg aria-hidden="true" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10" cy="4.2" r="2.2"/><path d="M10 6.8v5.4m0-3.4-3 2m3-2 3 2m-3 1.8-2.2 4.2m2.2-4.2 2.2 4.2" stroke-linecap="round"/></svg>
+          Person
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section id="viewport" class="viewport" aria-label="3D gallery viewport">
+        <div class="viewport-overlay top-left">
+          <div class="hud-card hud-room">
+            <span class="hud-eyebrow">Gallery 01 · North Wing</span>
+            <strong>Open Gallery Room</strong>
+            <span class="hud-meta">Room bounds X: −5…5 m · Z: −5…5 m</span>
+          </div>
+        </div>
+        <div class="viewport-overlay bottom-left">
+          <div class="hud-hint">Drag to orbit <span>·</span> Right-drag to pan <span>·</span> Scroll to zoom <span>·</span> Click object to select</div>
+        </div>
+        <div class="viewport-overlay bottom-right">
+          <div id="hud-selection" class="hud-chip">Selected: Plinth &amp; Panel Group</div>
+        </div>
+        <div id="viewport-toast" class="viewport-toast" aria-hidden="true"></div>
+      </section>
+
+      <aside class="sidebar" aria-label="Layout controls">
+        <section class="card" aria-labelledby="transform-heading">
+          <div class="card-head">
+            <h2 id="transform-heading">Element Controls</h2>
+            <span id="selected-type-badge" class="type-badge">Group</span>
+          </div>
+
+          <div class="field">
+            <label for="element-select">Element</label>
+            <select id="element-select"></select>
+          </div>
+
+          <p id="selected-info" class="node-meta">Plinth &amp; Panel Group · Top-level object</p>
+
+          <div class="field-grid-2">
+            <div class="field">
+              <label for="pos-x">X Position</label>
+              <div class="input-unit">
+                <input type="number" id="pos-x" step="0.1" min="-5" max="5" value="0" />
+                <span class="unit">m</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="pos-z">Z Position</label>
+              <div class="input-unit">
+                <input type="number" id="pos-z" step="0.1" min="-5" max="5" value="0" />
+                <span class="unit">m</span>
+              </div>
+            </div>
+          </div>
+          <p id="bounds-hint" class="field-hint">Room bounds X: [−5, 5] m · Z: [−5, 5] m</p>
+
+          <div class="field-grid-rot">
+            <div class="field">
+              <label for="rot-y">Rotation</label>
+              <div class="input-unit">
+                <input type="number" id="rot-y" step="5" min="-180" max="180" value="0" />
+                <span class="unit">°</span>
+              </div>
+            </div>
+            <div class="field">
+              <span class="label-like" id="visibility-label">Visibility</span>
+              <div class="visibility-box">
+                <input type="checkbox" id="visibility" aria-labelledby="visibility-label" checked />
+                <label for="visibility" class="vis-label">Visible</label>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" id="apply-transform" class="btn btn-primary btn-block">Apply</button>
+          <div id="transform-error" class="error-box" role="alert" hidden></div>
+        </section>
+
+        <section class="card" aria-labelledby="revisions-heading">
+          <div class="card-head">
+            <h2 id="revisions-heading">Layout Revisions</h2>
+            <span class="pill-subtle">Local storage</span>
+          </div>
+
+          <div class="field">
+            <label for="revision-name">Revision name</label>
+            <input type="text" id="revision-name" maxlength="80" placeholder="e.g. Opening Night" autocomplete="off" />
+          </div>
+
+          <div class="revision-actions" role="group" aria-label="Revision actions">
+            <button type="button" id="save-revision" class="btn btn-secondary">Save</button>
+            <button type="button" id="load-revision" class="btn btn-secondary">Load</button>
+            <button type="button" id="delete-revision" class="btn btn-secondary">Delete</button>
+            <button type="button" id="reset-layout" class="btn btn-secondary">Reset</button>
+          </div>
+
+          <div class="field">
+            <label for="revision-select">Saved revisions</label>
+            <select id="revision-select">
+              <option value="">No saved revisions yet</option>
+            </select>
+          </div>
+          <p id="revision-meta" class="field-hint">Revisions persist in this browser.</p>
+        </section>
+
+        <section class="card" aria-labelledby="json-heading">
+          <div class="card-head">
+            <h2 id="json-heading">JSON Export / Import</h2>
+            <span class="pill-subtle">Validated</span>
+          </div>
+
+          <div class="field">
+            <label for="snapshot-json">Layout JSON</label>
+            <textarea id="snapshot-json" rows="4" spellcheck="false" placeholder="Click Export JSON to capture the current layout, or paste snapshot JSON here to validate and import…"></textarea>
+          </div>
+
+          <div class="json-actions">
+            <button type="button" id="export-json" class="btn btn-secondary">Export JSON</button>
+            <button type="button" id="import-json" class="btn btn-primary">Import JSON</button>
+          </div>
+
+          <div class="json-tools">
+            <a href="#" id="download-json" class="text-link">Download .json</a>
+            <label class="text-link file-trigger" for="import-file">Browse .json file
+              <input type="file" id="import-file" accept=".json,application/json" aria-label="JSON file" />
+            </label>
+          </div>
+
+          <div id="io-feedback" class="io-feedback" aria-live="polite">Hierarchy, object types, and room bounds are checked before applying.</div>
+          <ul id="io-errors" class="io-errors" role="alert" hidden></ul>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="statusbar">
+      <span id="status-dot" class="status-dot ok" aria-hidden="true"></span>
+      <span id="status-text" role="status" aria-live="polite">Ready — default gallery layout loaded.</span>
+    </footer>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

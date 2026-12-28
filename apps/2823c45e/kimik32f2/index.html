@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="./public/favicon.ico" />
+    <title>Machine Room · Network Flow Player</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="app">
+      <div id="canvas-frame" aria-label="3D machine room network view"></div>
+
+      <section id="player-controls" class="player-controls" aria-label="Network flow player controls" data-playing="true">
+        <div class="panel-header">
+          <h1 class="panel-title">Network Flow Player</h1>
+          <span id="playback-state" class="playback-badge" data-state="playing">Playing</span>
+        </div>
+
+        <div class="control-row button-row">
+          <button type="button" id="play-pause-btn" class="btn btn-primary" data-testid="play-pause" title="Play or pause flow playback">Pause</button>
+          <button type="button" id="step-btn" class="btn" data-testid="step" title="Pause and advance one frame (1/60s)">Step</button>
+          <button type="button" id="reset-btn" class="btn" data-testid="reset" title="Restore initial offsets and pause">Reset</button>
+        </div>
+
+        <div class="control-row direction-row" role="group" aria-label="Flow direction">
+          <span class="row-label">Direction</span>
+          <button type="button" id="dir-forward-btn" class="btn dir-btn active" data-direction="forward" data-testid="direction-forward" aria-pressed="true">Forward</button>
+          <button type="button" id="dir-reverse-btn" class="btn dir-btn" data-direction="reverse" data-testid="direction-reverse" aria-pressed="false">Reverse</button>
+        </div>
+
+        <div class="control-row meta-row">
+          <label class="row-label" for="speed">Speed</label>
+          <input type="number" id="speed" name="speed" class="speed-input" min="0.1" max="20" step="0.1" value="1" inputmode="decimal" data-testid="speed" aria-label="Speed" />
+          <span class="speed-unit">×</span>
+          <span class="time-wrap">Time <strong id="elapsed-time" class="elapsed-time">0.00 s</strong></span>
+        </div>
+
+        <div class="control-row reload-row">
+          <button type="button" id="reload-data-btn" class="btn btn-reload" data-testid="reload-data" title="Reload public/data/flow-rates.json">Reload Data</button>
+          <span class="reload-hint">flow-rates.json</span>
+        </div>
+
+        <div id="data-status" class="data-status" role="status" aria-live="polite" data-status="idle">Loading flow data…</div>
+      </section>
+
+      <!-- Accessible label source content; mirrored into 3D sprite panels -->
+      <div class="label-source" id="label1">
+        <div class="panel-heading">专线网络接入区</div>
+        <div class="panel-body">
+          <p>区域机器总数：100</p>
+          <p>高风险漏洞机器总数：10</p>
+          <p>高风险漏洞机器占比：10%</p>
+        </div>
+      </div>
+      <div class="label-source" id="label2">
+        <div class="panel-heading">移动网络接入区</div>
+        <div class="panel-body">
+          <p>区域机器总数：59</p>
+          <p>低风险漏洞机器总数：5</p>
+          <p>低风险漏洞机器占比：8%</p>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="./app/main.js"></script>
+  </body>
+</html>

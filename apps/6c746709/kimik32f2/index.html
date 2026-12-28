@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#071923" />
+    <meta
+      name="description"
+      content="Seabed Survey — a procedural bathymetric terrain workbench with sea-level reference and vertex probing."
+    />
+    <title>Seabed Survey — Bathymetric Workbench</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23071923'/%3E%3Cpath d='M10 24c8-8 14 8 22 0s14 8 22 0M10 36c8-8 14 8 22 0s14 8 22 0M16 48h32' fill='none' stroke='%235eead4' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <main id="app" class="app-shell">
+      <div id="viewport" class="viewport" aria-label="3D seabed survey viewport"></div>
+
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40" fill="none">
+              <path d="M6 15.5c4.7-4.5 9.3 4.5 14 0s9.3 4.5 14 0" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+              <path d="M6 22.5c4.7-4.5 9.3 4.5 14 0s9.3 4.5 14 0" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" opacity=".72" />
+              <path d="M11 29.5h18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" opacity=".42" />
+            </svg>
+          </div>
+          <div class="brand-copy">
+            <div class="brand-title-row">
+              <h1>Seabed Survey</h1>
+              <span class="brand-edition">3D</span>
+            </div>
+            <p>Bathymetric terrain workbench</p>
+          </div>
+        </div>
+
+        <div id="terrain-status-chip" class="status-chip" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="terrain-status">Terrain live</span>
+        </div>
+      </header>
+
+      <aside class="environment-card glass-card" aria-label="Sea level and depth scale">
+        <div class="sea-level-row">
+          <div>
+            <p class="eyebrow">Sea-level datum</p>
+            <p class="sea-level-value">0.00 <span>m</span></p>
+          </div>
+          <span class="sea-state"><span></span>Translucent plane</span>
+        </div>
+        <div class="depth-legend">
+          <div class="legend-labels">
+            <span>Depth scale</span>
+            <span>Current mesh</span>
+          </div>
+          <div class="legend-ramp" aria-hidden="true"></div>
+          <div class="legend-extents">
+            <span id="depth-min">-44.4 m</span>
+            <span id="depth-max">-20.4 m</span>
+          </div>
+        </div>
+      </aside>
+
+      <section class="control-panel glass-card" aria-labelledby="controls-title">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Generator</p>
+            <h2 id="controls-title">Terrain parameters</h2>
+          </div>
+          <span class="section-tag">BATHYMETRY</span>
+        </div>
+
+        <form id="terrain-form" novalidate>
+          <div class="field-grid">
+            <div class="field" data-field="amplitude">
+              <div class="label-row">
+                <label for="amplitude">Amplitude</label>
+                <span class="field-index">01</span>
+              </div>
+              <div class="input-shell">
+                <input
+                  id="amplitude"
+                  name="amplitude"
+                  type="text"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  spellcheck="false"
+                  value="12"
+                  min="1"
+                  max="40"
+                  step="0.5"
+                  aria-invalid="false" aria-describedby="amplitude-hint"
+                />
+                <span class="input-unit" aria-hidden="true">m</span>
+              </div>
+              <p id="amplitude-hint" class="field-hint">Range 1–40 m</p>
+            </div>
+
+            <div class="field" data-field="wavelength">
+              <div class="label-row">
+                <label for="wavelength">Wavelength</label>
+                <span class="field-index">02</span>
+              </div>
+              <div class="input-shell">
+                <input
+                  id="wavelength"
+                  name="wavelength"
+                  type="text"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  spellcheck="false"
+                  value="42"
+                  min="8"
+                  max="140"
+                  step="1"
+                  aria-invalid="false" aria-describedby="wavelength-hint"
+                />
+                <span class="input-unit" aria-hidden="true">m</span>
+              </div>
+              <p id="wavelength-hint" class="field-hint">Range 8–140 m</p>
+            </div>
+
+            <div class="field" data-field="phase">
+              <div class="label-row">
+                <label for="phase">Phase</label>
+                <span class="field-index">03</span>
+              </div>
+              <div class="input-shell">
+                <input
+                  id="phase"
+                  name="phase"
+                  type="text"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  spellcheck="false"
+                  value="0"
+                  min="-360"
+                  max="360"
+                  step="1"
+                  aria-invalid="false" aria-describedby="phase-hint"
+                />
+                <span class="input-unit" aria-hidden="true">°</span>
+              </div>
+              <p id="phase-hint" class="field-hint">Range -360° to 360°</p>
+            </div>
+
+            <div class="field" data-field="resolution">
+              <div class="label-row">
+                <label for="grid-resolution">Grid resolution</label>
+                <span class="field-index">04</span>
+              </div>
+              <div class="input-shell">
+                <input
+                  id="grid-resolution"
+                  name="gridResolution"
+                  data-testid="grid-resolution"
+                  type="text"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  spellcheck="false"
+                  value="80"
+                  min="16"
+                  max="200"
+                  step="1"
+                  aria-invalid="false" aria-describedby="resolution-hint"
+                />
+                <span class="input-unit input-unit-word" aria-hidden="true">seg</span>
+              </div>
+              <p id="resolution-hint" class="field-hint">Integer 16–200</p>
+            </div>
+          </div>
+
+          <div
+            id="validation-message"
+            class="validation-message error"
+            role="alert"
+            aria-live="assertive"
+            hidden
+          ></div>
+
+          <div class="form-actions">
+            <button id="rebuild" class="button button-primary" type="submit" data-testid="rebuild-button">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M20 11a8 8 0 1 0-2.34 5.66M20 5v6h-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>Rebuild</span>
+            </button>
+            <button id="reset" class="button button-secondary" type="button" data-testid="reset-button">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 10a8 8 0 1 1 2.34 7.66M4 4v6h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>Reset</span>
+            </button>
+          </div>
+
+          <p id="apply-hint" class="apply-hint">Edits apply on Rebuild. Invalid input never alters the live mesh.</p>
+        </form>
+
+        <div class="mesh-telemetry" aria-label="Current terrain mesh details">
+          <div class="telemetry-item">
+            <span class="telemetry-label">Vertices</span>
+            <strong id="vertex-count">6,561</strong>
+          </div>
+          <div class="telemetry-item">
+            <span class="telemetry-label">Grid</span>
+            <strong id="grid-size-readout">80 × 80</strong>
+          </div>
+          <div class="telemetry-item">
+            <span class="telemetry-label">Extent</span>
+            <strong>136 m</strong>
+          </div>
+        </div>
+        <p class="gesture-note">Drag to orbit · Pinch or scroll to zoom · Tap seabed to probe</p>
+      </section>
+
+      <section id="probe-panel" class="probe-panel glass-card" aria-labelledby="probe-heading">
+        <div class="probe-heading-row">
+          <div class="probe-title-group">
+            <span class="probe-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="6" stroke="currentColor" stroke-width="1.7" />
+                <path d="M12 2v4m0 12v4M2 12h4m12 0h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+              </svg>
+            </span>
+            <div>
+              <p class="eyebrow">Vertex sampler</p>
+              <h2 id="probe-heading">Probe readout</h2>
+            </div>
+          </div>
+          <span id="probe-badge" class="probe-badge">IDLE</span>
+        </div>
+
+        <div id="probe-empty" class="probe-empty">
+          <p id="probe-status" class="probe-empty-title">No active probe</p>
+          <p class="probe-empty-copy">Click the seabed to snap to its nearest vertex.</p>
+        </div>
+
+        <div id="probe-readout" class="probe-readout" hidden>
+          <div class="probe-meta">
+            <span id="probe-vertex-index">Vertex #—</span>
+            <span id="probe-grid-index">Grid —</span>
+          </div>
+          <div id="probe-coordinates" class="coordinate-grid" data-testid="probe-coordinates">
+            <div class="coordinate-cell">
+              <span class="coordinate-axis">X</span>
+              <div><output id="probe-x">—</output><span class="coordinate-unit">m</span></div>
+            </div>
+            <div class="coordinate-cell coordinate-cell-y">
+              <span class="coordinate-axis">Y</span>
+              <div><output id="probe-y">—</output><span class="coordinate-unit">m</span></div>
+            </div>
+            <div class="coordinate-cell">
+              <span class="coordinate-axis">Z</span>
+              <div><output id="probe-z">—</output><span class="coordinate-unit">m</span></div>
+            </div>
+          </div>
+          <p id="probe-summary" class="probe-summary"></p>
+        </div>
+        <p id="probe-announcer" class="sr-only" aria-live="polite"></p>
+      </section>
+
+      <div id="probe-tag" class="probe-tag" hidden aria-hidden="true">
+        <span id="probe-tag-title" class="probe-tag-title">VERTEX SAMPLE</span>
+        <span id="probe-tag-coords" class="probe-tag-coords"></span>
+      </div>
+
+      <div class="viewport-hint" aria-hidden="true">
+        <span class="hint-mouse"></span>
+        <span><strong>Drag</strong> orbit</span>
+        <i></i>
+        <span><strong>Scroll</strong> zoom</span>
+        <i></i>
+        <span><strong>Click</strong> probe vertex</span>
+      </div>
+
+      <div id="webgl-fallback" class="webgl-fallback" role="alert" hidden>
+        <strong>3D renderer unavailable</strong>
+        <span>WebGL is required to display the seabed viewport.</span>
+      </div>
+    </main>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

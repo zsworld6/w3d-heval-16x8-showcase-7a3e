@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Terrain Survey Editor</title>
+	<link rel="icon" href="data:,">
+	<script type="importmap">
+	{
+		"imports": {
+			"three": "../../../vendor/three/build/three.module.js",
+			"three/addons/": "../../../vendor/three/examples/jsm/"
+		}
+	}
+	</script>
+	<script src="./js/perlin.js"></script>
+	<style>
+		:root {
+			color-scheme: dark;
+			--panel-bg: rgba(15, 23, 42, 0.9);
+			--panel-border: rgba(148, 163, 184, 0.24);
+			--text: #f8fafc;
+			--muted: #b6c2d1;
+			--accent: #8fd14f;
+			--accent-strong: #6ea332;
+			--cyan: #38d9e8;
+			--danger: #ff8a80;
+		}
+
+		* {
+			box-sizing: border-box;
+		}
+
+		html,
+		body {
+			margin: 0;
+			width: 100%;
+			height: 100%;
+			overflow: hidden;
+			background: #ffffff;
+			font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+		}
+
+		#viewport {
+			position: fixed;
+			inset: 0;
+		}
+
+		#viewport canvas {
+			display: block;
+			width: 100%;
+			height: 100%;
+			touch-action: none;
+		}
+
+		.survey-panel {
+			position: fixed;
+			top: 18px;
+			left: 18px;
+			width: 364px;
+			max-width: calc(100vw - 36px);
+			padding: 16px 18px;
+			border: 1px solid var(--panel-border);
+			border-radius: 16px;
+			background: var(--panel-bg);
+			color: var(--text);
+			box-shadow: 0 18px 44px rgba(15, 23, 42, 0.28);
+			backdrop-filter: blur(12px);
+			-webkit-backdrop-filter: blur(12px);
+			z-index: 10;
+		}
+
+		.panel-header {
+			display: flex;
+			align-items: flex-start;
+			justify-content: space-between;
+			gap: 10px;
+			margin-bottom: 12px;
+		}
+
+		h1 {
+			margin: 0;
+			font-size: 19px;
+			line-height: 1.2;
+			letter-spacing: -0.02em;
+		}
+
+		.subtitle {
+			margin: 4px 0 0;
+			font-size: 11.5px;
+			color: var(--muted);
+		}
+
+		.state-badge {
+			flex: none;
+			padding: 4px 9px;
+			border-radius: 999px;
+			background: rgba(143, 209, 79, 0.16);
+			color: var(--accent);
+			font-size: 11px;
+			font-weight: 700;
+			letter-spacing: 0.03em;
+		}
+
+		.survey-panel[data-paused="true"] .state-badge {
+			background: rgba(255, 193, 77, 0.17);
+			color: #ffd166;
+		}
+
+		.control-section {
+			padding-top: 10px;
+			margin-top: 10px;
+			border-top: 1px solid rgba(148, 163, 184, 0.16);
+		}
+
+		.section-row {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 8px;
+			margin-bottom: 6px;
+		}
+
+		.section-title {
+			font-size: 11px;
+			font-weight: 700;
+			text-transform: uppercase;
+			letter-spacing: 0.08em;
+			color: #d6dee8;
+		}
+
+		.hint {
+			font-size: 10.5px;
+			color: var(--muted);
+		}
+
+		.time-row {
+			display: grid;
+			grid-template-columns: auto minmax(0, 1fr) auto auto;
+			align-items: center;
+			gap: 7px;
+		}
+
+		.coord-row {
+			display: grid;
+			grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr) auto;
+			align-items: center;
+			gap: 7px;
+			margin-top: 8px;
+		}
+
+		label {
+			font-size: 12px;
+			font-weight: 600;
+			color: var(--text);
+		}
+
+		input[type="number"] {
+			width: 100%;
+			min-width: 0;
+			height: 34px;
+			padding: 0 9px;
+			border: 1px solid rgba(148, 163, 184, 0.36);
+			border-radius: 8px;
+			background: rgba(2, 6, 23, 0.62);
+			color: var(--text);
+			font: inherit;
+			font-size: 13px;
+		}
+
+		input[type="number"]:focus {
+			outline: 2px solid rgba(56, 217, 232, 0.6);
+			outline-offset: 1px;
+			border-color: var(--cyan);
+		}
+
+		button {
+			font: inherit;
+			cursor: pointer;
+		}
+
+		.btn {
+			height: 34px;
+			padding: 0 11px;
+			border: 1px solid transparent;
+			border-radius: 8px;
+			font-size: 12px;
+			font-weight: 650;
+			white-space: nowrap;
+			transition: background-color 120ms ease, border-color 120ms ease, transform 120ms ease;
+		}
+
+		.btn:active {
+			transform: translateY(1px);
+		}
+
+		.btn:focus-visible,
+		.post-button:focus-visible {
+			outline: 2px solid var(--cyan);
+			outline-offset: 2px;
+		}
+
+		.btn-primary {
+			background: var(--accent-strong);
+			color: #ffffff;
+		}
+
+		.btn-primary:hover {
+			background: #7db53c;
+		}
+
+		.btn-secondary {
+			background: rgba(51, 65, 85, 0.92);
+			border-color: rgba(148, 163, 184, 0.28);
+			color: var(--text);
+		}
+
+		.btn-secondary:hover {
+			background: rgba(71, 85, 105, 0.95);
+		}
+
+		.post-list {
+			display: grid;
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: 7px;
+			padding: 0;
+			margin: 0;
+			list-style: none;
+		}
+
+		.post-list li {
+			min-width: 0;
+		}
+
+		.post-button {
+			position: relative;
+			width: 100%;
+			height: 34px;
+			padding: 0 8px 0 20px;
+			border: 1px solid rgba(148, 163, 184, 0.28);
+			border-radius: 8px;
+			background: rgba(30, 41, 59, 0.85);
+			color: var(--text);
+			font-size: 12px;
+			font-weight: 650;
+			text-align: left;
+		}
+
+		.post-button::before {
+			content: "";
+			position: absolute;
+			left: 8px;
+			top: 50%;
+			width: 7px;
+			height: 7px;
+			border-radius: 50%;
+			background: #94a3b8;
+			transform: translateY(-50%);
+		}
+
+		.post-button:hover {
+			background: rgba(51, 65, 85, 0.95);
+		}
+
+		.post-button.selected {
+			border-color: var(--cyan);
+			background: rgba(14, 116, 144, 0.34);
+			box-shadow: inset 3px 0 0 var(--cyan);
+		}
+
+		.post-button.selected::before {
+			background: var(--cyan);
+			box-shadow: 0 0 0 3px rgba(56, 217, 232, 0.2);
+		}
+
+		.footer-row {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 10px;
+			margin-top: 10px;
+		}
+
+		.selected-status {
+			min-width: 0;
+			font-size: 11.5px;
+			color: var(--muted);
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+
+		.error-message {
+			margin: 9px 0 0;
+			padding: 7px 9px;
+			border: 1px solid rgba(255, 138, 128, 0.42);
+			border-radius: 8px;
+			background: rgba(127, 29, 29, 0.34);
+			color: #ffd4cf;
+			font-size: 11.5px;
+			line-height: 1.35;
+		}
+
+		.error-message:empty {
+			display: none;
+		}
+
+		@media (max-width: 640px) {
+			.survey-panel {
+				top: auto;
+				bottom: 10px;
+				left: 10px;
+				right: 10px;
+				width: auto;
+				max-width: none;
+				max-height: 48vh;
+				overflow-y: auto;
+				padding: 11px 12px;
+				border-radius: 14px;
+			}
+
+			.panel-header {
+				align-items: center;
+				margin-bottom: 8px;
+			}
+
+			h1 {
+				font-size: 16px;
+			}
+
+			.subtitle {
+				display: none;
+			}
+
+			.control-section {
+				padding-top: 7px;
+				margin-top: 7px;
+			}
+
+			.time-section {
+				padding-top: 0;
+				margin-top: 0;
+				border-top: 0;
+			}
+
+			.btn {
+				height: 36px;
+				padding: 0 9px;
+				font-size: 11.5px;
+			}
+
+			input[type="number"] {
+				height: 36px;
+				font-size: 16px;
+				padding: 0 7px;
+			}
+
+			.post-button {
+				height: 36px;
+				font-size: 11.5px;
+			}
+
+			.coord-row {
+				margin-top: 6px;
+			}
+
+			.footer-row {
+				margin-top: 7px;
+			}
+
+			.hint-wide {
+				display: none;
+			}
+		}
+	</style>
+</head>
+<body>
+	<main id="viewport" aria-label="Interactive 3D terrain survey view"></main>
+
+	<aside id="survey-panel" class="survey-panel" data-paused="false" aria-label="Terrain survey controls">
+		<div class="panel-header">
+			<div>
+				<h1>Terrain Survey</h1>
+				<p class="subtitle">Five-octave surface &middot; terrain-local posts</p>
+			</div>
+			<span id="play-state" class="state-badge">Running</span>
+		</div>
+
+		<section class="control-section time-section" aria-label="Time controls">
+			<div class="time-row">
+				<label for="time-input">Time</label>
+				<input id="time-input" name="time" type="number" step="any" value="0" inputmode="decimal">
+				<button id="apply-time" class="btn btn-primary" type="button">Apply Time</button>
+				<button id="pause-button" class="btn btn-secondary" type="button" data-testid="pause-toggle" aria-pressed="false">Pause</button>
+			</div>
+		</section>
+
+		<section class="control-section" aria-label="Survey posts">
+			<div class="section-row">
+				<span class="section-title">Survey Posts</span>
+				<span class="hint">Min spacing 2 &middot; bounds &plusmn;10</span>
+			</div>
+			<ul id="post-list" class="post-list" aria-label="Post list">
+				<li class="selected" aria-selected="true"><button id="survey-1" type="button" class="post-button selected" data-post-id="survey-1" aria-pressed="true" aria-selected="true">survey-1</button></li>
+				<li aria-selected="false"><button id="survey-2" type="button" class="post-button" data-post-id="survey-2" aria-pressed="false" aria-selected="false">survey-2</button></li>
+				<li aria-selected="false"><button id="survey-3" type="button" class="post-button" data-post-id="survey-3" aria-pressed="false" aria-selected="false">survey-3</button></li>
+			</ul>
+			<div class="coord-row">
+				<label for="x-input">X</label>
+				<input id="x-input" name="x" type="number" step="any" min="-10" max="10" value="-5" inputmode="decimal">
+				<label for="y-input">Y</label>
+				<input id="y-input" name="y" type="number" step="any" min="-10" max="10" value="-2.5" inputmode="decimal">
+				<button id="move-selected" class="btn btn-primary" type="button">Move Selected</button>
+			</div>
+		</section>
+
+		<div class="footer-row">
+			<button id="reset-survey" class="btn btn-secondary" type="button">Reset Survey</button>
+			<span id="selected-status" class="selected-status">Selected: survey-1</span>
+		</div>
+		<p id="error-message" class="error-message" role="alert" aria-live="assertive"></p>
+	</aside>
+
+	<script type="module">
+		import * as THREE from 'three';
+		import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+		const NOISE_SEED = 42;
+		const TERRAIN_WIDTH = 20;
+		const TERRAIN_HEIGHT = 20;
+		const TERRAIN_HALF_X = TERRAIN_WIDTH / 2;
+		const TERRAIN_HALF_Y = TERRAIN_HEIGHT / 2;
+		const NOISE_OCTAVES = 5;
+		const NOISE_TIME_SCALE = 0.2;
+		const POST_Z_OFFSET = 0.5;
+		const MIN_SEPARATION = 2;
+		const INITIAL_POSTS = Object.freeze([
+			Object.freeze({ id: 'survey-1', x: -5, y: -2.5 }),
+			Object.freeze({ id: 'survey-2', x: 5, y: -1.5 }),
+			Object.freeze({ id: 'survey-3', x: 0, y: -5 })
+		]);
+
+		const noise = window.noise;
+		noise.seed(NOISE_SEED);
+
+		const scene = new THREE.Scene();
+		const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 10000);
+		camera.position.z = 30;
+
+		const renderer = new THREE.WebGLRenderer({ antialias: true });
+		renderer.setClearColor(0xffffff);
+		renderer.setSize(window.innerWidth, window.innerHeight);
+		renderer.setPixelRatio(window.devicePixelRatio);
+		document.getElementById('viewport').appendChild(renderer.domElement);
+
+		const nativeSetPointerCapture = renderer.domElement.setPointerCapture.bind(renderer.domElement);
+		const nativeReleasePointerCapture = renderer.domElement.releasePointerCapture.bind(renderer.domElement);
+		renderer.domElement.setPointerCapture = (pointerId) => {
+			try {
+				nativeSetPointerCapture(pointerId);
+			} catch {
+			}
+		};
+		renderer.domElement.releasePointerCapture = (pointerId) => {
+			try {
+				nativeReleasePointerCapture(pointerId);
+			} catch {
+			}
+		};
+
+		const controls = new OrbitControls(camera, renderer.domElement);
+
+		const geometry = new THREE.PlaneGeometry(TERRAIN_WIDTH, TERRAIN_HEIGHT, 100, 100);
+		const material = new THREE.MeshStandardMaterial({
+			color: 0x77aa33,
+			side: THREE.DoubleSide,
+			wireframe: false
+		});
+		const terrainMesh = new THREE.Mesh(geometry, material);
+		terrainMesh.name = 'terrainMesh';
+		terrainMesh.rotation.x += Math.PI / 2;
+		terrainMesh.rotation.x += 0.3;
+		scene.add(terrainMesh);
+
+		const pointLight = new THREE.PointLight(0xdddddd, 0.5);
+		scene.add(pointLight);
+		pointLight.position.y = 70;
+		pointLight.position.x = 70;
+
+		const hemisphereLight = new THREE.HemisphereLight(0x8899cc, 0x334455);
+		scene.add(hemisphereLight);
+
+		const markerGroup = new THREE.Group();
+		markerGroup.name = 'markerGroup';
+		terrainMesh.add(markerGroup);
+
+		const shaftGeometry = new THREE.CylinderGeometry(0.25, 0.32, 1.8, 20);
+		shaftGeometry.rotateX(Math.PI / 2);
+		const selectedShaftGeometry = new THREE.CylinderGeometry(0.35, 0.35, 2.1, 6);
+		selectedShaftGeometry.rotateX(Math.PI / 2);
+		const baseGeometry = new THREE.CylinderGeometry(0.56, 0.56, 0.12, 24);
+		baseGeometry.rotateX(Math.PI / 2);
+		const capGeometry = new THREE.OctahedronGeometry(0.4, 0);
+		const ringGeometry = new THREE.TorusGeometry(0.86, 0.075, 12, 40);
+		const crownGeometry = new THREE.OctahedronGeometry(0.32, 0);
+
+		const capMaterial = new THREE.MeshStandardMaterial({
+			color: 0x16283f,
+			emissive: 0x08111f,
+			roughness: 0.4
+		});
+		const selectionMaterial = new THREE.MeshStandardMaterial({
+			color: 0x38d9e8,
+			emissive: 0x0b6f7c,
+			emissiveIntensity: 0.65,
+			roughness: 0.3
+		});
+
+		function createPost(initial) {
+			const postMaterial = new THREE.MeshStandardMaterial({
+				color: 0xef476f,
+				emissive: 0x2b0b12,
+				roughness: 0.42,
+				metalness: 0.05
+			});
+			const post = new THREE.Mesh(shaftGeometry, postMaterial);
+			post.name = initial.id;
+			post.position.set(initial.x, initial.y, 0);
+			post.userData = {
+				postId: initial.id,
+				id: initial.id,
+				x: initial.x,
+				y: initial.y,
+				initialX: initial.x,
+				initialY: initial.y,
+				selected: false,
+				markerOffset: POST_Z_OFFSET
+			};
+
+			const base = new THREE.Mesh(baseGeometry, capMaterial);
+			base.position.z = -0.86;
+			base.name = `${initial.id}-base`;
+			post.add(base);
+
+			const cap = new THREE.Mesh(capGeometry, capMaterial);
+			cap.position.z = 1.08;
+			cap.name = `${initial.id}-cap`;
+			post.add(cap);
+
+			const ring = new THREE.Mesh(ringGeometry, selectionMaterial);
+			ring.position.z = 0;
+			ring.name = `${initial.id}-selection-ring`;
+			ring.visible = false;
+			post.add(ring);
+
+			const crown = new THREE.Mesh(crownGeometry, selectionMaterial);
+			crown.position.z = 1.62;
+			crown.name = `${initial.id}-selection-crown`;
+			crown.visible = false;
+			post.add(crown);
+
+			markerGroup.add(post);
+			return post;
+		}
+
+		const posts = INITIAL_POSTS.map(createPost);
+
+		let controlledTime = 0;
+		let paused = false;
+		let selectedPostId = INITIAL_POSTS[0].id;
+		let lastFrameTime = performance.now();
+
+		const panel = document.getElementById('survey-panel');
+		const playState = document.getElementById('play-state');
+		const pauseButton = document.getElementById('pause-button');
+		const timeInput = document.getElementById('time-input');
+		const applyTimeButton = document.getElementById('apply-time');
+		const postList = document.getElementById('post-list');
+		const xInput = document.getElementById('x-input');
+		const yInput = document.getElementById('y-input');
+		const moveButton = document.getElementById('move-selected');
+		const resetButton = document.getElementById('reset-survey');
+		const selectedStatus = document.getElementById('selected-status');
+		const errorMessage = document.getElementById('error-message');
+
+		function terrain(x, y, atTime = controlledTime) {
+			const noiseOctaves = NOISE_OCTAVES;
+			let a = 0.0;
+			let scale = 2.0;
+			let freq = 0.05;
+			for (let n = 0; n < noiseOctaves; n++) {
+				a += Math.abs(scale * noise.simplex3(
+					x * freq + 2.4,
+					y * freq - 1.3,
+					atTime * NOISE_TIME_SCALE
+				));
+				scale *= 0.5;
+				freq *= 2.0;
+			}
+			return 3.5 * Math.pow(Math.sin(a * 4) + 1.5, 0.2);
+		}
+
+		function sampleHeight(x, y, atTime = controlledTime) {
+			return terrain(Number(x), Number(y), atTime);
+		}
+
+		function graphZ(v) {
+			return sampleHeight(v.x, v.y);
+		}
+
+		const terrainSamplePoint = { x: 0, y: 0 };
+
+		function updateMarkerHeights() {
+			for (const post of posts) {
+				const height = sampleHeight(post.position.x, post.position.y);
+				post.position.z = height + POST_Z_OFFSET;
+				post.userData.x = post.position.x;
+				post.userData.y = post.position.y;
+				post.userData.height = height;
+			}
+		}
+
+		function updateSurface() {
+			const positionAttribute = geometry.attributes.position;
+			for (let i = 0; i < positionAttribute.count; i++) {
+				terrainSamplePoint.x = positionAttribute.getX(i);
+				terrainSamplePoint.y = positionAttribute.getY(i);
+				positionAttribute.setZ(i, graphZ(terrainSamplePoint));
+			}
+			positionAttribute.needsUpdate = true;
+			geometry.computeVertexNormals();
+			geometry.attributes.normal.needsUpdate = true;
+			geometry.computeBoundingBox();
+			geometry.computeBoundingSphere();
+			updateMarkerHeights();
+		}
+
+		function formatCoordinate(value) {
+			return String(value);
+		}
+
+		function setError(message) {
+			errorMessage.textContent = message || '';
+		}
+
+		function syncTimeUI(liveFrame = false) {
+			pauseButton.textContent = paused ? 'Resume' : 'Pause';
+			pauseButton.setAttribute('aria-pressed', String(paused));
+			pauseButton.dataset.paused = String(paused);
+			playState.textContent = paused ? 'Paused' : 'Running';
+			panel.dataset.paused = String(paused);
+			if (document.activeElement !== timeInput) {
+				timeInput.value = liveFrame ? controlledTime.toFixed(2) : String(controlledTime);
+			}
+		}
+
+		function syncSelectionUI(syncInputs = true) {
+			for (const post of posts) {
+				const isSelected = post.name === selectedPostId;
+				post.geometry = isSelected ? selectedShaftGeometry : shaftGeometry;
+				post.scale.setScalar(isSelected ? 1.15 : 1);
+				post.userData.selected = isSelected;
+				post.children.find((child) => child.name.endsWith('-selection-ring')).visible = isSelected;
+				post.children.find((child) => child.name.endsWith('-selection-crown')).visible = isSelected;
+				post.material.color.setHex(isSelected ? 0xff9f1c : 0xef476f);
+				post.material.emissive.setHex(isSelected ? 0x4a2a00 : 0x2b0b12);
+			}
+
+			for (const item of postList.querySelectorAll('button[data-post-id]')) {
+				const isSelected = item.dataset.postId === selectedPostId;
+				item.classList.toggle('selected', isSelected);
+				item.setAttribute('aria-pressed', String(isSelected));
+				item.setAttribute('aria-selected', String(isSelected));
+				item.parentElement.classList.toggle('selected', isSelected);
+				item.parentElement.setAttribute('aria-selected', String(isSelected));
+			}
+
+			selectedStatus.textContent = `Selected: ${selectedPostId}`;
+			if (syncInputs) {
+				const selectedPost = posts.find((post) => post.name === selectedPostId);
+				xInput.value = formatCoordinate(selectedPost.position.x);
+				yInput.value = formatCoordinate(selectedPost.position.y);
+			}
+		}
+
+		function selectPost(id) {
+			if (!posts.some((post) => post.name === id)) {
+				return false;
+			}
+			selectedPostId = id;
+			syncSelectionUI(true);
+			setError('');
+			return true;
+		}
+
+		function readNumericValue(rawValue, input) {
+			if (input && input.validity && input.validity.badInput) {
+				return null;
+			}
+			const text = String(rawValue ?? '').trim();
+			if (text === '') {
+				return null;
+			}
+			const value = Number(text);
+			return Number.isFinite(value) ? value : null;
+		}
+
+		function moveSelected(xValue, yValue) {
+			const nextX = readNumericValue(xValue === undefined ? xInput.value : xValue, xValue === undefined ? xInput : null);
+			const nextY = readNumericValue(yValue === undefined ? yInput.value : yValue, yValue === undefined ? yInput : null);
+
+			if (nextX === null || nextY === null) {
+				setError('Enter numeric local X and Y values before moving.');
+				return false;
+			}
+			if (nextX < -TERRAIN_HALF_X || nextX > TERRAIN_HALF_X || nextY < -TERRAIN_HALF_Y || nextY > TERRAIN_HALF_Y) {
+				setError(`Out of bounds: local X and Y must stay between ${-TERRAIN_HALF_X} and ${TERRAIN_HALF_X}.`);
+				return false;
+			}
+
+			const selectedPost = posts.find((post) => post.name === selectedPostId);
+			const tooClosePost = posts.find((other) => {
+				if (other === selectedPost) {
+					return false;
+				}
+				return Math.hypot(nextX - other.position.x, nextY - other.position.y) < MIN_SEPARATION;
+			});
+			if (tooClosePost) {
+				setError(`Too close to ${tooClosePost.name}: posts need a minimum separation of ${MIN_SEPARATION} units.`);
+				return false;
+			}
+
+			selectedPost.position.x = nextX;
+			selectedPost.position.y = nextY;
+			selectedPost.position.z = sampleHeight(nextX, nextY) + POST_Z_OFFSET;
+			selectedPost.userData.x = nextX;
+			selectedPost.userData.y = nextY;
+			selectedPost.userData.height = sampleHeight(nextX, nextY);
+			xInput.value = formatCoordinate(nextX);
+			yInput.value = formatCoordinate(nextY);
+			setError('');
+			renderer.render(scene, camera);
+			return true;
+		}
+
+		function applyTime(timeValue) {
+			const nextTime = readNumericValue(timeValue === undefined ? timeInput.value : timeValue, timeValue === undefined ? timeInput : null);
+			if (nextTime === null) {
+				setError('Enter a finite numeric time value before applying.');
+				return false;
+			}
+			controlledTime = nextTime;
+			updateSurface();
+			if (document.activeElement === timeInput) {
+				timeInput.blur();
+			}
+			timeInput.value = String(controlledTime);
+			setError('');
+			renderer.render(scene, camera);
+			return true;
+		}
+
+		function togglePause() {
+			paused = !paused;
+			syncTimeUI(false);
+		}
+
+		function resetSurvey() {
+			for (const initial of INITIAL_POSTS) {
+				const post = posts.find((candidate) => candidate.name === initial.id);
+				post.position.x = initial.x;
+				post.position.y = initial.y;
+			}
+			controlledTime = 0;
+			paused = false;
+			selectedPostId = INITIAL_POSTS[0].id;
+			lastFrameTime = performance.now();
+			updateSurface();
+			syncSelectionUI(true);
+			syncTimeUI();
+			timeInput.value = '0';
+			setError('');
+			renderer.render(scene, camera);
+		}
+
+		pauseButton.addEventListener('click', () => togglePause());
+		applyTimeButton.addEventListener('click', () => applyTime());
+		moveButton.addEventListener('click', () => moveSelected());
+		resetButton.addEventListener('click', () => resetSurvey());
+
+		postList.addEventListener('click', (event) => {
+			const button = event.target.closest('button[data-post-id]');
+			if (button) {
+				selectPost(button.dataset.postId);
+				return;
+			}
+			const row = event.target.closest('li');
+			const rowButton = row && row.querySelector('button[data-post-id]');
+			if (rowButton) {
+				selectPost(rowButton.dataset.postId);
+			}
+		});
+
+		timeInput.addEventListener('keydown', (event) => {
+			if (event.key === 'Enter') {
+				event.preventDefault();
+				applyTime();
+			}
+		});
+		for (const input of [xInput, yInput]) {
+			input.addEventListener('keydown', (event) => {
+				if (event.key === 'Enter') {
+					event.preventDefault();
+					moveSelected();
+				}
+			});
+		}
+
+		const raycaster = new THREE.Raycaster();
+		const pointer = new THREE.Vector2();
+		let pointerDownPosition = null;
+
+		renderer.domElement.addEventListener('pointerdown', (event) => {
+			pointerDownPosition = { x: event.clientX, y: event.clientY };
+		});
+
+		function isObjectVisible(object) {
+			let current = object;
+			while (current) {
+				if (!current.visible) {
+					return false;
+				}
+				current = current.parent;
+			}
+			return true;
+		}
+
+		function pickPostAt(clientX, clientY) {
+			const rect = renderer.domElement.getBoundingClientRect();
+			pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+			pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+			scene.updateMatrixWorld(true);
+			camera.updateMatrixWorld();
+			raycaster.setFromCamera(pointer, camera);
+
+			const intersections = raycaster.intersectObjects(markerGroup.children, true);
+			for (const hit of intersections) {
+				if (!isObjectVisible(hit.object)) {
+					continue;
+				}
+				let node = hit.object;
+				while (node && node.parent !== markerGroup) {
+					node = node.parent;
+				}
+				if (node && node.userData && node.userData.postId) {
+					selectPost(node.userData.postId);
+					return true;
+				}
+			}
+			return false;
+		}
+
+		let lastPointerGesture = null;
+
+		renderer.domElement.addEventListener('pointerup', (event) => {
+			if (!pointerDownPosition) {
+				return;
+			}
+			const moved = Math.hypot(event.clientX - pointerDownPosition.x, event.clientY - pointerDownPosition.y);
+			pointerDownPosition = null;
+			lastPointerGesture = { time: performance.now(), x: event.clientX, y: event.clientY, moved };
+			if (moved <= 6) {
+				pickPostAt(event.clientX, event.clientY);
+			}
+		});
+
+		renderer.domElement.addEventListener('click', (event) => {
+			const belongsToPointerGesture = lastPointerGesture
+				&& performance.now() - lastPointerGesture.time < 80
+				&& Math.hypot(event.clientX - lastPointerGesture.x, event.clientY - lastPointerGesture.y) < 2;
+			pointerDownPosition = null;
+			lastPointerGesture = null;
+			if (belongsToPointerGesture) {
+				return;
+			}
+			pickPostAt(event.clientX, event.clientY);
+		});
+
+		window.addEventListener('resize', () => {
+			camera.aspect = window.innerWidth / window.innerHeight;
+			camera.updateProjectionMatrix();
+			renderer.setSize(window.innerWidth, window.innerHeight);
+			renderer.setPixelRatio(window.devicePixelRatio);
+		});
+
+		function getState() {
+			const postStates = posts.map((post) => {
+				const x = post.position.x;
+				const y = post.position.y;
+				const z = post.position.z;
+				const height = sampleHeight(x, y);
+				return {
+					id: post.name,
+					name: post.name,
+					x,
+					y,
+					z,
+					height,
+					groundHeight: height,
+					selected: post.name === selectedPostId,
+					position: { x, y, z }
+				};
+			});
+			return {
+				time: controlledTime,
+				controlledTime,
+				paused,
+				isPaused: paused,
+				running: !paused,
+				selectedId: selectedPostId,
+				selectedPostId,
+				selected: selectedPostId,
+				selectedPost: selectedPostId,
+				posts: postStates,
+				postsById: Object.fromEntries(postStates.map((post) => [post.id, { ...post, position: { ...post.position } }])),
+				minSeparation: MIN_SEPARATION,
+				markerOffset: POST_Z_OFFSET,
+				postOffset: POST_Z_OFFSET,
+				seed: NOISE_SEED,
+				bounds: {
+					minX: -TERRAIN_HALF_X,
+					maxX: TERRAIN_HALF_X,
+					minY: -TERRAIN_HALF_Y,
+					maxY: TERRAIN_HALF_Y
+				}
+			};
+		}
+
+		const terrainSurvey = {
+			scene,
+			terrainMesh,
+			markerGroup,
+			camera,
+			controls,
+			renderer,
+			getState,
+			sampleHeight,
+			selectPost,
+			moveSelected,
+			applyTime,
+			resetSurvey
+		};
+		Object.defineProperties(terrainSurvey, {
+			controlledTime: { enumerable: true, get: () => controlledTime },
+			paused: { enumerable: true, get: () => paused },
+			selectedId: { enumerable: true, get: () => selectedPostId }
+		});
+		window.terrainSurvey = terrainSurvey;
+		window.THREE = THREE;
+		window.camera = camera;
+
+		updateSurface();
+		syncSelectionUI(true);
+		syncTimeUI();
+		controls.update();
+		renderer.render(scene, camera);
+
+		function render(now) {
+			requestAnimationFrame(render);
+			const deltaSeconds = Math.max(0, (now - lastFrameTime) / 1000);
+			lastFrameTime = now;
+			if (!paused) {
+				controlledTime += deltaSeconds;
+				updateSurface();
+				syncTimeUI(true);
+			}
+			controls.update();
+			renderer.render(scene, camera);
+		}
+
+		requestAnimationFrame(render);
+	</script>
+</body>
+</html>

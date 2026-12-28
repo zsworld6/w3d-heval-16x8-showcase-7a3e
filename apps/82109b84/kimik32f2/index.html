@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Truth</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../../../vendor/three/build/three.module.js",
+        "three/addons/": "../../../vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <header class="scene-header">
+    <h1>The Truth</h1>
+    <p>Deterministic Solar System</p>
+  </header>
+
+  <section class="control-dock" aria-label="Orbit controls">
+    <div class="dock-row transport-row">
+      <div class="transport-buttons">
+        <button type="button" id="play-pause" class="btn btn-primary" data-action="play-pause">Play</button>
+        <button type="button" id="step-back" class="btn" data-action="step-back" data-step="0.5">Step Back</button>
+        <button type="button" id="step-forward" class="btn" data-action="step-forward" data-step="0.5">Step Forward</button>
+        <button type="button" id="reset" class="btn" data-action="reset">Reset</button>
+      </div>
+      <div class="speed-control">
+        <span class="group-label">Speed</span>
+        <div class="speed-buttons">
+          <button type="button" class="btn speed-btn" data-speed="0.25" aria-label="0.25x" aria-pressed="false">0.25x</button>
+          <button type="button" class="btn speed-btn" data-speed="0.5" aria-label="0.5x" aria-pressed="false">0.5x</button>
+          <button type="button" class="btn speed-btn" data-speed="1" aria-label="1x" aria-pressed="true">1x</button>
+          <button type="button" class="btn speed-btn" data-speed="2" aria-label="2x" aria-pressed="false">2x</button>
+          <button type="button" class="btn speed-btn" data-speed="5" aria-label="5x" aria-pressed="false">5x</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="dock-row slider-row">
+      <label for="timeline-slider" class="group-label">Position</label>
+      <input type="range" id="timeline-slider" class="timeline-slider" min="0" max="60" step="any" value="0" data-min="0" data-max="60">
+      <span id="time-readout" class="time-readout">0 / 60 s</span>
+    </div>
+
+    <div class="dock-row time-row">
+      <div class="time-entry">
+        <label for="time-input" class="group-label">Time</label>
+        <input type="text" id="time-input" class="time-input" name="time" value="0" min="0" max="60" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="time-error">
+        <span class="unit-hint">s</span>
+      </div>
+      <span class="range-hint">Range 0–60 s · Step 0.5 s</span>
+    </div>
+    <p id="time-error" class="error-message" role="alert" aria-live="polite" hidden></p>
+  </section>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

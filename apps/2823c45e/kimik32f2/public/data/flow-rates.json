@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "tubes": [
+    { "id": "group1-tube-1", "rate": 1.32, "offset": 0 },
+    { "id": "group1-tube-2", "rate": 1.2, "offset": 0.125 },
+    { "id": "group1-tube-3", "rate": 1.14, "offset": 0.25 },
+    { "id": "group1-tube-4", "rate": 1.32, "offset": 0.375 },
+    { "id": "group1-tube-5", "rate": 1.2, "offset": 0.5 },
+    { "id": "group2-tube-1", "rate": 1.32, "offset": 0.625 },
+    { "id": "group2-tube-2", "rate": 1.2, "offset": 0.75 }
+  ]
+}

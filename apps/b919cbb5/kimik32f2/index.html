@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      name="description"
+      content="Edit, keyframe, and rehearse satellite solar-wing deployment transforms in Three.js."
+    />
+    <title>Array Deployment Choreographer</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#wing-selector">Skip to wing controls</a>
+
+    <div class="app-shell" id="app">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40" focusable="false">
+              <rect x="16.5" y="13" width="7" height="14" rx="1.5" class="mark-bus" />
+              <rect x="2" y="14.5" width="12" height="11" rx="1" class="mark-wing-left" />
+              <rect x="26" y="14.5" width="12" height="11" rx="1" class="mark-wing-right" />
+              <path d="M14 20h2.5M23.5 20H26M20 8v5M20 27v5" class="mark-line" />
+              <circle cx="20" cy="20" r="18" class="mark-orbit" />
+            </svg>
+          </div>
+          <div class="brand-copy">
+            <div class="eyebrow">ORBITAL MECHANICS <span aria-hidden="true">//</span> DEPLOYMENT LAB</div>
+            <h1>Array Deployment Choreographer</h1>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="shortcut-strip" aria-label="Keyboard shortcuts">
+            <span><kbd>Space</kbd> Play/Pause</span>
+            <span><kbd>&larr;</kbd><kbd>&rarr;</kbd> Scrub</span>
+            <span><kbd>1</kbd><kbd>2</kbd> Select wing</span>
+          </div>
+          <div class="runtime-pill" id="runtime-pill" data-state="paused">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="runtime-label">Ready &middot; Paused</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <div class="stage-column">
+          <section class="viewport" id="viewport" aria-label="Interactive 3D satellite viewport">
+            <div class="canvas-mount" id="canvas-mount"></div>
+
+            <div class="hud hud-top-left">
+              <div class="hud-kicker">
+                <span class="live-dot" aria-hidden="true"></span>
+                ASSEMBLY VIEW
+                <span class="hud-separator" aria-hidden="true">/</span>
+                <span id="pose-mode-label">STOWED</span>
+              </div>
+              <div class="wing-legend" aria-label="Quick wing selection">
+                <button
+                  type="button"
+                  class="wing-chip is-active"
+                  data-select-wing="wing-left"
+                  aria-pressed="true"
+                  aria-label="Select wing-left (port array)"
+                >
+                  <span class="swatch swatch-left" aria-hidden="true"></span>
+                  <span class="chip-id">wing-left</span>
+                  <span class="chip-role">PORT</span>
+                </button>
+                <button
+                  type="button"
+                  class="wing-chip"
+                  data-select-wing="wing-right"
+                  aria-pressed="false"
+                  aria-label="Select wing-right (starboard array)"
+                >
+                  <span class="swatch swatch-right" aria-hidden="true"></span>
+                  <span class="chip-id">wing-right</span>
+                  <span class="chip-role">STARBOARD</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="hud hud-top-right camera-switcher" role="group" aria-label="Camera views">
+              <button type="button" class="view-btn is-active" data-camera-view="iso" aria-pressed="true">3/4 View</button>
+              <button type="button" class="view-btn" data-camera-view="front" aria-pressed="false">Front</button>
+              <button type="button" class="view-btn" data-camera-view="top" aria-pressed="false">Top</button>
+            </div>
+
+            <div class="hud hud-bottom-left viewport-help">
+              <span>Drag to orbit &middot; Scroll to zoom &middot; Click a wing to select</span>
+              <span class="coordinate-note">LOCAL ROTATION IN DEGREES</span>
+            </div>
+          </section>
+
+          <section class="timeline-dock" aria-label="Deployment timeline">
+            <div class="timeline-top-row">
+              <div class="transport-controls">
+                <button type="button" id="restart-button" class="btn btn-transport btn-ghost" title="Restart (R)">
+                  <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                    <path d="M5.2 6.2A6 6 0 1 1 4 11" />
+                    <path d="M4.8 2.8v3.8h3.8" />
+                  </svg>
+                  <span>Restart</span>
+                </button>
+                <button type="button" id="play-pause-button" class="btn btn-transport btn-play" title="Play or pause (Space)">
+                  <span class="play-icon" id="play-icon" aria-hidden="true">
+                    <svg viewBox="0 0 20 20" focusable="false"><path d="M6.5 4.5 15 10l-8.5 5.5z" class="icon-fill" /></svg>
+                  </span>
+                  <span id="play-label">Play</span>
+                </button>
+              </div>
+
+              <div class="time-cluster" id="time-display">
+                <div class="time-primary">
+                  <output id="current-time" for="timeline" aria-label="Current timeline time">0.00 s</output>
+                </div>
+                <div class="time-meta">
+                  <span>OF</span>
+                  <span id="duration-display">10.00 s</span>
+                  <span class="time-sep">&middot;</span>
+                  <span id="playback-state-text">PAUSED</span>
+                </div>
+              </div>
+
+              <div class="timeline-summary">
+                <span class="summary-label">TIMELINE KEYS</span>
+                <strong id="keyframe-count">4</strong>
+                <span class="summary-unit" id="keyframe-count-unit">total</span>
+              </div>
+            </div>
+
+            <div class="scrubber-block">
+              <div class="scrubber-header">
+                <label for="timeline">Deployment timeline</label>
+                <span class="scrubber-hint" id="cursor-keyframe-state">Start keyframe &middot; drag to interpolate</span>
+              </div>
+              <div class="range-wrap">
+                <input
+                  type="range"
+                  id="timeline"
+                  name="timeline"
+                  min="0"
+                  max="10"
+                  step="0.01"
+                  value="0"
+                  title="Timeline scrubber"
+                />
+              </div>
+              <div class="keyframe-track" id="keyframe-track" aria-label="Timeline keyframes"></div>
+              <div class="timeline-ticks" id="timeline-ticks" aria-hidden="true">
+                <span>0.0s</span>
+                <span>2.5s</span>
+                <span>5.0s</span>
+                <span>7.5s</span>
+                <span>10.0s</span>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <aside class="control-panel" id="controls-panel" aria-label="Workbench controls">
+          <section class="panel-card transform-card" id="transform-panel" aria-labelledby="transform-heading">
+            <div class="card-heading">
+              <div class="heading-title">
+                <span class="section-index">01</span>
+                <h2 id="transform-heading">Wing Transform</h2>
+              </div>
+              <span class="live-badge">KEYFRAMABLE</span>
+            </div>
+
+            <div class="selector-field">
+              <div class="field-label-row">
+                <label for="wing-selector">Wing selector</label>
+                <span class="wing-side-caption" id="selected-side-label">PORT &middot; BLUE ARRAY</span>
+              </div>
+              <div class="select-control" data-wing="wing-left" id="select-control">
+                <span class="select-swatch" aria-hidden="true"></span>
+                <select id="wing-selector" name="wing">
+                  <option value="wing-left">wing-left</option>
+                  <option value="wing-right">wing-right</option>
+                </select>
+                <svg viewBox="0 0 20 20" class="select-chevron" aria-hidden="true" focusable="false">
+                  <path d="m6 8 4 4 4-4" />
+                </svg>
+              </div>
+            </div>
+
+            <div class="axis-group" role="group" aria-labelledby="position-group-label">
+              <div class="group-header" id="position-group-label">
+                <span>Position</span>
+                <small>m &middot; range &minus;10 to 10</small>
+              </div>
+              <div class="axis-grid three-col">
+                <div class="axis-input-shell axis-x">
+                  <label for="pos-x"><span class="axis-letter" aria-hidden="true">X</span><span class="sr-only">Position X</span></label>
+                  <input
+                    id="pos-x"
+                    aria-label="Position X"
+                    name="position-x"
+                    data-testid="position-x"
+                    data-field="position.x"
+                    type="text"
+                    inputmode="decimal"
+                    autocomplete="off"
+                    spellcheck="false"
+                    min="-10"
+                    max="10"
+                    step="0.1"
+                    title="Position X (m, -10 to 10)"
+                    value="-1.05"
+                  />
+                </div>
+                <div class="axis-input-shell axis-y">
+                  <label for="pos-y"><span class="axis-letter" aria-hidden="true">Y</span><span class="sr-only">Position Y</span></label>
+                  <input
+                    id="pos-y"
+                    aria-label="Position Y"
+                    name="position-y"
+                    data-testid="position-y"
+                    data-field="position.y"
+                    type="text"
+                    inputmode="decimal"
+                    autocomplete="off"
+                    spellcheck="false"
+                    min="-10"
+                    max="10"
+                    step="0.1"
+                    title="Position Y (m, -10 to 10)"
+                    value="2.25"
+                  />
+                </div>
+                <div class="axis-input-shell axis-z">
+                  <label for="pos-z"><span class="axis-letter" aria-hidden="true">Z</span><span class="sr-only">Position Z</span></label>
+                  <input
+                    id="pos-z"
+                    aria-label="Position Z"
+                    name="position-z"
+                    data-testid="position-z"
+                    data-field="position.z"
+                    type="text"
+                    inputmode="decimal"
+                    autocomplete="off"
+                    spellcheck="false"
+                    min="-10"
+                    max="10"
+                    step="0.1"
+                    title="Position Z (m, -10 to 10)"
+                    value="0"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div class="axis-group" role="group" aria-labelledby="rotation-group-label">
+              <div class="group-header" id="rotation-group-label">
+                <span>Rotation</span>
+                <small>deg &middot; range &minus;360 to 360</small>
+              </div>
+              <div class="axis-grid three-col">
+                <div class="axis-input-shell axis-x">
+                  <label for="rot-x"><span class="axis-letter" aria-hidden="true">X</span><span class="sr-only">Rotation X</span></label>
+                  <input
+                    id="rot-x"
+                    aria-label="Rotation X"
+                    name="rotation-x"
+                    data-testid="rotation-x"
+                    data-field="rotation.x"
+                    type="text"
+                    inputmode="decimal"
+                    autocomplete="off"
+                    spellcheck="false"
+                    min="-360"
+                    max="360"
+                    step="1"
+                    title="Rotation X (degrees, -360 to 360)"
+                    value="0"
+                  />
+                </div>
+                <div class="axis-input-shell axis-y">
+                  <label for="rot-y"><span class="axis-letter" aria-hidden="true">Y</span><span class="sr-only">Rotation Y</span></label>
+                  <input
+                    id="rot-y"
+                    aria-label="Rotation Y"
+                    name="rotation-y"
+                    data-testid="rotation-y"
+                    data-field="rotation.y"
+                    type="text"
+                    inputmode="decimal"
+                    autocomplete="off"
+                    spellcheck="false"
+                    min="-360"
+                    max="360"
+                    step="1"
+                    title="Rotation Y (degrees, -360 to 360)"
+                    value="0"
+                  />
+                </div>
+                <div class="axis-input-shell axis-z">
+                  <label for="rot-z"><span class="axis-letter" aria-hidden="true">Z</span><span class="sr-only">Rotation Z</span></label>
+                  <input
+                    id="rot-z"
+                    aria-label="Rotation Z"
+                    name="rotation-z"
+                    data-testid="rotation-z"
+                    data-field="rotation.z"
+                    type="text"
+                    inputmode="decimal"
+                    autocomplete="off"
+                    spellcheck="false"
+                    min="-360"
+                    max="360"
+                    step="1"
+                    title="Rotation Z (degrees, -360 to 360)"
+                    value="-78"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div class="scale-group" role="group" aria-labelledby="scale-group-label">
+              <div class="group-header" id="scale-group-label">
+                <label for="scale">Uniform Scale</label>
+                <small>range 0.1 to 5</small>
+              </div>
+              <div class="scale-input-shell">
+                <input
+                  id="scale"
+                  name="scale"
+                  data-testid="uniform-scale"
+                  data-field="scale"
+                  type="text"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  spellcheck="false"
+                  min="0.1"
+                  max="5"
+                  step="0.05"
+                  title="Uniform scale (0.1 to 5)"
+                  value="1"
+                />
+                <span class="scale-unit" aria-hidden="true">&times;</span>
+              </div>
+            </div>
+
+            <button type="button" id="apply-transform-button" class="btn btn-apply">
+              <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                <path d="M4 10.5 8 14l8-8" />
+              </svg>
+              <span>Apply Transform</span>
+            </button>
+            <p class="apply-caption">
+              Updates the selected wing immediately and creates or replaces a keyframe at the current time.
+            </p>
+          </section>
+
+          <section class="panel-card data-card" aria-labelledby="data-heading">
+            <div class="card-heading">
+              <div class="heading-title">
+                <span class="section-index">02</span>
+                <h2 id="data-heading">Timeline Data</h2>
+              </div>
+              <span class="format-badge">JSON &middot; v1</span>
+            </div>
+
+            <div class="io-buttons">
+              <button type="button" id="export-json-button" class="btn btn-secondary">
+                <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                  <path d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 14.5v2h12v-2" />
+                </svg>
+                <span>Export JSON</span>
+              </button>
+              <button type="button" id="import-json-button" class="btn btn-secondary">
+                <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                  <path d="M10 12V3m0 9L6.5 8.5M10 12l3.5-3.5M4 14.5v2h12v-2" />
+                </svg>
+                <span>Import JSON</span>
+              </button>
+            </div>
+
+            <div class="json-field">
+              <label for="timeline-json" class="sr-only">Timeline JSON</label>
+              <textarea
+                id="timeline-json"
+                name="timeline-json"
+                rows="4"
+                spellcheck="false"
+                autocomplete="off"
+                placeholder="Exported keyframes appear here. Paste JSON or choose a .json file to import."
+              ></textarea>
+            </div>
+
+            <div class="file-actions">
+              <label class="file-picker" for="import-file-input" title="Load a timeline JSON file">
+                <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                  <path d="M3.5 5.5h4l1.5 2h7.5v8h-13z" />
+                </svg>
+                <span id="file-picker-label">Choose .json file</span>
+                <input type="file" id="import-file-input" accept=".json,application/json" />
+              </label>
+              <button type="button" id="download-json-button" class="text-button">Download</button>
+            </div>
+            <p class="io-status" id="io-status" role="status" aria-live="polite">Local session &middot; ready to export</p>
+          </section>
+
+          <section class="reset-section" aria-label="Reset workbench">
+            <button type="button" id="reset-scene-button" class="btn btn-reset">
+              <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                <path d="M5.2 6.2A6 6 0 1 1 4 11" />
+                <path d="M4.8 2.8v3.8h3.8" />
+              </svg>
+              <span>Reset Scene</span>
+            </button>
+            <p>Restores geometry, initial keys, wing-left selection, and t = 0 s without reloading.</p>
+          </section>
+        </aside>
+      </main>
+
+      <div class="error-banner" id="error-banner" role="alert" aria-live="assertive" hidden></div>
+    </div>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

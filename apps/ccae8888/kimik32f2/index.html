@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0a10" />
+    <meta
+      name="description"
+      content="Norb Studio is an independent 3D art and motion studio sculpting light, code and motion into living digital worlds."
+    />
+    <title>Norb Studio — 3D Art, Motion &amp; Digital Worlds</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b0a10'/%3E%3Cpath d='M17 46V18h7l16 19V18h7v28h-7L24 27v19z' fill='%23ff6038'/%3E%3C/svg%3E"
+    />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+    <link rel="preload" href="./assets/fonts/NorbSans.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./assets/fonts/NorbSansBold.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./assets/fonts/NorbSerifItalic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./assets/fonts/NorbMono.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body data-section="hero">
+    <a class="skip-link" href="#main-content">Skip to content</a>
+
+    <div id="loader" class="loader" role="status" aria-live="polite" aria-label="Norb Studio is loading">
+      <div class="loader-grid" aria-hidden="true"></div>
+      <div class="loader-glow" aria-hidden="true"></div>
+
+      <div class="loader-top">
+        <span class="loader-brand">NORB<span>®</span> STUDIO</span>
+        <span class="loader-coordinate">BUILDING MATTER / 001</span>
+      </div>
+
+      <div class="loader-stage" aria-hidden="true">
+        <canvas id="loader-canvas"></canvas>
+        <div class="css-loader-cube">
+          <div class="css-face face-n">N</div>
+          <div class="css-face face-o">O</div>
+          <div class="css-face face-r">R</div>
+          <div class="css-face face-b">B</div>
+          <div class="css-face face-s">S</div>
+          <div class="css-face face-t">T</div>
+        </div>
+        <svg class="loader-type-ring" viewBox="0 0 500 500">
+          <defs>
+            <path
+              id="loader-circle-path"
+              d="M 250,250 m -206,0 a 206,206 0 1,1 412,0 a 206,206 0 1,1 -412,0"
+            />
+          </defs>
+          <circle cx="250" cy="250" r="228" class="ring-hairline" />
+          <circle cx="250" cy="250" r="176" class="ring-hairline dashed" />
+          <text>
+            <textPath href="#loader-circle-path" startOffset="0%">
+              NORB STUDIO ✳ NORB STUDIO ✳ NORB STUDIO ✳ NORB STUDIO ✳
+            </textPath>
+          </text>
+        </svg>
+      </div>
+
+      <div class="loader-bottom">
+        <div class="loader-status">
+          <div>
+            <span class="loader-micro">COMPILING CURIOSITY</span>
+            <strong id="loader-label">Assembling alphabet</strong>
+          </div>
+          <div class="loader-percent-wrap"><span id="loader-percent">00</span><sup>%</sup></div>
+        </div>
+        <div class="loader-progress"><span id="loader-bar"></span></div>
+      </div>
+
+      <div class="loader-marquee" aria-hidden="true">
+        <div class="loader-marquee-track">
+          <span>NORB STUDIO ✳ NORB STUDIO ✳ NORB STUDIO ✳ NORB STUDIO ✳ NORB STUDIO ✳</span>
+          <span>NORB STUDIO ✳ NORB STUDIO ✳ NORB STUDIO ✳ NORB STUDIO ✳ NORB STUDIO ✳</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="ambient-backdrop" aria-hidden="true">
+      <div class="ambient-wash wash-hero"></div>
+      <div class="ambient-wash wash-story"></div>
+      <div class="ambient-wash wash-archive"></div>
+      <div class="ambient-wash wash-contact"></div>
+    </div>
+    <canvas id="webgl" aria-hidden="true"></canvas>
+    <div class="grain" aria-hidden="true"></div>
+    <div id="cursor-orb" class="cursor-orb" aria-hidden="true"><span></span></div>
+    <div id="shape-tooltip" class="shape-tooltip" aria-hidden="true">
+      <span class="tooltip-dot"></span><b id="tooltip-title">Torus Knot</b><small>Click to scatter</small>
+    </div>
+
+    <header class="site-header" id="site-header">
+      <a class="brand magnetic" href="#home" aria-label="Norb Studio — back to top">
+        <span class="brand-cube" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-word">NORB<span>STUDIO</span></span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Primary navigation">
+        <a href="#story" data-nav="story"><sup>01</sup>Story</a>
+        <a href="#archive" data-nav="archive"><sup>02</sup>Archive</a>
+        <a href="#contact" data-nav="contact"><sup>03</sup>Contact</a>
+      </nav>
+
+      <div class="header-actions">
+        <button
+          id="motion-toggle"
+          class="motion-toggle"
+          type="button"
+          aria-pressed="false"
+          aria-label="Pause ambient 3D motion"
+          title="Pause ambient 3D motion"
+        >
+          <span class="motion-dot"></span><span class="motion-label">Motion on</span>
+        </button>
+        <a href="#contact" class="header-cta magnetic"><span>Let’s talk</span><i>↗</i></a>
+        <button
+          id="menu-toggle"
+          class="menu-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+          aria-label="Open navigation menu"
+        >
+          <span></span><span></span>
+        </button>
+      </div>
+    </header>
+
+    <div id="mobile-menu" class="mobile-menu" aria-hidden="true">
+      <nav aria-label="Mobile navigation">
+        <a href="#home" data-nav="hero"><span>00</span>Home <i>↗</i></a>
+        <a href="#story" data-nav="story"><span>01</span>Our story <i>↗</i></a>
+        <a href="#archive" data-nav="archive"><span>02</span>Helix archive <i>↗</i></a>
+        <a href="#contact" data-nav="contact"><span>03</span>Start a project <i>↗</i></a>
+      </nav>
+      <div class="mobile-menu-foot">
+        <a href="mailto:hello@norb.studio">hello@norb.studio</a>
+        <span>Independent 3D art &amp; motion</span>
+      </div>
+    </div>
+
+    <main id="main-content">
+      <section id="home" class="hero" data-section-name="hero" aria-labelledby="hero-title">
+        <div class="hero-perspective-grid" aria-hidden="true"></div>
+        <div class="hero-crosshair crosshair-one" aria-hidden="true">+</div>
+        <div class="hero-crosshair crosshair-two" aria-hidden="true">+</div>
+
+        <div class="css-fallback-shapes" aria-hidden="true">
+          <div class="fallback-orb orb-a"></div>
+          <div class="fallback-orb orb-b"></div>
+          <div class="fallback-ring"></div>
+        </div>
+
+        <div class="hero-inner">
+          <div class="hero-eyebrow hero-reveal">
+            <span class="pulse-dot"></span>
+            <span>Independent 3D art &amp; motion studio</span>
+            <i>/</i>
+            <span class="eyebrow-muted">Everywhere, Earth</span>
+          </div>
+
+          <h1 id="hero-title" class="hero-title" aria-label="Norb Studio">
+            <span class="title-row title-solid hero-reveal"><span>NORB</span><sup>®</sup></span>
+            <span class="title-row title-serif hero-reveal"
+              ><em>studio</em><span class="title-chip">FORM<br />MOTION<br />CHAOS</span></span
+            >
+          </h1>
+
+          <div class="hero-copy-row hero-reveal">
+            <p class="hero-lede">
+              We sculpt <strong>light, code &amp; motion</strong> into tactile digital worlds that refuse to sit still.
+            </p>
+            <div class="hero-ctas">
+              <a href="#archive" class="btn btn-primary magnetic"><span>Enter the archive</span><i>↓</i></a>
+              <a href="#story" class="btn btn-ghost magnetic"><span>Our story</span><i>↗</i></a>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-hud hero-reveal">
+          <a href="#story" class="scroll-cue">
+            <span class="scroll-pill"><i></i></span>
+            <span>Scroll to bend reality</span>
+          </a>
+          <div class="shape-hint"><span>✣</span> Drag space to orbit · Click forms to scatter</div>
+          <div class="palette-switcher" role="group" aria-label="3D sculpture color palette">
+            <span class="palette-label">CHROMA / <b id="palette-name">01 SOLAR</b></span>
+            <div class="palette-buttons">
+              <button
+                class="swatch is-active"
+                type="button"
+                data-palette="0"
+                style="--sw: #ff6038"
+                aria-label="Solar color palette"
+                aria-pressed="true"
+              ></button>
+              <button
+                class="swatch"
+                type="button"
+                data-palette="1"
+                style="--sw: #9678ff"
+                aria-label="Ultraviolet color palette"
+                aria-pressed="false"
+              ></button>
+              <button
+                class="swatch"
+                type="button"
+                data-palette="2"
+                style="--sw: #d8ff52"
+                aria-label="Acid color palette"
+                aria-pressed="false"
+              ></button>
+            </div>
+          </div>
+        </div>
+        <div class="hero-side-note" aria-hidden="true">NORB® — DIGITAL MATTER SINCE 2020</div>
+      </section>
+
+      <section id="story" class="story" data-section-name="story" aria-label="The story and goal of Norb Studio">
+        <div class="story-sticky">
+          <div id="story-bg-word" class="story-bg-word" aria-hidden="true">ORIGIN</div>
+          <div class="story-topline">
+            <span class="section-kicker"><i>01</i> The story &amp; the goal</span>
+            <span class="story-counter"><b id="story-current">01</b> / 03</span>
+          </div>
+
+          <div class="story-chapters">
+            <article class="story-chapter is-active" data-chapter="0">
+              <span class="chapter-tag">CHAPTER 01 — THE SPARK</span>
+              <h2>It started with a <em>refusal</em> to sit still.</h2>
+              <p>
+                Norb began as a late-night experiment between artists and code-wranglers: what if digital matter felt as
+                strange, playful and alive as the physical world?
+              </p>
+            </article>
+            <article class="story-chapter" data-chapter="1">
+              <span class="chapter-tag">CHAPTER 02 — THE PRACTICE</span>
+              <h2>We turn <em>code</em> into something you can almost touch.</h2>
+              <p>
+                Part sculpture studio, part motion lab. We blend procedural systems, tactile materials and human
+                intuition to build identities, films and worlds with a pulse.
+              </p>
+            </article>
+            <article class="story-chapter" data-chapter="2">
+              <span class="chapter-tag">CHAPTER 03 — THE GOAL</span>
+              <h2>Our goal: make the virtual feel <em>visceral.</em></h2>
+              <p>
+                We want to spark that split-second of wonder — a double-take, a smile, a new way of seeing. Technology
+                is our clay. Curiosity is the whole point.
+              </p>
+            </article>
+          </div>
+
+          <div class="story-footer">
+            <div class="story-principles">
+              <span><i>01</i> Play first</span><span><i>02</i> Craft obsessed</span><span><i>03</i> Never static</span>
+            </div>
+            <div class="story-progress"><span id="story-progress-bar"></span></div>
+            <span class="story-rotate-label">LIVE SCULPTURE · SCROLL TO MORPH</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="archive" class="archive" data-section-name="archive" aria-labelledby="archive-heading">
+        <div class="archive-sticky">
+          <div class="archive-top-scrim" aria-hidden="true"></div>
+          <div class="archive-intro">
+            <span class="section-kicker"><i>02</i> Selected works · 2022—2026</span>
+            <h2 id="archive-heading">The Helix<br /><em>Archive.</em></h2>
+            <p>Ten studies in form, tension and synthetic light. Scroll to rotate the collection through space.</p>
+            <div class="archive-controls">
+              <button id="archive-prev" type="button" aria-label="Previous artwork">↑</button>
+              <span>ORBIT</span>
+              <button id="archive-next" type="button" aria-label="Next artwork">↓</button>
+            </div>
+          </div>
+
+          <div class="archive-meta" aria-live="polite">
+            <div class="archive-index"><strong id="art-index">01</strong><span>/ 10</span></div>
+            <div class="archive-meta-copy">
+              <span class="archive-medium" id="art-medium">GENERATIVE SCULPTURE · 2026</span>
+              <h3 id="art-title">Chromatic Fault</h3>
+              <p id="art-desc">Ribbons of mineral color folding around a gravitational center.</p>
+              <button id="inspect-art" class="text-link" type="button">Inspect piece <span>↗</span></button>
+            </div>
+          </div>
+
+          <div id="helix-rail" class="helix-rail" role="group" aria-label="Choose an artwork"></div>
+          <div class="archive-scroll-label">
+            <span class="spin-glyph">↻</span><span>SCROLL TO ORBIT</span><b id="archive-deg">000°</b>
+          </div>
+        </div>
+      </section>
+
+      <section id="contact" class="contact" data-section-name="contact" aria-labelledby="contact-heading">
+        <div class="contact-inner">
+          <div class="contact-copy">
+            <span class="section-kicker"><i>03</i> New business &amp; strange ideas</span>
+            <h2 id="contact-heading">Let’s make<br /><em>matter</em> talk.</h2>
+            <p>
+              An identity that needs motion, a world that needs building, or an idea you can’t quite name yet? Bring it
+              to the studio.
+            </p>
+            <div class="availability">
+              <span class="pulse-dot"></span>
+              <div><strong>Booking select projects</strong><small>Now scheduling Q1–Q2 2027</small></div>
+            </div>
+            <div class="email-row">
+              <a href="mailto:hello@norb.studio" class="email-link">hello@norb.studio</a>
+              <button id="copy-email" type="button" class="copy-btn" aria-label="Copy email address">Copy</button>
+            </div>
+            <div class="social-links">
+              <a href="https://www.instagram.com/" target="_blank" rel="noreferrer">Instagram ↗</a>
+              <a href="https://www.behance.net/" target="_blank" rel="noreferrer">Behance ↗</a>
+              <a href="https://www.are.na/" target="_blank" rel="noreferrer">Are.na ↗</a>
+            </div>
+          </div>
+
+          <div class="form-stage" id="form-stage">
+            <div class="form-float-badge badge-a" aria-hidden="true">3D BRIEF<br /><span>↘</span></div>
+            <form id="contact-form" class="contact-card" novalidate>
+              <div class="card-top">
+                <div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+                <span>PROJECT_BRIEF.EXE</span>
+                <span class="card-live">● LIVE</span>
+              </div>
+              <div class="card-intro">
+                <h3>Start a transmission</h3>
+                <p>Fields react to touch. Ideas don’t have to be tidy.</p>
+              </div>
+
+              <div class="field-row">
+                <div class="field-3d" style="--field-accent: #ff7048; --field-tint: rgba(255, 112, 72, 0.13)">
+                  <label for="f-name">Your name</label>
+                  <input
+                    id="f-name"
+                    name="name"
+                    type="text"
+                    placeholder="Ada Lovelace"
+                    required
+                    autocomplete="name"
+                  />
+                  <span class="field-icon" aria-hidden="true">↗</span>
+                </div>
+                <div class="field-3d" style="--field-accent: #a58aff; --field-tint: rgba(165, 138, 255, 0.14)">
+                  <label for="f-email">Email address</label>
+                  <input
+                    id="f-email"
+                    name="email"
+                    type="email"
+                    placeholder="ada@studio.com"
+                    required
+                    autocomplete="email"
+                  />
+                  <span class="field-icon" aria-hidden="true">@</span>
+                </div>
+              </div>
+
+              <fieldset class="project-types">
+                <legend>What are we making?</legend>
+                <div class="type-pills">
+                  <label><input type="radio" name="type" value="3D Art" checked /><span>3D Art</span></label>
+                  <label><input type="radio" name="type" value="Motion" /><span>Motion</span></label>
+                  <label><input type="radio" name="type" value="Worlds" /><span>Worlds</span></label>
+                  <label><input type="radio" name="type" value="Other" /><span>Other</span></label>
+                </div>
+              </fieldset>
+
+              <div
+                class="field-3d field-message"
+                style="--field-accent: #d8ff52; --field-tint: rgba(216, 255, 82, 0.1)"
+              >
+                <label for="f-message">The wild idea</label>
+                <textarea
+                  id="f-message"
+                  name="message"
+                  rows="3"
+                  maxlength="500"
+                  placeholder="We want to build a living sculpture that..."
+                  required
+                ></textarea>
+                <span class="field-icon" aria-hidden="true">✦</span>
+                <span class="char-count" id="char-count">0 / 500</span>
+              </div>
+
+              <div class="budget-row">
+                <label for="budget">Estimated budget <output id="budget-output" for="budget">$25k – $50k</output></label>
+                <input type="range" id="budget" name="budget" min="0" max="4" step="1" value="1" />
+                <div class="range-ticks" aria-hidden="true">
+                  <span>$5k</span><span>$25k</span><span>$50k</span><span>$100k</span><span>$200k+</span>
+                </div>
+              </div>
+
+              <p class="form-error" id="form-error" role="alert" aria-live="polite"></p>
+              <button type="submit" class="submit-btn magnetic">
+                <span>Send to Norb</span><i>↗</i>
+              </button>
+
+              <div class="form-success" id="form-success" aria-live="polite">
+                <div class="success-orbit" aria-hidden="true"><span>✓</span></div>
+                <span class="chapter-tag">TRANSMISSION COMPLETE</span>
+                <h4>Signal received.</h4>
+                <p>
+                  Thanks, <b id="success-name">friend</b>. Your idea is orbiting our studio — expect a human reply within
+                  48 hours.
+                </p>
+                <button type="button" id="send-another">Send another brief ↺</button>
+              </div>
+            </form>
+            <div class="form-float-badge badge-b" aria-hidden="true">TACTILE<br />INTERFACE</div>
+          </div>
+        </div>
+
+        <footer class="site-footer">
+          <div class="footer-meta">
+            <span>© 2026 NORB STUDIO</span>
+            <span class="footer-made">DESIGNED IN THREE DIMENSIONS</span>
+            <span id="local-time">LOCAL TIME 00:00:00</span>
+            <a href="#home">BACK TO ORBIT ↑</a>
+          </div>
+          <div class="footer-wordmark" aria-hidden="true">NORB STUDIO<sup>®</sup></div>
+        </footer>
+      </section>
+    </main>
+
+    <dialog id="art-dialog" class="art-dialog" aria-labelledby="dialog-art-title">
+      <div class="dialog-shell">
+        <div class="dialog-art-wrap">
+          <canvas id="dialog-art-canvas" width="640" height="800" aria-label="Selected artwork"></canvas>
+          <span class="dialog-edition" id="dialog-edition">EDITION 01 / 10</span>
+        </div>
+        <div class="dialog-copy">
+          <div class="dialog-top">
+            <span class="section-kicker"><i>NORB</i> Case study</span>
+            <button id="dialog-close" class="dialog-close" type="button" aria-label="Close artwork preview">✕</button>
+          </div>
+          <span class="archive-medium" id="dialog-art-medium">GENERATIVE SCULPTURE · 2026</span>
+          <h2 id="dialog-art-title">Chromatic Fault</h2>
+          <p id="dialog-art-desc"></p>
+          <div class="dialog-specs">
+            <div><span>MEDIUM</span><b id="dialog-art-type">Procedural 3D</b></div>
+            <div><span>STUDIO</span><b>Norb Studio</b></div>
+            <div><span>YEAR</span><b id="dialog-art-year">2026</b></div>
+          </div>
+          <div class="dialog-actions">
+            <button id="dialog-prev" type="button" aria-label="Previous artwork">← Prev</button>
+            <button id="dialog-next" type="button" aria-label="Next artwork">Next →</button>
+            <a href="#contact" id="dialog-inquire">Commission something like this ↗</a>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>

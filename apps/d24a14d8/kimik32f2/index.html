@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#070c14" />
+    <title>Isosurface Laboratory — Metaball Marching Cubes</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2309121e'/%3E%3Cpath d='M16 4 27 10.2v11.6L16 28 5 21.8V10.2L16 4Z' fill='none' stroke='%234ef0cb' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%234ef0cb' fill-opacity='0.45'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../../vendor/three/build/three.module.js",
+          "three/addons/": "../../../vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none">
+            <path d="M20 3.5 34.5 11.7v16.6L20 36.5 5.5 28.3V11.7L20 3.5Z" stroke="currentColor" stroke-width="1.6" />
+            <path d="M5.5 11.7 20 20l14.5-8.3M20 20v16.5" stroke="currentColor" stroke-width="1.2" opacity="0.45" />
+            <path d="M12.4 20.8c0-4.7 3.2-7.6 7.3-7.4 4.6.2 7.9 3.4 7.5 7.6-.4 4.4-3.7 7.2-8 6.8-4-.3-6.8-3.1-6.8-7Z" fill="currentColor" fill-opacity="0.24" stroke="currentColor" stroke-width="1.4" />
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <div class="brand-title-line">
+            <h1>Isosurface Laboratory</h1>
+            <span class="method-tag">MC · 64³</span>
+          </div>
+          <p class="brand-subtitle">Implicit metaballs · Marching cubes · Linear edge interpolation</p>
+        </div>
+      </div>
+
+      <div class="telemetry-bar" role="group" aria-label="Simulation telemetry">
+        <div class="stat-chip">
+          <span class="stat-label">Triangles</span>
+          <span class="stat-value" id="triangle-count" data-testid="triangle-count" data-value="0">0</span>
+        </div>
+        <div class="stat-chip stat-time">
+          <span class="stat-label">Simulation time</span>
+          <span class="stat-value"><span id="sim-time" data-testid="sim-time">0.00</span><span class="stat-unit"> s</span></span>
+        </div>
+        <div class="stat-chip stat-extract" title="CPU time spent sampling the density field and extracting the latest mesh">
+          <span class="stat-label">Extract time</span>
+          <span class="stat-value"><span id="extract-time">0.0</span><span class="stat-unit"> ms</span></span>
+        </div>
+        <div class="status-pill is-running" id="status-pill" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="status-text">Running</span>
+        </div>
+      </div>
+    </header>
+
+    <main id="stage" aria-label="Interactive 3D isosurface viewport">
+      <div id="canvas-host"></div>
+
+      <div class="field-card overlay-card" aria-hidden="true">
+        <div class="card-eyebrow">Scalar density field</div>
+        <div class="field-formula">f(p, t) = Σ s<sub>i</sub> (1 − ‖p − c<sub>i</sub>(t)‖² / r<sub>i</sub>²)³</div>
+        <div class="field-meta">Bounded domain [−3.2, 3.2]³ · 64³ samples · 6 orbital emitters</div>
+      </div>
+
+      <div class="orbital-card overlay-card" aria-label="Orbital center color legend">
+        <span class="orbital-strip-label">Orbits</span>
+        <ul class="orbital-list" id="orbital-list"></ul>
+      </div>
+
+      <div class="interaction-hint" aria-hidden="true">
+        <span><strong>Drag</strong> orbit</span>
+        <span><strong>Right-drag</strong> pan</span>
+        <span><strong>Scroll</strong> zoom</span>
+      </div>
+
+      <div class="webgl-error" id="webgl-error" hidden>
+        <strong>WebGL unavailable</strong>
+        <span>This laboratory needs a WebGL-capable browser to render the isosurface.</span>
+      </div>
+    </main>
+
+    <aside class="control-panel" id="control-panel" aria-label="Laboratory controls">
+      <div class="panel-header">
+        <div>
+          <div class="eyebrow">Control deck</div>
+          <h2>Field &amp; Playback</h2>
+        </div>
+        <span class="panel-chip">Live mesh</span>
+      </div>
+
+      <section class="control-section isolevel-section" aria-labelledby="isolevel-heading">
+        <div class="section-heading">
+          <label for="isolevel-input" id="isolevel-heading">Isolevel</label>
+          <span class="range-badge">0.40 – 1.50</span>
+        </div>
+        <div class="isolevel-control">
+          <div class="number-input-shell" id="isolevel-shell">
+            <span class="input-symbol" aria-hidden="true">τ</span>
+            <input
+              id="isolevel-input"
+              name="isolevel"
+              type="number"
+              inputmode="decimal"
+              min="0.4"
+              max="1.5"
+              step="0.01"
+              value="0.90"
+              aria-describedby="isolevel-hint isolevel-error"
+            />
+            <span class="input-suffix">ρ</span>
+          </div>
+        </div>
+        <p class="field-hint" id="isolevel-hint">Threshold density · raise to shrink, lower to fuse. Press Enter to apply.</p>
+        <p class="field-error" id="isolevel-error" role="alert" hidden></p>
+      </section>
+
+      <section class="control-section playback-section" aria-labelledby="playback-heading">
+        <div class="section-heading">
+          <h3 id="playback-heading">Playback</h3>
+          <span class="shortcut-hint">Space to toggle</span>
+        </div>
+
+        <div class="transport-buttons" role="group" aria-label="Play/Pause, Step, and Reset">
+          <button
+            type="button"
+            class="btn btn-primary"
+            id="play-pause-btn"
+            data-action="play-pause"
+            data-testid="play-pause"
+            aria-label="Pause simulation"
+            aria-pressed="false"
+            title="Play / Pause (Space)"
+          >
+            <svg class="btn-icon" id="play-pause-icon" viewBox="0 0 16 16" aria-hidden="true">
+              <rect x="3.5" y="2.5" width="3" height="11" rx="0.8" fill="currentColor" />
+              <rect x="9.5" y="2.5" width="3" height="11" rx="0.8" fill="currentColor" />
+            </svg>
+            <span id="play-pause-label">Pause</span>
+          </button>
+          <button type="button" class="btn btn-secondary" id="step-btn" data-action="step" data-testid="step" title="Pause and advance one fixed step (+0.10 s)">
+            <svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M3 2.8v10.4L11 8 3 2.8Z" fill="currentColor" />
+              <rect x="11.8" y="2.8" width="2" height="10.4" rx="0.6" fill="currentColor" />
+            </svg>
+            <span>Step</span>
+          </button>
+          <button type="button" class="btn btn-secondary" id="reset-btn" data-action="reset" data-testid="reset" title="Restore default time, isolevel, speed, playback, and camera (R)">
+            <svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M3.1 6.2A5.1 5.1 0 1 1 3.6 10" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" />
+              <path d="M2.8 2.7v3.8h3.8" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>Reset</span>
+          </button>
+        </div>
+
+        <div class="speed-row">
+          <div class="speed-label-wrap">
+            <span class="control-label" id="speed-label">Speed</span>
+            <span class="speed-current" id="speed-current">1×</span>
+          </div>
+          <div class="segmented-control" role="group" aria-label="Speed">
+            <button type="button" data-speed="0.25" aria-label="0.25x speed" aria-pressed="false">0.25×</button>
+            <button type="button" data-speed="0.5" aria-label="0.5x speed" aria-pressed="false">0.5×</button>
+            <button type="button" data-speed="1" aria-label="1x speed" aria-pressed="true" class="is-active">1×</button>
+            <button type="button" data-speed="2" aria-label="2x speed" aria-pressed="false">2×</button>
+          </div>
+        </div>
+
+        <div class="timeline-block">
+          <div class="timeline-header">
+            <label for="timeline-slider">Timeline</label>
+            <span class="timeline-readout"><span id="timeline-current">0.00</span><span class="timeline-total"> / 24.00 s</span></span>
+          </div>
+          <input id="timeline-slider" name="timeline" type="range" min="0" max="24" step="0.01" value="0" aria-label="Timeline" />
+          <div class="timeline-ticks" aria-hidden="true">
+            <span>0 s</span><span>6 s</span><span>12 s</span><span>18 s</span><span>24 s ↻</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="control-section guides-section" aria-labelledby="layers-heading">
+        <div class="section-heading">
+          <h3 id="layers-heading">Scene layers</h3>
+          <span class="subtle-label">Double-sided</span>
+        </div>
+        <div class="toggle-list">
+          <label class="toggle-row" for="toggle-guides">
+            <input type="checkbox" id="toggle-guides" checked />
+            <span class="toggle-switch" aria-hidden="true"></span>
+            <span class="toggle-text">Orbital paths</span>
+          </label>
+          <label class="toggle-row" for="toggle-cage">
+            <input type="checkbox" id="toggle-cage" checked />
+            <span class="toggle-switch" aria-hidden="true"></span>
+            <span class="toggle-text">Domain bounds</span>
+          </label>
+          <label class="toggle-row" for="toggle-rotate">
+            <input type="checkbox" id="toggle-rotate" />
+            <span class="toggle-switch" aria-hidden="true"></span>
+            <span class="toggle-text">Auto-orbit</span>
+          </label>
+        </div>
+      </section>
+
+      <div class="panel-footer">
+        <span>Linear edge interpolation · superseded buffers disposed</span>
+        <span class="footer-keys">Space play/pause · . step · R reset</span>
+      </div>
+    </aside>
+
+    <noscript>
+      <div class="noscript-banner">Enable JavaScript to run the Isosurface Laboratory.</div>
+    </noscript>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
