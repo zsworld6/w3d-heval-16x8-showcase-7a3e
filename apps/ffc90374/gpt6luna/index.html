@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#071016" />
+  <title>Periodic Centroid Cell Workbench</title>
+  <style>
+    :root{color-scheme:dark;--bg:#071016;--panel:#0c171e;--panel2:#101e26;--line:#20313b;--muted:#82939d;--text:#e9f1f3;--cyan:#76e3d2;--blue:#77b7f5;--amber:#f5bb68;--red:#ff817c}
+    *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:var(--bg);color:var(--text);font-family:Manrope,system-ui,sans-serif}body{overflow:hidden}button,input,select{font:inherit}button{cursor:pointer}
+    .app{height:100%;display:flex;flex-direction:column;background:radial-gradient(ellipse at 68% 43%,#0d1b23 0%,#071016 58%)}
+    header{height:74px;min-height:74px;border-bottom:1px solid #1a2a33;display:flex;align-items:center;padding:0 28px;gap:15px;background:rgba(7,16,22,.86);z-index:2}
+    .brand-mark{height:36px;width:36px;border:1px solid #326267;border-radius:10px;display:grid;place-items:center;color:var(--cyan);background:#102329}.brand-mark svg{width:22px;height:22px}
+    .head-title{font-size:14px;font-weight:800;letter-spacing:.015em}.head-sub{font:10px 'DM Mono',monospace;color:#71838d;letter-spacing:.11em;text-transform:uppercase;margin-top:3px}
+    .head-spacer{flex:1}.status-pill{display:flex;align-items:center;gap:8px;color:#97aaa9;font:10px 'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;padding:8px 11px;border:1px solid #20383b;border-radius:20px;background:#0b1c20}.status-dot{height:6px;width:6px;background:var(--cyan);border-radius:50%;box-shadow:0 0 10px #76e3d2}
+    .layout{flex:1;min-height:0;display:grid;grid-template-columns:306px 1fr}.sidebar{background:rgba(10,20,27,.88);border-right:1px solid #1c2b34;overflow:auto;padding:21px 19px 24px;z-index:1}.section{border-bottom:1px solid #1b2a32;padding-bottom:19px;margin-bottom:18px}.section:last-child{border:0}.section-title{font:10px 'DM Mono',monospace;text-transform:uppercase;letter-spacing:.14em;color:#71848e;margin:0 0 13px}.mode-card{border:1px solid #274349;border-radius:10px;padding:12px;background:linear-gradient(130deg,#10252a,#0d1c23);display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}.mode-copy strong{font-size:12px;display:block}.mode-copy span{font-size:10px;color:#80949a;display:block;margin-top:3px}.toggle{position:relative;width:38px;height:22px;display:inline-block}.toggle input{opacity:0;width:0;height:0}.slider{position:absolute;inset:0;border-radius:20px;background:#34424a;transition:.2s;cursor:pointer}.slider:before{content:'';position:absolute;width:16px;height:16px;left:3px;top:3px;background:#9ba9ad;border-radius:50%;transition:.2s}.toggle input:checked+.slider{background:#246b68}.toggle input:checked+.slider:before{transform:translateX(16px);background:#8ff0dc}
+    .check-list{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.check-tile{background:#0d1a21;border:1px solid #1c2b33;border-radius:8px;padding:9px 7px;display:flex;align-items:center;gap:7px;color:#b1c0c3;font-size:10px;cursor:pointer}.check-tile input{accent-color:#74dfcc;width:13px;height:13px;margin:0}.check-tile:hover{border-color:#38505a}
+    .select-label{font-size:11px;color:#a6b6ba;margin-bottom:6px;display:block}.field-select,.coord-input{width:100%;height:36px;background:#0a151b;border:1px solid #253740;border-radius:6px;color:#e5efef;padding:0 10px;outline:none;font-size:11px}.field-select:focus,.coord-input:focus{border-color:#62cdbc;box-shadow:0 0 0 2px #62cdbc20}.coord-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.coord-input{font:11px 'DM Mono',monospace;padding:0 8px}.axis-label{display:block;color:#779099;font:9px 'DM Mono',monospace;margin:0 0 5px 1px}.axis-label.x{color:#f18a86}.axis-label.y{color:#7ed9ad}.axis-label.z{color:#7eb9ff}
+    .apply-btn,.export-btn{height:35px;border-radius:6px;border:1px solid #27675f;color:#a6f2e4;background:#12332f;font-size:11px;font-weight:700;letter-spacing:.02em;transition:.15s}.apply-btn{width:100%;margin-top:11px}.apply-btn:hover,.export-btn:hover{background:#194740;border-color:#50a99b}.error{display:none;margin-top:9px;color:#ff9b96;background:#321c20;border:1px solid #603039;border-radius:6px;padding:8px;font-size:10px;line-height:1.45}.error.visible{display:block}.hint{font-size:9px;line-height:1.55;color:#70838d;margin:9px 0 0}
+    .stats{display:grid;grid-template-columns:1fr 1fr;gap:7px}.stat{border:1px solid #1c2b32;border-radius:7px;padding:9px;background:#0a151b}.stat span{font:9px 'DM Mono',monospace;color:#6e828c;text-transform:uppercase;letter-spacing:.09em;display:block}.stat b{font:13px 'DM Mono',monospace;color:#dcebed;display:block;margin-top:6px;font-weight:500}.export-btn{width:100%;margin-bottom:8px;background:#14232b;border-color:#2b3c44;color:#d6e5e7}.reset-btn{width:100%;height:33px;border:1px solid #283740;border-radius:6px;background:transparent;color:#9aabb0;font-size:10px}.reset-btn:hover{background:#16242b;color:#e2eeee}
+    .viewport{position:relative;min-width:0;min-height:0;overflow:hidden}.canvas-wrap{position:absolute;inset:0}.canvas-wrap canvas{display:block;width:100%;height:100%;outline:none}.view-badge{position:absolute;top:18px;left:20px;display:flex;align-items:center;gap:8px;padding:8px 11px;border:1px solid #243740;border-radius:6px;background:#0b171dcc;color:#91a5aa;font:9px 'DM Mono',monospace;letter-spacing:.1em;text-transform:uppercase;pointer-events:none}.view-badge i{width:6px;height:6px;border-radius:50%;background:#76e3d2}.view-tools{position:absolute;right:20px;top:18px;display:flex;gap:7px}.tool-chip{color:#80939a;background:#0b171dcc;border:1px solid #243740;border-radius:6px;padding:8px 10px;font:9px 'DM Mono',monospace;letter-spacing:.04em}.corner-info{position:absolute;left:20px;bottom:18px;color:#73878f;font:9px 'DM Mono',monospace;line-height:1.8;pointer-events:none}.corner-info b{color:#a7bbc0;font-weight:500}.legend{position:absolute;bottom:18px;right:20px;display:flex;gap:13px;padding:9px 11px;border:1px solid #243740;border-radius:7px;background:#0b171dcc}.legend-item{display:flex;align-items:center;gap:6px;color:#9aabb0;font-size:9px}.legend-dot{width:7px;height:7px;border-radius:50%}.legend-dot.point{background:#76e3d2}.legend-dot.center{background:#f5bb68}.legend-line{width:12px;height:2px;background:#77b7f5}
+    footer{height:27px;min-height:27px;border-top:1px solid #15232b;display:flex;align-items:center;justify-content:space-between;padding:0 18px;color:#50636d;font:9px 'DM Mono',monospace;letter-spacing:.04em}.footer-right{display:flex;gap:16px}
+    @media(max-width:760px){body{overflow:auto}.app{min-height:100%;height:auto}.layout{grid-template-columns:1fr;grid-template-rows:auto minmax(400px,58vh)}.sidebar{border-right:0;border-bottom:1px solid #1c2b34;overflow:visible;padding:15px 16px}.section{margin-bottom:13px;padding-bottom:13px}.section-title{margin-bottom:10px}.view-badge{top:12px;left:12px}.view-tools{top:12px;right:12px}.corner-info{left:12px;bottom:12px}.legend{right:12px;bottom:12px;gap:8px}.legend-item{font-size:8px}header{padding:0 16px;height:61px;min-height:61px}.head-sub{font-size:8px}.status-pill{font-size:8px;padding:7px 8px}footer{display:none}}
+    @media(max-width:390px){.sidebar{padding:13px 12px}.check-tile{gap:5px;padding:8px 5px;font-size:9px}.layout{grid-template-rows:auto minmax(370px,53vh)}.stats{gap:5px}.legend{gap:6px;padding:8px}.legend-item{gap:4px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2.8 21 7.6v8.8L12 21.2 3 16.4V7.6l9-4.8Z" stroke="currentColor" stroke-width="1.25"/><path d="m3.3 7.7 8.7 4.7 8.7-4.7M12 12.4v8.3M7.5 5.2l9 13.6M16.5 5.2l-9 13.6" stroke="currentColor" stroke-width="1" opacity=".8"/></svg></div>
+    <div><div class="head-title">Periodic Centroid Cell Workbench</div><div class="head-sub">Topology explorer · unit cell 01</div></div>
+    <div class="head-spacer"></div><div class="status-pill"><span class="status-dot"></span>Scene ready</div>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+      <section class="section">
+        <h2 class="section-title">Cell configuration</h2>
+        <div class="mode-card"><div class="mode-copy"><strong>Periodic boundaries</strong><span id="modeDetail">Minimum-image geometry</span></div><label class="toggle" aria-label="Periodic mode"><input id="periodicToggle" type="checkbox" checked><span class="slider"></span></label></div>
+        <div class="check-list">
+          <label class="check-tile"><input id="showPoints" type="checkbox" checked>Points</label>
+          <label class="check-tile"><input id="showTets" type="checkbox" checked>Tetrahedra</label>
+          <label class="check-tile"><input id="showLinks" type="checkbox" checked>Dual links</label>
+        </div>
+      </section>
+      <section class="section">
+        <h2 class="section-title">Edit point</h2>
+        <label class="select-label" for="pointSelect">Selected vertex</label>
+        <select id="pointSelect" class="field-select"></select>
+        <div class="coord-grid">
+          <label><span class="axis-label x">X coordinate</span><input id="coordX" class="coord-input" type="number" step="0.01" min="0" max="1"></label>
+          <label><span class="axis-label y">Y coordinate</span><input id="coordY" class="coord-input" type="number" step="0.01" min="0" max="1"></label>
+          <label><span class="axis-label z">Z coordinate</span><input id="coordZ" class="coord-input" type="number" step="0.01" min="0" max="1"></label>
+        </div>
+        <button id="applyBtn" class="apply-btn">Apply coordinates</button>
+        <div id="errorBox" class="error" role="alert"></div>
+        <p class="hint">Coordinates are normalized to the unit cell. Values must be between 0 and 1, inclusive.</p>
+      </section>
+      <section class="section">
+        <h2 class="section-title">Topology summary</h2>
+        <div class="stats"><div class="stat"><span>Vertices</span><b id="pointCount">08</b></div><div class="stat"><span>Cells</span><b id="tetCount">06</b></div><div class="stat"><span>Shared faces</span><b id="faceCount">06</b></div><div class="stat"><span>Space</span><b>3D / XYZ</b></div></div>
+      </section>
+      <section class="section">
+        <button id="exportBtn" class="export-btn">↓ &nbsp;Export JSON</button>
+        <button id="resetBtn" class="reset-btn">Reset workbench</button>
+      </section>
+    </aside>
+    <main class="viewport">
+      <div id="canvasWrap" class="canvas-wrap"></div>
+      <div class="view-badge"><i></i>Interactive 3D viewport</div>
+      <div class="view-tools"><span class="tool-chip">DRAG · ORBIT</span><span class="tool-chip">SCROLL · ZOOM</span></div>
+      <div class="corner-info"><b>UNIT CELL</b> &nbsp; 1 × 1 × 1<br>Drag to rotate · scroll to zoom</div>
+      <div class="legend"><span class="legend-item"><i class="legend-dot point"></i>Point</span><span class="legend-item"><i class="legend-dot center"></i>Barycenter</span><span class="legend-item"><i class="legend-line"></i>Dual link</span></div>
+    </main>
+  </div>
+  <footer><span>PCW // PERIODIC GEOMETRY LAB</span><span class="footer-right"><span>ORBIT CONTROLS ACTIVE</span><span>LOCAL SIMULATION</span></span></footer>
+</div>
+<script type="importmap">
+  {"imports":{"three":"../../../vendor/three/build/three.module.js","three/addons/":"../../../vendor/three/examples/jsm/"}}
+</script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

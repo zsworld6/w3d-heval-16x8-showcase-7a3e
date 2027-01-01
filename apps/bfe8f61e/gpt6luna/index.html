@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roomstudy — Exhibit Layout Studio</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"../../../vendor/three/build/three.module.js","three/addons/":"../../../vendor/three/examples/jsm/"}}</script>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="#"><span class="brand-mark">R</span><span>ROOM<span class="brand-light">STUDY</span></span></a><div class="top-meta"><span class="live-dot"></span><span>LOCAL WORKSPACE</span><span class="divider"></span><span>EXHIBIT DESIGN / 01</span></div><button id="exportTop" class="top-export">Export layout <span>↗</span></button></header>
+<main class="shell">
+ <section class="intro"><div><div class="eyebrow">SPATIAL COMPOSITION TOOL <span>—</span> 01</div><h1>Exhibit layout <i>studio</i></h1><p>Arrange the room. Find the right rhythm. Save a snapshot when it feels right.</p></div><div class="intro-side"><span class="room-id">ROOM 01</span><span class="room-size">8.0 × 7.0 m</span></div></section>
+ <section class="workspace">
+  <div class="viewport-wrap"><div class="view-head"><div><span class="section-label">LIVE VIEW</span><span class="view-name" id="viewName">Overview</span></div><div class="view-tools"><button class="icon-btn" id="resetView" title="Reset camera">⌖</button><span class="view-sep"></span><span class="axis-hint">DRAG TO ORBIT <b>·</b> SCROLL TO ZOOM</span></div></div><div id="viewport"><div class="viewport-loading">Preparing gallery…</div><div class="scene-tag"><span class="live-dot"></span> MODEL ACTIVE</div><div class="scale-tag">8.0 m <span>━━━━━━</span></div></div><div class="view-foot"><span>ORTHOGRAPHIC · 45°</span><span>GRID <b>1M</b></span></div></div>
+  <aside class="controls">
+   <div class="control-head"><div><span class="section-label">OBJECT PROPERTIES</span><h2>Arrange</h2></div><span class="index-chip">01 — 06</span></div>
+   <label class="field-label" for="elementSelect">Selected element</label><div class="select-wrap"><select id="elementSelect"></select><span class="chevron">⌄</span></div>
+   <div class="field-group"><div class="field-title"><span>POSITION</span><span class="unit">METRES</span></div><div class="two-fields"><label><span>X</span><input id="posX" type="number" step="0.1"></label><label><span>Z</span><input id="posZ" type="number" step="0.1"></label></div></div>
+   <div class="field-group rotation-group"><div class="field-title"><span>ROTATION</span><span class="unit">DEGREES</span></div><label class="rotation-field"><input id="rotation" type="number" step="1"><span>°</span></label></div>
+   <div class="visibility-row"><div><span class="field-title">VISIBILITY</span><span class="visibility-sub">Show in the gallery</span></div><label class="toggle"><input id="visibility" type="checkbox"><span class="toggle-track"></span></label></div>
+   <div class="boundary-note"><span class="note-icon">↔</span><span>Room bounds <b>−3.5 to 3.5 m</b> (X) · <b>−3 to 3 m</b> (Z)</span></div>
+   <div class="divider-line"></div>
+   <div class="bookmark-title"><span class="section-label">CAMERA BOOKMARKS</span><span class="bookmark-count">02</span></div><div class="bookmarks"><button class="bookmark active" data-camera="overview"><span class="bookmark-icon">◫</span><span><b>Overview</b><small>Room context</small></span><span class="arrow">↗</span></button><button class="bookmark" data-camera="person"><span class="bookmark-icon person-icon">◉</span><span><b>At eye level</b><small>Visitor perspective</small></span><span class="arrow">↗</span></button></div>
+  </aside>
+ </section>
+ <section class="bottom-grid"><div class="revisions panel"><div class="panel-head"><div><span class="section-label">SNAPSHOTS</span><h2>Layout revisions <span id="revisionCount" class="count">0</span></h2></div><button id="saveRevision" class="button-dark">Save current <span>＋</span></button></div><div id="revisionList" class="revision-list"><div class="empty-state"><span class="empty-icon">◷</span><span>No saved revisions yet</span><small>Save a layout to keep a local snapshot.</small></div></div></div>
+ <div class="transfer panel"><div class="panel-head"><div><span class="section-label">PORTABILITY</span><h2>Move your work</h2></div><span class="transfer-mark">↗</span></div><p>Keep a copy of this layout, or bring a previous arrangement back into the room.</p><div class="transfer-actions"><button id="exportBtn" class="button-outline"><span>↓</span> Export JSON</button><button id="importBtn" class="button-outline"><span>↑</span> Import JSON</button><input id="fileInput" type="file" accept=".json,application/json" hidden></div><button id="resetLayout" class="reset-link">Reset room layout <span>↺</span></button></div></section>
+ <footer><span>ROOMSTUDY <b>·</b> A QUIET SPACE TO THINK IN THREE DIMENSIONS</span><span>ALL CHANGES ARE STORED ON THIS DEVICE</span></footer>
+</main><div id="toast" class="toast"></div>
+<script type="module" src="app.js"></script>
+</body></html>

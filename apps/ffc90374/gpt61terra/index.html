@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#101715" />
+  <title>Periodic Centroid Cell Workbench</title>
+  <link rel="stylesheet" href="./style.css" />
+  <script type="importmap">{"imports":{"three":"../../../vendor/three/build/three.module.js","three/addons/":"../../../vendor/three/examples/jsm/"}}</script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand"><div class="brand-mark"><span></span><span></span><span></span><span></span></div><div><div class="brand-name">CELL / LAB</div><div class="brand-sub">GEOMETRY WORKBENCH</div></div></div>
+      <div class="top-center"><span class="status-dot"></span> INTERACTIVE TOPOLOGY EXPLORER</div>
+      <div class="version">WORKSPACE <span>01</span></div>
+    </header>
+    <main class="workspace">
+      <section class="intro"><div><div class="eyebrow"><span></span> SPATIAL STUDIES <b>/</b> 001</div><h1>Periodic Centroid<br><em>Cell Workbench</em></h1><p>Explore the geometry between points, cells, and their duals.</p></div><div class="intro-side"><span>AN INTERACTIVE STUDY IN</span><strong>3D topology <i>↗</i></strong></div></section>
+      <div class="content-grid">
+        <section class="viewer-card" aria-label="3D geometry viewer">
+          <div class="viewer-top"><div><span class="tiny-label">VIEWPORT</span><span class="view-title">Unit cube <span>/</span> perspective</span></div><div class="live"><span></span> LIVE VIEW</div></div>
+          <div id="viewport"><div class="viewport-overlay"><span>FIG. 01</span><span>TOPOLOGY / XYZ</span></div><div class="canvas-hint"><span class="mouse-icon">◉</span> DRAG TO ORBIT <b>·</b> SCROLL TO ZOOM</div></div>
+          <div class="viewer-bottom"><div class="legend"><span><i class="point-key"></i> POINTS</span><span><i class="cell-key"></i> CELLS</span><span><i class="dual-key"></i> DUAL LINKS</span></div><div class="coordinate-note">[ 0, 1 ]³ <span>UNIT DOMAIN</span></div></div>
+        </section>
+        <aside class="sidebar">
+          <section class="panel controls-panel"><div class="panel-heading"><div><span class="section-number">01 / DISPLAY</span><h2>Scene controls</h2></div><span class="heading-icon">◈</span></div>
+            <div class="mode-row"><div><strong>Periodic boundaries</strong><small>Wrap across the unit cell</small></div><label class="switch"><input id="periodic" type="checkbox" checked aria-label="Periodic boundaries"><span></span></label></div>
+            <div class="divider"></div><div class="subheading">VISIBLE ELEMENTS <span>03</span></div>
+            <div class="check-list"><label><input id="show-points" type="checkbox" checked><span class="checkmark"></span><span>Points</span><small>VERTICES</small></label><label><input id="show-tetrahedra" type="checkbox" checked><span class="checkmark"></span><span>Tetrahedra</span><small>FACES</small></label><label><input id="show-dual" type="checkbox" checked><span class="checkmark"></span><span>Dual links</span><small>CENTROIDS</small></label></div>
+          </section>
+          <section class="panel edit-panel"><div class="panel-heading"><div><span class="section-number">02 / MODIFY</span><h2>Edit a point</h2></div><span class="heading-icon">⌁</span></div><p class="panel-description">Adjust a vertex within the unit domain.</p>
+            <label class="field-label" for="point-select">SELECT POINT</label><div class="select-wrap"><select id="point-select"></select></div>
+            <div class="coordinate-fields"><label><span>X <i>→</i></span><input id="coord-x" type="number" step="0.01" min="0" max="1"></label><label><span>Y <i>→</i></span><input id="coord-y" type="number" step="0.01" min="0" max="1"></label><label><span>Z <i>→</i></span><input id="coord-z" type="number" step="0.01" min="0" max="1"></label></div>
+            <div id="error" role="alert" aria-live="polite"></div><button id="apply" class="apply-button">Apply coordinates <span>↗</span></button>
+          </section>
+          <section class="panel data-panel"><div class="data-heading"><div><span class="section-number">03 / DATA</span><h2>Take it with you</h2></div><span class="heading-icon">↗</span></div><div class="data-actions"><button id="export">Export JSON <span>↓</span></button><button id="reset">Reset <span>↺</span></button></div></section>
+        </aside>
+      </div>
+      <footer><span>PERIODIC CENTROID CELL WORKBENCH</span><span>BUILT FOR SPATIAL CURIOSITY <b>✳</b></span></footer>
+    </main>
+  </div>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

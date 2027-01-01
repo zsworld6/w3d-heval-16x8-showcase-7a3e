@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#101210" />
+  <title>Ribbon Field Inspector</title>
+  <link rel="stylesheet" href="./style.css" />
+  <script type="importmap">{"imports":{"three":"../../../vendor/three/build/three.module.js","three/addons/":"../../../vendor/three/examples/jsm/"}}</script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand"><div class="brand-mark"><span></span><span></span><span></span></div><div><div class="brand-name">FIELDWORK <span>/</span> LAB</div><div class="brand-sub">INTERACTIVE STUDIES</div></div></div>
+      <div class="top-center"><span class="status-dot"></span> GENERATIVE OBJECT STUDY <span class="top-divider">/</span> 001</div>
+      <div class="top-right">EXPLORATION TOOL <span>↗</span></div>
+    </header>
+    <main class="workspace">
+      <section class="intro"><div><div class="eyebrow"><span class="eyebrow-line"></span> FORM STUDY NO. 001 <span class="eyebrow-sep">/</span> PROCEDURAL GEOMETRY</div><h1>Ribbon Field <em>Inspector.</em></h1><p>A study in movement, color, and controlled randomness.</p></div><div class="intro-index"><span>COLLECTION</span><strong>01 <i>/</i> 01</strong></div></section>
+      <div class="content-grid">
+        <section class="viewer-panel" aria-label="3D ribbon field viewer">
+          <div class="viewer-top"><div><span class="panel-kicker">FIG. 01</span><span class="panel-title">THE RIBBON FIELD</span></div><div class="live"><span></span> LIVE VIEW</div></div>
+          <div id="scene" class="scene"><div class="scene-overlay"><div class="axis-label">Y <span>↑</span><br>Z <span>↙</span> &nbsp; X <span>↘</span></div><div class="hover-readout">HOVER <span id="hover-id">—</span></div></div><div class="scene-center-label" id="scene-label">DRAG TO ORBIT <span>·</span> SCROLL TO ZOOM</div></div>
+          <div class="viewer-bottom"><div><span class="tiny-cross">✳</span> <span>AN INTERACTIVE FIELD OF <b id="count-bottom">24</b> FORMS</span></div><button id="reset-camera" class="text-button"><span>↺</span> RESET CAMERA</button></div>
+        </section>
+        <aside class="sidebar">
+          <div class="sidebar-heading"><div><div class="eyebrow small">CONTROL PANEL <span class="eyebrow-sep">/</span> 01</div><h2>Make it yours<span>.</span></h2></div><span class="heading-icon">✳</span></div>
+          <p class="sidebar-description">Select a ribbon to inspect its details and explore the field.</p>
+          <div class="section-rule"></div>
+          <div class="section-label"><span>01</span> SELECTION <span class="section-label-right">SELECT A FORM</span></div>
+          <label for="ribbon-id" class="input-label">Ribbon ID <span>01 — 24</span></label>
+          <div class="input-wrap"><span>#</span><input id="ribbon-id" type="number" min="1" max="24" step="1" placeholder="Enter an ID" aria-describedby="id-error"><span class="enter-hint">ENTER ↵</span></div>
+          <div id="id-error" class="error" role="alert"></div>
+          <div class="selection-card" id="selection-card"><div class="empty-icon">✳</div><div><strong>Nothing selected</strong><p>Click a ribbon or enter an ID above.</p></div><span class="card-arrow">↗</span></div>
+          <div class="section-rule"></div>
+          <div class="section-label"><span>02</span> COLOR PALETTE <span class="section-label-right">MAKE IT YOURS</span></div>
+          <p class="control-help">Choose a color for the selected ribbon.</p>
+          <div class="palette" id="palette"></div>
+          <button id="clear-colors" class="clear-button"><span>↺</span> Clear all colors</button>
+          <div class="section-rule"></div>
+          <div class="section-label"><span>03</span> FOCUS <span class="section-label-right">ISOLATE &amp; EXPLORE</span></div>
+          <div class="inspect-row"><div><strong>Inspect mode</strong><p>Isolate the selected ribbon.</p></div><button id="inspect" class="switch" role="switch" aria-checked="false" aria-label="Inspect mode" disabled><span></span></button></div>
+          <div class="shortcut">KEYBOARD SHORTCUT <kbd>I</kbd></div>
+        </aside>
+      </div>
+      <footer><span>FIELDWORK LAB <span class="footer-dot">✳</span> A STUDY IN FORM &amp; MOTION</span><span>DESIGNED TO BE EXPLORED <span class="footer-arrow">↗</span></span></footer>
+    </main>
+  </div>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

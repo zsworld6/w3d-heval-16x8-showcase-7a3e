@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Atelier — Exhibit Layout Studio</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="importmap">{"imports":{"three":"../../../vendor/three/build/three.module.js","three/addons/":"../../../vendor/three/examples/jsm/"}}</script>
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="#"><span class="brandmark">a<span>.</span></span><span>ATELIER <small>SPATIAL DESIGN</small></span></a><div class="header-center">EXHIBITION DESIGN <span>/</span> LAYOUT STUDIO</div><div class="header-right"><span class="status-dot"></span> LOCAL WORKSPACE <span class="avatar">A</span></div></header>
+  <main>
+    <div class="page-heading"><div><div class="eyebrow"><span></span> YOUR WORKSPACE <b>/</b> EXHIBITION 01</div><h1>Exhibit Layout Studio<span>.</span></h1><p>Shape the space. Set the scene. Save the moment.</p></div><div class="heading-meta"><span>PROJECT 001</span><strong>The quiet collection</strong></div></div>
+    <div class="workspace">
+      <section class="canvas-card" aria-label="Gallery preview"><div class="canvas-top"><div><span class="live-dot"></span> LIVE PREVIEW <span class="divider"></span> <span class="muted">GALLERY 01</span></div><div class="canvas-actions"><button id="overview" class="active">Overview</button><button id="person">Person view</button></div></div><div id="viewport"><div class="scene-label"><span>01 / SPATIAL STUDY</span><strong>The quiet<br>collection<span>.</span></strong></div><div class="axis"><span>Y</span><i></i><b>X</b></div><div class="canvas-hint"><span>◉</span> DRAG TO ORBIT <em>·</em> SCROLL TO ZOOM</div></div><div class="canvas-bottom"><div><span class="tiny-square"></span> GALLERY SPACE <span class="slash">/</span> <span>8M × 7M</span></div><div>DESIGNED IN SPACE <span class="spark">✳</span></div></div></section>
+      <aside class="sidebar"><div class="panel-intro"><div><div class="eyebrow">LAYOUT EDITOR <b>/</b> 01</div><h2>Make it yours<span>.</span></h2><p>Select an element and make your adjustments.</p></div><span class="settings-icon">⌘</span></div>
+        <div class="section-title"><span>01</span><h3>ELEMENT</h3><span class="section-line"></span></div>
+        <label class="field-label" for="element">SELECT OBJECT</label><div class="select-wrap"><select id="element"><option value="display">Plinth &amp; panel group</option><option value="bench">Gallery bench</option><option value="plinth">Plinth</option><option value="panel">Display panel</option></select></div>
+        <div class="object-card"><div class="object-icon">▱</div><div><strong id="object-name">Plinth &amp; panel group</strong><small id="object-type">GROUP · 2 OBJECTS</small></div><span class="object-number">01</span></div>
+        <div class="section-title adjust-title"><span>02</span><h3>ADJUSTMENTS</h3><span class="section-line"></span></div>
+        <div class="input-grid"><label>POSITION X <span class="input-shell"><input id="pos-x" type="number" step="0.1"><i>m</i></span></label><label>POSITION Z <span class="input-shell"><input id="pos-z" type="number" step="0.1"><i>m</i></span></label></div>
+        <label class="field-label rotation-label" for="rotation">ROTATION <span>Y AXIS</span></label><div class="rotation-row"><input id="rotation-range" type="range" min="-180" max="180" step="1"><span class="input-shell rotation-input"><input id="rotation" type="number" min="-180" max="180" step="1"><i>°</i></span></div>
+        <div class="visibility"><div><strong>Visible in scene</strong><small>Show this element in the gallery</small></div><label class="switch"><input id="visible" type="checkbox"><span></span></label></div><p id="message" class="message" role="status"></p>
+        <div class="section-title revision-title"><span>03</span><h3>LAYOUT REVISIONS</h3><span class="section-line"></span></div><div class="revision-row"><input id="revision-name" type="text" placeholder="Name this layout" maxlength="60"><button id="save" class="dark-button">Save <span>↗</span></button></div><div class="revision-row second"><select id="revisions" aria-label="Saved revisions"><option value="">Saved layouts</option></select><button id="load" title="Load selected revision">Load</button><button id="delete" title="Delete selected revision">Delete</button></div><div class="bottom-actions"><button id="reset">↺ &nbsp; Reset layout</button><div><button id="export">Export JSON</button><button id="import">Import JSON ↗</button><input id="file" type="file" accept="application/json,.json" hidden></div></div>
+      </aside>
+    </div><footer><span>ATELIER <b>© 2025</b></span><span>A LITTLE SPACE FOR BIG IDEAS <span>✳</span></span><span>MADE FOR CREATORS, EVERYWHERE.</span></footer>
+  </main><script type="module" src="app.js"></script>
+</body></html>

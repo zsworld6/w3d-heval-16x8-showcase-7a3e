@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vibe Draw — Your little world</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{"imports":{"three":"../../../vendor/three/build/three.module.js","three/addons/":"../../../vendor/three/examples/jsm/"}}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><div class="brand-icon">✳</div><div><strong>vibe draw</strong><small>YOUR CREATIVE PLAYGROUND</small></div></div>
+    <nav class="tabs" aria-label="Workspace"><button id="canvas-tab">✎ <span>2D Canvas</span></button><button id="world-tab" class="active">◇ <span>3D World</span></button></nav>
+    <div class="top-right"><span class="offline"><i></i> Saved locally</span><button class="export" id="export">↗ <span>Export scene</span></button></div>
+  </header>
+  <main>
+    <aside class="sidebar">
+      <div class="sidebar-heading"><div><div class="eyebrow">YOUR WORKSPACE</div><h1>World builder <span>✦</span></h1><p>A little space for big ideas.</p></div><button class="icon-btn" title="Workspace settings">⚙</button></div>
+      <div class="rule"></div>
+      <div class="section-title"><span>ADD TO YOUR WORLD</span><span class="tiny">✳</span></div>
+      <p class="hint">Start with a shape and make it yours.</p>
+      <div class="shape-grid"><button data-add="box"><span class="shape-icon lavender">⬡</span><strong>Cube</strong><small>Building block</small></button><button data-add="sphere"><span class="shape-icon peach">◉</span><strong>Sphere</strong><small>Nice and round</small></button><button data-add="cylinder"><span class="shape-icon mint">▤</span><strong>Cylinder</strong><small>Stack it up</small></button><button data-add="cone"><span class="shape-icon yellow">△</span><strong>Cone</strong><small>Pointy things</small></button></div>
+      <div class="rule"></div>
+      <div class="section-title"><span>SCENE OBJECTS</span><span id="object-count" class="count">0</span></div>
+      <div id="object-list" class="object-list"></div>
+      <div class="sidebar-bottom"><div class="tip-icon">✧</div><div><strong>A little tip</strong><p>Click an object to select it. Drag to orbit around your world.</p></div></div>
+    </aside>
+    <section class="workspace" id="world-view">
+      <div id="viewport"></div>
+      <div class="scene-label"><div class="scene-icon">✳</div><div><strong>My world</strong><small>YOUR 3D PLAYGROUND</small></div><span class="chevron">⌄</span></div>
+      <div class="view-badge"><span>●</span> PERSPECTIVE <b>⌄</b></div>
+      <div class="axis"><span class="axis-y">Y</span><span class="axis-x">X</span><span class="axis-z">Z</span></div>
+      <div class="world-footer"><div class="footer-pill"><span>✥</span> Drag to orbit <i></i> <span>⌕</span> Scroll to zoom <i></i> <span>◉</span> Click to select</div><div class="zoom-pill"><button id="zoom-out" aria-label="Zoom out">−</button><span>100%</span><button id="zoom-in" aria-label="Zoom in">+</button></div></div>
+    </section>
+    <section class="workspace canvas-view hidden" id="canvas-view"><div class="canvas-note"><span>✎</span><h2>A blank canvas for big ideas.</h2><p>Sketch something wonderful, then head to your world to bring it to life.</p></div><canvas id="drawing"></canvas><div class="drawing-tools"><button id="pen" class="selected">✎</button><button id="erase">⌫</button><button id="clear-drawing">Clear canvas</button></div></section>
+    <aside class="inspector">
+      <div class="inspector-top"><div><div class="eyebrow">MAKE IT YOURS</div><h2>Inspector</h2></div><span>✧</span></div>
+      <div id="no-selection" class="empty-inspector"><div class="empty-icon">◇</div><strong>Nothing selected</strong><p>Select an object in your world to edit its properties.</p></div>
+      <div id="properties" class="hidden"><div class="section-title"><span>OBJECT</span><button id="delete-object" class="text-button">Delete</button></div><label>Name<input id="object-name" type="text"></label><label>Color<input id="object-color" type="color"></label><div class="section-title space-top"><span>TRANSFORM</span></div><div id="transforms"></div></div>
+      <div class="persistence"><div class="section-title"><span>YOUR WORLD</span><span>✦</span></div><p>Keep your creations safe on this device.</p><button id="save-world" class="save-button">↓ &nbsp; Save World</button><div class="save-actions"><button id="load-world">Load World</button><button id="clear-world">Clear Saved World</button></div><div id="status" role="status" aria-live="polite">Your world stays on this device.</div></div>
+    </aside>
+  </main>
+  <script type="module" src="app.js"></script>
+</body></html>

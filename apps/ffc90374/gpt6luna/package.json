@@ -1,0 +1,8 @@
+{
+  "name": "periodic-centroid-cell-workbench",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "start": "python3 -m http.server 8080" },
+  "dependencies": { "three": "0.160.1" }
+}

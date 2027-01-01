@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "routes": [
+    { "id": "private-main", "rate": 0.19, "offset": 0.12 },
+    { "id": "private-east", "rate": 0.17, "offset": 0.38 },
+    { "id": "private-west", "rate": 0.15, "offset": 0.64 },
+    { "id": "private-uplink-a", "rate": 0.18, "offset": 0.27 },
+    { "id": "private-uplink-b", "rate": 0.16, "offset": 0.79 },
+    { "id": "mobile-a", "rate": 0.18, "offset": 0.51 },
+    { "id": "mobile-b", "rate": 0.16, "offset": 0.03 }
+  ]
+}

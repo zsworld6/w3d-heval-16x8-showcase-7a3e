@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f6f7f3" />
+  <title>Robot Queue Studio</title>
+  <link rel="stylesheet" href="./style.css" />
+  <script type="importmap">{"imports":{"three":"../../../vendor/three/build/three.module.js","three/addons/":"../../../vendor/three/examples/jsm/"}}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark"><span></span><span></span><span></span><span></span></div><div><strong>ROBOT QUEUE</strong><small>STUDIO</small></div></div>
+    <div class="top-center"><span class="tiny-dot"></span> YOUR ROBOT PLAYGROUND</div>
+    <div class="top-right"><span class="status-dot"></span> SYSTEM READY <span class="version">V 1.0</span></div>
+  </header>
+  <main class="workspace">
+    <section class="intro"><div><div class="eyebrow"><span></span> THE PLAYGROUND <span class="slash">/</span> WORKSPACE 01</div><h1>Make your move<span>.</span></h1><p>Build a sequence. Press play. See where your ideas take you.</p></div><div class="intro-aside"><span>CREATIVE CODING,</span><strong>ONE STEP AT A TIME <span>↗</span></strong></div></section>
+    <div class="studio-grid">
+      <section class="arena-panel panel">
+        <div class="panel-heading"><div><div class="section-kicker"><span class="orange-square"></span> LIVE VIEW <span class="muted">/ 01</span></div><h2>The arena <span class="heading-dot">●</span></h2></div><div class="view-pill"><span></span> 3D VIEW</div></div>
+        <div class="scene-wrap"><div id="scene" aria-label="3D robot arena"></div><div class="scene-top"><span><b>●</b> LIVE SIMULATION</span><span>GRID 10 × 10</span></div><div class="scene-hint"><span>↻</span> DRAG TO ORBIT <i></i> SCROLL TO ZOOM</div><div class="axis"><span>Y</span><b>+</b><em>X</em></div></div>
+        <div class="arena-footer"><div class="robot-label"><div class="mini-bot">▣</div><div><strong>RŌ-01</strong><small>YOUR ROBOT COMPANION</small></div></div><div class="pose"><div><small>POSITION</small><strong id="position">0, 0</strong></div><div><small>HEADING</small><strong id="heading">0°</strong></div><div><small>STATUS</small><strong id="robot-status"><span class="status-dot"></span> READY</strong></div></div></div>
+      </section>
+      <section class="queue-panel panel"><div class="panel-heading queue-heading"><div><div class="section-kicker"><span class="orange-square"></span> PROGRAM <span class="muted">/ 02</span></div><h2>Action queue <span class="heading-dot">●</span></h2><p>Give your robot a little direction.</p></div><div class="step-count"><strong id="count">04</strong><small>STEPS</small></div></div>
+        <div class="queue-content"><div class="list-label"><span>YOUR SEQUENCE</span><span>DRAG YOUR IDEAS INTO MOTION <span>↘</span></span></div><div id="queue" class="queue-list"></div><div class="add-label"><span>ADD AN ACTION</span><span>+</span></div><div class="add-buttons"><button data-add="move"><span class="add-icon move">↑</span><span><b>Move</b><small>GO FORWARD</small></span><em>+</em></button><button data-add="turn"><span class="add-icon turn">↻</span><span><b>Turn</b><small>CHANGE ANGLE</small></span><em>+</em></button><button data-add="jump"><span class="add-icon jump">⌁</span><span><b>Jump</b><small>TAKE A LEAP</small></span><em>+</em></button></div></div>
+        <div class="queue-bottom"><div id="message" class="message" role="status"><span>✦</span> Ready when you are. Let’s get moving!</div><div class="play-row"><button id="play" class="play-button"><span>▶</span> Play sequence <b>↗</b></button><button id="reset" class="reset-button" title="Reset robot">↺ <span>Reset</span></button></div></div>
+      </section>
+    </div>
+    <section class="utility"><div class="utility-title"><span>✳</span><div><strong>YOUR WORK, YOUR WAY.</strong><small>Pick up right where you left off.</small></div></div><div class="utility-actions"><button id="sample"><span>▤</span> Load sample</button><button id="save"><span>↓</span> Save</button><button id="load"><span>↑</span> Load JSON</button><input id="file" type="file" accept=".json,application/json" hidden></div></section>
+    <footer><span>MADE FOR CURIOUS MINDS <b>✳</b></span><span>ROBOT QUEUE STUDIO &nbsp; © 2025</span><span>GO ON, MAKE SOMETHING MOVE. <b>↗</b></span></footer>
+  </main>
+  <script type="module" src="./app.js"></script>
+</body></html>

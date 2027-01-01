@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="./source/">
+  <title>Seabed Studio — Ocean Explorer</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./trench.css">
+  <script type="importmap">{"imports":{"three":"../../../../vendor/three/build/three.module.js","three/addons/":"../../../../vendor/three/examples/jsm/"}}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-mark">≋</div><div class="brand"><strong>SEABED<span> / </span>STUDIO</strong><small>OCEAN EXPLORER</small></div>
+    <div class="top-right"><span class="live-dot"></span> LIVE ENVIRONMENT <span class="top-divider"></span> <span class="top-index">01 / 01</span></div>
+  </header>
+  <aside class="workspace">
+    <div class="workspace-top"><span>WORKSPACE <span class="slash">/</span> TERRAIN</span><span class="workspace-number">01</span></div>
+    <button class="panel-toggle" id="panel-toggle" type="button" aria-expanded="true" aria-controls="trench-panel"><span class="toggle-icon">⌁</span><span>Seabed Trench<small>EXCAVATION TOOL</small></span><span class="chevron">⌃</span></button>
+    <section id="trench-panel" class="panel">
+      <div class="panel-intro"><div><span class="eyebrow">TERRAIN MODIFIER <b>01</b></span><h1>Shape the<br><em>ocean floor.</em></h1></div><div class="target-icon">⌖</div></div>
+      <p class="description">Define an area to carve into the seabed. Adjust the parameters below, then apply your trench.</p>
+      <form id="trench-form" novalidate>
+        <div class="section-heading"><span>01</span> POSITION <i></i><small>WORLD COORDINATES</small></div>
+        <div class="field-grid">
+          <label>Center X <span class="input-wrap"><input id="centerX" name="centerX" type="number" value="0" min="-512" max="512" step="any"><span>m</span></span></label>
+          <label>Center Z <span class="input-wrap"><input id="centerZ" name="centerZ" type="number" value="0" min="-512" max="512" step="any"><span>m</span></span></label>
+        </div>
+        <div class="section-heading second"><span>02</span> DIMENSIONS <i></i><small>METERS / DEGREES</small></div>
+        <div class="field-grid">
+          <label>Length <span class="input-wrap"><input id="length" name="length" type="number" value="120" min="1" max="1024" step="any"><span>m</span></span></label>
+          <label>Width <span class="input-wrap"><input id="width" name="width" type="number" value="60" min="1" max="1024" step="any"><span>m</span></span></label>
+          <label>Depth <span class="input-wrap"><input id="depth" name="depth" type="number" value="300" min="1" max="1000" step="any"><span>m</span></span></label>
+          <label>Heading <span class="input-wrap"><input id="heading" name="heading" type="number" value="0" min="-360" max="360" step="any"><span>°</span></span></label>
+        </div>
+        <p class="field-note">Depth is measured below sea level. Heading rotates from the X axis toward Z.</p>
+        <button class="apply" type="submit"><span>Apply Trench</span><span>↗</span></button>
+        <button class="reset" id="reset" type="button"><span>↺</span> Reset Terrain</button>
+      </form>
+      <div class="status"><span class="status-indicator"></span><div><span class="status-label">TERRAIN STATUS</span><p id="status" role="status" aria-live="polite">Original terrain <span>— no trench applied</span></p></div></div>
+    </section>
+    <div class="workspace-footer"><span>SEABED STUDIO</span><span>V 1.0</span></div>
+  </aside>
+  <div class="scene-label"><span class="scene-dot"></span> LIVE VIEW <span class="scene-line"></span> <span>PROCEDURAL OCEAN</span></div>
+  <div class="scene-bottom"><div><span class="crosshair">＋</span> EXPLORE THE DEPTHS</div><div class="controls-hint"><span>W A S D</span> MOVE <span>CLICK + DRAG</span> LOOK <span>SHIFT</span> SPEED</div></div>
+  <script type="module" src="./script.js"></script>
+  <script type="module" src="./trench.js"></script>
+</body>
+</html>

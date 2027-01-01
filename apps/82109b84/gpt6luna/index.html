@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orbit Timeline</title>
+  <style>
+    :root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; overflow: hidden; background: #030712; color: #eef4ff; }
+    canvas { display: block; width: 100%; height: 100%; }
+    .panel { position: fixed; z-index: 2; left: 22px; bottom: 22px; width: min(560px, calc(100vw - 32px)); padding: 18px; border: 1px solid rgba(160,190,255,.2); border-radius: 18px; background: rgba(8,15,32,.83); box-shadow: 0 20px 70px rgba(0,0,0,.4); backdrop-filter: blur(18px); }
+    .heading { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:16px; }
+    .eyebrow { color:#8db7ff; font-size:10px; font-weight:750; letter-spacing:.18em; text-transform:uppercase; }
+    h1 { font-size:19px; line-height:1.2; margin:4px 0 0; letter-spacing:-.03em; }
+    .status { display:flex; align-items:center; gap:7px; color:#b8c5dc; font-size:12px; white-space:nowrap; padding-top:5px; }
+    .dot { width:7px; height:7px; border-radius:50%; background:#67758f; }
+    .status.playing .dot { background:#7be0b2; box-shadow:0 0 12px #7be0b2; }
+    .timeline-row { display:grid; grid-template-columns:1fr 132px; gap:14px; align-items:center; }
+    .label-row { display:flex; justify-content:space-between; align-items:center; color:#94a3bd; font-size:11px; margin-bottom:6px; }
+    input[type=range] { width:100%; accent-color:#87aaff; cursor:pointer; }
+    .timebox { display:flex; align-items:center; gap:7px; height:38px; border:1px solid rgba(160,190,255,.2); border-radius:10px; padding:0 10px; background:rgba(255,255,255,.045); }
+    .timebox input { width:100%; min-width:0; border:0; outline:0; background:transparent; color:#f4f7ff; font:600 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .timebox span { color:#7f91ae; font-size:11px; }
+    .actions { display:flex; gap:8px; align-items:center; margin-top:14px; }
+    button, select { height:36px; border:1px solid rgba(160,190,255,.2); border-radius:10px; background:#121d34; color:#e7eeff; font:600 12px inherit; padding:0 12px; cursor:pointer; }
+    button:hover, select:hover { background:#1a2a49; border-color:rgba(160,190,255,.4); }
+    button.primary { background:#dbe8ff; color:#10203d; border-color:#dbe8ff; min-width:88px; }
+    button.primary:hover { background:white; }
+    .spacer { flex:1; }
+    select { min-width:104px; }
+    .error { min-height:16px; margin-top:9px; color:#ff9e9e; font-size:11px; }
+    .hint { position:fixed; right:22px; top:20px; color:rgba(211,224,255,.64); font-size:11px; letter-spacing:.04em; }
+    @media (max-width:560px) {
+      .panel { left:12px; bottom:12px; width:calc(100vw - 24px); padding:15px; border-radius:15px; }
+      .timeline-row { grid-template-columns:1fr 112px; gap:10px; }
+      .actions { gap:6px; }
+      button, select { padding:0 9px; font-size:11px; }
+      button.primary { min-width:70px; }
+      select { min-width:91px; }
+      .hint { top:12px; right:13px; }
+    }
+  </style>
+  <script type="importmap">
+    { "imports": { "three": "../../../vendor/three/build/three.module.js", "three/addons/": "../../../vendor/three/examples/jsm/" } }
+  </script>
+</head>
+<body>
+  <section class="panel" aria-label="Orbit timeline controls">
+    <div class="heading"><div><div class="eyebrow">Solar system · simulation</div><h1>Orbit timeline</h1></div><div class="status" id="status"><i class="dot"></i><span id="statusText">Paused</span></div></div>
+    <div class="timeline-row">
+      <div><div class="label-row"><label for="timeline">TIMELINE</label><span>0 — 100 years</span></div><input id="timeline" type="range" min="0" max="100" value="0" step="0.01" aria-label="Simulation time in years"></div>
+      <label class="timebox"><input id="timeInput" type="text" inputmode="decimal" value="0.00" aria-label="Simulation time in years"><span>yr</span></label>
+    </div>
+    <div class="actions">
+      <button id="play" class="primary" type="button">▶ Play</button><button id="back" type="button" aria-label="Step back">− Step</button><button id="forward" type="button" aria-label="Step forward">+ Step</button><button id="reset" type="button">Reset</button><span class="spacer"></span>
+      <select id="speed" aria-label="Playback speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="5">5×</option></select>
+    </div>
+    <div class="error" id="error" role="status" aria-live="polite"></div>
+  </section>
+  <div class="hint">DRAG TO ORBIT · SCROLL TO ZOOM</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x030712);
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    document.body.appendChild(renderer.domElement);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+
+    // Procedural star field keeps the scene completely local.
+    const starGeometry = new THREE.BufferGeometry();
+    const starPositions = [];
+    let seed = 82109;
+    const random = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    for (let i = 0; i < 900; i++) {
+      const u = random() * 2 - 1, a = random() * Math.PI * 2, radius = 150 + random() * 50;
+      const s = Math.sqrt(1 - u * u);
+      starPositions.push(radius * s * Math.cos(a), radius * u, radius * s * Math.sin(a));
+    }
+    starGeometry.setAttribute('position', new THREE.Float32BufferAttribute(starPositions, 3));
+    scene.add(new THREE.Points(starGeometry, new THREE.PointsMaterial({ color: 0x9eb7e8, size: .65, sizeAttenuation: true, transparent: true, opacity: .8 })));
+
+    const monolith = new THREE.Mesh(new THREE.BoxGeometry(1, 2, 1), new THREE.MeshStandardMaterial({ color: 0x03050a, roughness: .28, metalness: .5 }));
+    scene.add(monolith);
+    const sun = new THREE.Mesh(new THREE.SphereGeometry(.85, 32, 32), new THREE.MeshBasicMaterial({ color: 0xffd17a }));
+    scene.add(sun);
+    const sunGlow = new THREE.PointLight(0xffcf83, 2.4, 60);
+    scene.add(sunGlow);
+
+    const directionalLight = new THREE.DirectionalLight(0xffffff, 1.5);
+    directionalLight.position.set(1, 1, 1); scene.add(directionalLight);
+    scene.add(new THREE.AmbientLight(0x8899bb, .35));
+
+    const planetSpecs = [
+      { name: 'Mercury', radius: .2, orbit: 2, color: 0x9d8e80, period: .24, spin: .85, tilt: 0 },
+      { name: 'Venus', radius: .4, orbit: 4, color: 0xd8ad72, period: .62, spin: -.22, tilt: 0 },
+      { name: 'Earth', radius: .5, orbit: 6, color: 0x438de3, period: 1, spin: 1, tilt: 0 },
+      { name: 'Mars', radius: .35, orbit: 8, color: 0xd76546, period: 1.88, spin: .97, tilt: 0 },
+      { name: 'Jupiter', radius: 1, orbit: 12, color: 0xc99a72, period: 11.86, spin: 2.4, tilt: 0 },
+      { name: 'Saturn', radius: .7, orbit: 16, color: 0xd8c391, period: 29.46, spin: 2.2, tilt: 0, ring: [ .9, 1.3 ], ringColor: 0xc9ae78 },
+      { name: 'Uranus', radius: .7, orbit: 18, color: 0x7bd2d5, period: 84, spin: 1.4, tilt: Math.PI / 2, ring: [ 1, 1.1 ], ringColor: 0x92b7b7 },
+      { name: 'Neptune', radius: .7, orbit: 20, color: 0x426bd0, period: 164.8, spin: 1.5, tilt: 0 }
+    ];
+    const planets = planetSpecs.map((spec, index) => {
+      const mesh = new THREE.Mesh(new THREE.SphereGeometry(spec.radius, 32, 32), new THREE.MeshPhongMaterial({ color: spec.color, shininess: 28 }));
+      mesh.rotation.z = spec.tilt;
+      if (spec.ring) {
+        const ring = new THREE.Mesh(new THREE.RingGeometry(spec.ring[0], spec.ring[1], 48), new THREE.MeshLambertMaterial({ color: spec.ringColor, side: THREE.DoubleSide, transparent: true, opacity: .78 }));
+        ring.rotation.x = Math.PI / 2;
+        mesh.add(ring);
+      }
+      scene.add(mesh);
+      const orbit = new THREE.Mesh(new THREE.RingGeometry(spec.orbit - .012, spec.orbit + .012, 160), new THREE.MeshBasicMaterial({ color: 0x59709b, transparent: true, opacity: .3, side: THREE.DoubleSide }));
+      orbit.rotation.x = Math.PI / 2; scene.add(orbit);
+      return { ...spec, mesh, phase: index * .37 };
+    });
+
+    camera.position.z = 7; camera.position.y = 1;
+    const MAX_TIME = 100, STEP = 1, DEFAULT_SPEED = '1';
+    let simulationTime = 0, playing = false, speed = Number(DEFAULT_SPEED), lastFrame = performance.now();
+    const timeline = document.getElementById('timeline');
+    const input = document.getElementById('timeInput');
+    const error = document.getElementById('error');
+    const playButton = document.getElementById('play');
+    const status = document.getElementById('status');
+    const statusText = document.getElementById('statusText');
+    const speedSelect = document.getElementById('speed');
+    const formatTime = value => value.toFixed(2);
+    function renderTime() {
+      timeline.value = String(simulationTime);
+      input.value = formatTime(simulationTime);
+      planets.forEach(p => {
+        const angle = p.phase + (simulationTime / p.period) * Math.PI * 2;
+        p.mesh.position.set(Math.cos(angle) * p.orbit, 0, Math.sin(angle) * p.orbit);
+        p.mesh.rotation.y = (simulationTime * p.spin * .55) % (Math.PI * 2);
+      });
+    }
+    function setPlaying(value) {
+      playing = value;
+      playButton.textContent = playing ? 'Ⅱ Pause' : '▶ Play';
+      statusText.textContent = playing ? 'Playing' : 'Paused';
+      status.classList.toggle('playing', playing);
+    }
+    function seek(value) { simulationTime = Math.max(0, Math.min(MAX_TIME, value)); renderTime(); }
+    timeline.addEventListener('input', () => { error.textContent = ''; seek(Number(timeline.value)); });
+    function commitInput() {
+      const raw = input.value.trim();
+      const value = Number(raw);
+      if (!raw || !Number.isFinite(value) || value < 0 || value > MAX_TIME) {
+        input.value = formatTime(simulationTime);
+        error.textContent = `Enter a time from 0 to ${MAX_TIME} years.`;
+        return;
+      }
+      error.textContent = '';
+      seek(value);
+    }
+    input.addEventListener('change', commitInput);
+    input.addEventListener('keydown', event => { if (event.key === 'Enter') { commitInput(); input.blur(); } });
+    playButton.addEventListener('click', () => {
+      if (playing) setPlaying(false);
+      else { if (simulationTime >= MAX_TIME) seek(0); setPlaying(true); }
+    });
+    document.getElementById('back').addEventListener('click', () => { setPlaying(false); seek(simulationTime - STEP); });
+    document.getElementById('forward').addEventListener('click', () => { setPlaying(false); seek(simulationTime + STEP); });
+    document.getElementById('reset').addEventListener('click', () => {
+      setPlaying(false); speedSelect.value = DEFAULT_SPEED; speed = Number(DEFAULT_SPEED); error.textContent = ''; seek(0);
+    });
+    speedSelect.addEventListener('change', () => { speed = Number(speedSelect.value); });
+
+    function frame(now) {
+      const delta = Math.min((now - lastFrame) / 1000, .1); lastFrame = now;
+      if (playing) {
+        simulationTime = Math.min(MAX_TIME, simulationTime + delta * speed * 4);
+        renderTime();
+        if (simulationTime >= MAX_TIME) setPlaying(false);
+      }
+      controls.update(); renderer.render(scene, camera); requestAnimationFrame(frame);
+    }
+    renderTime(); requestAnimationFrame(frame);
+    window.addEventListener('resize', () => {
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+    });
+  </script>
+</body>
+</html>

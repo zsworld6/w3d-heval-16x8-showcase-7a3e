@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "queue": [
+    { "type": "move", "value": 2.5 },
+    { "type": "turn", "value": 90 },
+    { "type": "move", "value": 2 },
+    { "type": "jump", "value": 2.5 },
+    { "type": "turn", "value": -45 },
+    { "type": "move", "value": 1.5 }
+  ]
+}

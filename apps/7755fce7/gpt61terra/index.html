@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fieldwork — Terrain Survey</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{"imports":{"three":"../../../vendor/three/build/three.module.js","three/addons/":"../../../vendor/three/examples/jsm/"}}</script>
+  <script src="./source/js/perlin.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">✳</span><span>FIELDWORK <small>/ LAB 01</small></span></div>
+    <div class="top-right"><span class="status-dot"></span> PROCEDURAL STUDIES <span class="top-divider"></span> TERRAIN SURVEY</div>
+  </header>
+  <main class="workspace">
+    <section class="intro"><div><div class="eyebrow"><span>EXPERIMENT 001</span><span class="eyebrow-line"></span> INTERACTIVE STUDY</div><h1>Terrain survey<span>.</span></h1><p>Explore a living landscape. Place your survey posts and observe the terrain over time.</p></div><div class="intro-index">FIELD NOTES <strong>01 <span>/</span> 03</strong></div></section>
+    <div class="editor">
+      <section class="viewport" aria-label="Interactive terrain view">
+        <div class="view-top"><span><i></i> LIVE TERRAIN</span><span>NOISE STUDY / 001</span></div>
+        <div id="canvas-container"></div>
+        <div class="view-bottom"><div><span class="view-label">PERSPECTIVE VIEW</span><br><span class="view-hint">Drag to orbit <b>·</b> Scroll to zoom <b>·</b> Click a post to select</span></div><div class="axis"><span>↗</span> XYZ</div></div>
+      </section>
+      <aside class="panel">
+        <div class="panel-heading"><div><span class="section-kicker">SURVEY CONTROLS</span><h2>Field station</h2></div><span class="panel-icon">⌁</span></div>
+        <div class="panel-content">
+          <div class="section-title"><span>01</span><h3>Timeline</h3><span class="section-note" id="play-status">● LIVE</span></div>
+          <p class="section-description">Control the evolution of the landscape.</p>
+          <div class="time-display"><div><span>ELAPSED TIME</span><strong id="time-readout">00.00 <small>SEC</small></strong></div><div class="wave">⌁⌁⌁</div></div>
+          <div class="timeline-controls"><button id="toggle-time" class="button dark">Ⅱ &nbsp; Pause</button><div class="time-input-wrap"><input id="time-input" type="number" step="0.1" value="0" aria-label="Time in seconds"><span>SEC</span></div><button id="apply-time" class="button outline">Apply Time</button></div>
+          <div class="divider"></div>
+          <div class="section-title"><span>02</span><h3>Survey posts</h3><span class="section-note">03 POINTS</span></div>
+          <p class="section-description">Select a post to inspect or reposition it.</p>
+          <div id="post-list" class="post-list"></div>
+          <div class="coordinate-heading"><span>POSITION / LOCAL COORDINATES</span><span>−10 TO 10</span></div>
+          <div class="coordinate-row"><label><span>X</span><input id="post-x" type="number" step="0.1" aria-label="Local x coordinate"></label><label><span>Y</span><input id="post-y" type="number" step="0.1" aria-label="Local y coordinate"></label></div>
+          <button id="move-post" class="button move">Move Selected <span>↗</span></button>
+          <div id="error" role="alert" aria-live="polite"></div>
+          <div class="panel-footer"><button id="reset-survey">↺ &nbsp; Reset Survey</button><span>MIN. SPACING 2.0</span></div>
+        </div>
+      </aside>
+    </div>
+    <footer><span>PROCEDURAL GENERATION <b> / </b> TERRAIN SURVEY EDITOR</span><span>MADE FOR EXPLORATION &nbsp; ✳</span></footer>
+  </main>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

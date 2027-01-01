@@ -1,0 +1,11 @@
+{
+  "flows": [
+    { "id": "dedicated-1", "rate": 1.32, "offset": 0.00 },
+    { "id": "dedicated-2", "rate": 1.20, "offset": 0.18 },
+    { "id": "dedicated-3", "rate": 1.14, "offset": 0.36 },
+    { "id": "backbone-1", "rate": 1.32, "offset": 0.12 },
+    { "id": "backbone-2", "rate": 1.20, "offset": 0.30 },
+    { "id": "mobile-1", "rate": 1.32, "offset": 0.08 },
+    { "id": "mobile-2", "rate": 1.20, "offset": 0.26 }
+  ]
+}

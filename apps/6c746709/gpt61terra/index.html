@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0a141b">
+  <title>Seabed Survey — Terrain Workbench</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script type="importmap">{"imports":{"three":"../../../vendor/three/build/three.module.js","three/addons/":"../../../vendor/three/examples/jsm/"}}</script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand"><div class="brand-mark"><span></span><span></span><span></span></div><div><div class="brand-name">SEABED <strong>SURVEY</strong></div><div class="brand-sub">TERRAIN EXPLORATION TOOL</div></div></div>
+      <div class="header-right"><span class="status-dot"></span><span> SYSTEM ONLINE</span><span class="header-divider"></span><span>WORKBENCH <b>01</b></span></div>
+    </header>
+    <main class="workspace">
+      <aside class="sidebar">
+        <div class="sidebar-intro"><div class="eyebrow"><span class="tiny-square"></span> SURVEY CONFIGURATION</div><h1>Shape the<br><em>unknown.</em></h1><p>Generate a seafloor, then explore the terrain one point at a time.</p></div>
+        <div class="section-heading"><span>01</span><h2>TERRAIN PARAMETERS</h2><i></i></div>
+        <form id="terrain-form" novalidate>
+          <div class="field"><div class="field-label"><label for="amplitude">Amplitude</label><span>HEIGHT</span></div><div class="input-wrap"><input id="amplitude" name="amplitude" type="number" value="3.5" min="0" max="10" step="0.1"><span>m</span></div><p>Vertical intensity of the terrain</p></div>
+          <div class="field"><div class="field-label"><label for="wavelength">Wavelength</label><span>FREQUENCY</span></div><div class="input-wrap"><input id="wavelength" name="wavelength" type="number" value="12" min="2" max="40" step="0.1"><span>m</span></div><p>Distance between terrain peaks</p></div>
+          <div class="field"><div class="field-label"><label for="phase">Phase shift</label><span>OFFSET</span></div><div class="input-wrap"><input id="phase" name="phase" type="number" value="0" min="-6.28" max="6.28" step="0.1"><span>rad</span></div><p>Displacement of the wave pattern</p></div>
+          <div class="field"><div class="field-label"><label for="resolution">Grid resolution</label><span>DETAIL</span></div><div class="input-wrap"><input id="resolution" name="resolution" type="number" value="80" min="10" max="200" step="1"><span>cells</span></div><p>Number of subdivisions per side</p></div>
+          <div id="validation" class="validation" role="alert" aria-live="polite"></div>
+          <button class="rebuild" type="submit"><span>↻</span> Rebuild terrain <span class="button-arrow">↗</span></button>
+          <button class="reset" id="reset" type="button">Reset to defaults <span>↺</span></button>
+        </form>
+        <div class="sidebar-foot"><span class="foot-icon">✳</span><span>PROCEDURAL SURVEY SYSTEM<br><b>Built for curious minds.</b></span></div>
+      </aside>
+      <section class="main-panel">
+        <div class="panel-top"><div><div class="eyebrow muted">EXPLORATION / <span>SEABED MODEL</span></div><h2>Terrain overview <span class="title-dot">.</span></h2></div><div class="model-tag"><span></span> LIVE MODEL</div></div>
+        <div class="viewport" id="viewport">
+          <div class="viewport-top"><div><span class="view-index">FIG. 01</span><span class="view-line"></span><span>PROCEDURAL BATHYMETRY</span></div><div class="view-mode"><span></span> 3D VIEW</div></div>
+          <div class="scene-label"><div class="crosshair">＋</div><div>SEAFLOOR<br><strong>RECONSTRUCTION</strong></div></div>
+          <div class="axis"><span class="axis-y">Y</span><div><span class="axis-z">Z</span><span class="axis-x">X</span></div></div>
+          <div class="viewport-bottom"><div><span class="legend-line sea"></span> SEA LEVEL <span class="legend-line terrain"></span> SEABED TERRAIN</div><div class="viewport-coord">SURVEY AREA &nbsp; / &nbsp; 40 × 40 M</div></div>
+        </div>
+        <div class="below-view"><div class="interaction"><div class="interaction-icon">⌁</div><div><strong>Navigate the model</strong><p>Drag to orbit <span>·</span> Scroll to zoom <span>·</span> Click terrain to probe</p></div></div><div class="view-count"><span>MODEL STATUS</span><strong><i></i> READY TO EXPLORE</strong></div></div>
+        <div class="bottom-grid"><section class="probe-card"><div class="section-heading"><span>02</span><h2>POINT INSPECTOR</h2><i></i><span class="probe-badge" id="probe-status">AWAITING INPUT</span></div><div class="probe-content"><div class="probe-icon">⌖</div><div class="probe-copy"><strong id="probe-title">No point selected</strong><p id="probe-description">Click anywhere on the terrain to inspect its coordinates.</p></div><div class="coordinates"><div><span>X POSITION</span><strong id="coord-x">— <small>m</small></strong></div><div><span>Y ELEVATION</span><strong id="coord-y">— <small>m</small></strong></div><div><span>Z POSITION</span><strong id="coord-z">— <small>m</small></strong></div></div></div></section><section class="note-card"><div class="note-icon">✳</div><div><span>FIELD NOTE / 001</span><p>Every point tells a story.<br><strong>Start exploring.</strong></p></div><span class="note-arrow">↗</span></section></div>
+        <footer><span>SEABED SURVEY <b>© 2025</b></span><span>AN INTERACTIVE TERRAIN STUDY <b> / &nbsp; V 1.0</b></span></footer>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="main.js"></script>
+</body>
+</html>

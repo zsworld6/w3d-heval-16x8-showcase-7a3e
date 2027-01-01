@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Web Render Engine — Route Studio</title>
+  <link rel="stylesheet" href="./style.css" />
+  <script type="importmap">{"imports":{"three":"../../../vendor/three/build/three.module.js","three/addons/":"../../../vendor/three/examples/jsm/"}}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><div class="brand-icon">◇</div><div><strong>WEB RENDER ENGINE</strong><small>3D WORKSPACE</small></div></div>
+    <div class="top-center"><span class="status-dot"></span> Workspace <span class="slash">/</span> <b>Route studio</b></div>
+    <div class="header-actions"><span class="offline"><span class="status-dot"></span> Offline ready</span><button id="theme" class="icon-btn" title="Switch theme" aria-label="Switch theme">☼</button><button id="screenshot" class="icon-btn" title="Take screenshot" aria-label="Take screenshot">▣</button></div>
+  </header>
+  <main class="workspace">
+    <aside class="sidebar">
+      <div class="section-heading"><span>WORKSPACE</span><span class="tiny">01</span></div>
+      <div class="nav-active"><span class="nav-icon">◈</span> Scene editor <span class="nav-arrow">›</span></div>
+      <div class="sidebar-divider"></div>
+      <div class="section-heading"><span>SCENE OBJECTS</span><span id="object-count" class="count">0</span></div>
+      <div id="object-list" class="object-list"></div>
+      <button id="load-demo" class="demo-button"><span>＋</span> Load route demo</button>
+      <label class="upload-button"><span>↑</span> Load local model<input id="file-input" type="file" accept=".obj,.fbx,.glb,.gltf,.splat" hidden /></label>
+      <p class="file-note">OBJ, FBX, GLB, GLTF or SPLAT</p>
+      <div class="sidebar-bottom"><div class="help-icon">?</div><div><b>Need a hand?</b><p>Drag to orbit · Right-drag to pan<br>Scroll to zoom</p></div></div>
+    </aside>
+    <section class="main-area">
+      <div class="page-title"><div><div class="eyebrow">YOUR WORKSPACE <span>/</span> SCENE EDITOR</div><h1>Route studio <span class="beta">BETA</span></h1><p>Bring your scene to life, one keyframe at a time.</p></div><div class="title-actions"><button id="grid-toggle" class="subtle-btn">▦ <span>Grid</span></button><button id="sky-toggle" class="subtle-btn">◐ <span>Skybox</span></button></div></div>
+      <div class="editor-layout">
+        <div class="viewport-column">
+          <div class="viewport" id="viewport"><div class="viewport-top"><div><span class="live-dot"></span> PERSPECTIVE <span class="viewport-sep">/</span> <span>3D VIEW</span></div><div class="viewport-badge">◎ &nbsp; LIVE VIEW</div></div><div class="viewport-bottom"><div class="navigation-hint"><span>◉</span> Drag to orbit <i></i> Right-click to pan <i></i> Scroll to zoom</div><div class="axis"><span class="axis-y">Y</span><span class="axis-x">X</span><span class="axis-z">Z</span></div></div></div>
+          <div class="timeline card"><div class="timeline-head"><div><div class="card-label">ANIMATION</div><h2>Timeline <span class="small-pill">KEYFRAMES</span></h2></div><div class="time-display"><span id="current-time">0.00</span><span class="time-slash"> / </span><span id="duration">4.00</span> <small>SEC</small></div></div><div class="scrub-row"><span>0:00</span><input id="time-slider" type="range" min="0" max="4" step="0.01" value="0" aria-label="Time slider"><span id="end-label">0:04</span></div><div class="timeline-foot"><div class="playback"><button id="restart" title="Restart" aria-label="Restart">↤</button><button id="play" class="play-button" title="Play" aria-label="Play">▶</button><button id="pause" title="Pause" aria-label="Pause">Ⅱ</button></div><div class="timeline-hint"><span class="key-diamond">◆</span> <span id="key-count">3 keyframes</span> <span class="hint-divider">|</span> Linear interpolation</div></div></div>
+        </div>
+        <aside class="inspector card"><div class="inspector-heading"><div><div class="card-label">MOTION CONTROLS</div><h2>Route editor</h2></div><span class="route-icon">⌁</span></div><p class="inspector-intro">Define a path for your model with translation keyframes.</p><div class="rule"></div><label class="field-label" for="model-select">SELECTED MODEL</label><select id="model-select" aria-label="Model selector"></select><div class="selected-info"><span class="selected-dot"></span><span id="selected-info">Select a model to edit its route</span><span class="ready">● READY</span></div><div class="rule"></div><div class="editor-label"><label class="field-label" for="route-json">ROUTE KEYFRAMES</label><span>JSON</span></div><p class="field-help">Set time in seconds and position as [x, y, z].</p><div class="code-wrap"><div class="code-top"><span><span class="code-dot"></span> route.json</span><span>↗</span></div><textarea id="route-json" spellcheck="false" aria-label="Route JSON"></textarea></div><div id="error" class="error" role="alert"></div><button id="apply-route" class="apply-button">Apply route <span>↗</span></button><div class="tip"><span>✦</span><p><b>Make it move</b><br>Adjust the keyframes, apply your route, then press play to preview.</p></div></aside>
+      </div>
+      <footer><span><span class="status-dot"></span> ENGINE ONLINE <span class="footer-sep">/</span> THREE.JS</span><span>MADE FOR CREATORS &nbsp; ✳</span></footer>
+    </section>
+  </main>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
